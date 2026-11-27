@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getPageSeo, getPublicPage, isAdminPreview } from "@/lib/cms/content";
+import { getPublicPage, isAdminPreview } from "@/lib/cms/content";
+import { publicMetadata } from "@/lib/cms/seo";
 import { listCategories, listPublishedPosts } from "@/lib/cms/blogContent";
 import { Eyebrow, Section } from "@/components/public/ui";
 import { Blocks, asStr } from "@/components/public/cms";
@@ -9,9 +10,11 @@ import PostCard from "@/components/public/PostCard";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
+// De blog is (nog) alleen Nederlands: publicMetadata geeft dan een canonical
+// op publito.nl/blog en geen hreflang. Categoriepagina's (?categorie=) wijzen
+// met hun canonical naar het overzicht.
 export async function generateMetadata(): Promise<Metadata> {
-  const seo = await getPageSeo("blog");
-  return { title: { absolute: seo.title }, description: seo.description };
+  return publicMetadata("blog", "nl");
 }
 
 export default async function BlogIndex({ searchParams }: Props) {

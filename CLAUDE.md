@@ -34,3 +34,14 @@ Lees dit voor je begint. Deze afspraken gelden bovenop de rest.
   Blogberichten en media staan volledig in de database (`BlogPost`,
   `BlogCategory`, `MediaFile`); die bewerkt de eigenaar in Admin → Publieke
   site → Blog/Media, niet via code.
+- **Engelse versie van publito.nl (/en).** Engelse standaardteksten per
+  pagina staan in `src/lib/cms/pages.en.ts` (zelfde blokken/velden als
+  `pages.ts`); vaste teksten (menu, footer, contactformulier) in
+  `src/lib/i18n/publicDict.ts`; Engelse adressen in
+  `src/lib/i18n/locale.ts` (`PUBLIC_ROUTES`). Het CMS bewaart Engelse
+  afwijkingen apart (`SitePage` met slug `en:<pagina>`); voor de Engelse
+  kant geldt dezelfde regel als hierboven (CMS wint, zeg het erbij). Een
+  nieuw blok/veld krijgt óók een Engelse standaard (de test
+  `pages.en.test.ts` bewaakt dat). SEO: elke pagina heeft een canonical op
+  publito.nl en hreflang nl/en/x-default (alleen als de andere taal online
+  staat); sitemap in `src/app/sitemap.ts`. Nederlandse URL's nooit wijzigen.

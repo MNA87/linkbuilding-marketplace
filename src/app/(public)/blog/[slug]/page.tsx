@@ -19,8 +19,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: { absolute: title.includes("Publito") ? title : `${title} · Publito` },
     description,
+    // Alleen Nederlands: canonical op publito.nl, geen hreflang.
+    alternates: { canonical: `/blog/${post.slug}` },
     openGraph: {
       type: "article",
+      url: `/blog/${post.slug}`,
+      locale: "nl_NL",
       title,
       description,
       publishedTime: post.publishedAt ?? undefined,

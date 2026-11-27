@@ -12,6 +12,7 @@ import {
   Plus,
   Redo2,
   Search,
+  Sparkles,
   Smartphone,
   Trash2,
   Undo2,
@@ -19,7 +20,7 @@ import {
 } from "lucide-react";
 import type { BlockDef, FieldDef, FieldValue, Resolved, SeoValue } from "@/lib/cms/types";
 import { emptyOf, seoScore } from "@/lib/cms/resolve";
-import { discardDraftAction, publishAction, saveDraftAction, setStatusAction } from "./actions";
+import { discardDraftAction, publishAction, saveDraftAction, setStatusAction, translateAction } from "./actions";
 
 // De editor van Admin → Publieke site. Links het live voorbeeld van de pagina
 // (een iframe met ?cms=preview, dat het concept toont), rechts de velden van
@@ -40,6 +41,8 @@ type Props = {
   initial: { full: Full; status: "published" | "draft"; hasDraft: boolean; updatedAt: string | null };
   backHref: string;
   backLabel: string;
+  /** Taal-tabbladen (Nederlands/English) met de adressen van beide editors. */
+  language?: { current: "nl" | "en"; nlHref: string; enHref: string };
 };
 
 const time = (iso: string) => new Date(iso).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Amsterdam" });
@@ -51,7 +54,7 @@ const LABEL = "mb-1 block text-xs font-semibold text-gray-700";
 const BTN = "inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-[13.5px] font-semibold disabled:opacity-50";
 const ICON_BTN = "grid h-8 w-8 place-items-center rounded-md text-gray-600 hover:bg-gray-100 disabled:opacity-40";
 
-export default function SiteEditor({ def, initial, backHref, backLabel }: Props) {
+export default function SiteEditor({ def, initial, backHref, backLabel, language }: Props) {
   const [full, setFull] = useState<Full>(initial.full);
   const [status, setStatus] = useState(initial.status);
   const [hasDraft, setHasDraft] = useState(initial.hasDraft);
@@ -63,6 +66,7 @@ export default function SiteEditor({ def, initial, backHref, backLabel }: Props)
   const [selected, setSelected] = useState<string | null>(def.isPage ? null : Object.keys(def.blocks)[0] ?? null);
   const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
   const [previewKey, setPreviewKey] = useState(0);
+  const [translating, setTranslating] = useState(false);
 
   // Ongedaan maken / opnieuw: snapshots van de volledige inhoud.
   const history = useRef<{ past: Full[]; future: Full[] }>({ past: [], future: [] });
@@ -123,6 +127,23 @@ export default function SiteEditor({ def, initial, backHref, backLabel }: Props)
     setSaveState("dirty");
     if (saveTimer.current) clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(persist, 900);
+  };
+
+  // Engelse editor: de huidige Nederlandse teksten als voorstel (via AI). Komt
+  // als gewone wijziging binnen: ongedaan te maken en eerst als concept.
+  const translate = async () => {
+    setTranslating(true);
+    setError(null);
+    const r = await translateAction(def.slug);
+    setTranslating(false);
+    if (!r.ok) {
+      setError(r.error);
+      return;
+    }
+    update((d) => {
+      for (const [id, data] of Object.entries(r.blocks)) d.blocks[id] = { ...d.blocks[id], ...data };
+      if (def.isPage) d.seo = r.seo;
+    });
   };
 
   // Niet weg kunnen klikken met onopgeslagen tekst.
@@ -233,6 +254,32 @@ export default function SiteEditor({ def, initial, backHref, backLabel }: Props)
         <button type="button" className={ICON_BTN} onClick={redo} title="Opnieuw" disabled={history.current.future.length === 0}>
           <Redo2 size={17} />
         </button>
+        {language && (
+          <div className="ml-1 inline-flex rounded-lg bg-gray-100 p-0.5 text-[13px] font-semibold" role="tablist" aria-label="Taal">
+            {(["nl", "en"] as const).map((l) => (
+              <Link
+                key={l}
+                href={l === "nl" ? language.nlHref : language.enHref}
+                role="tab"
+                aria-selected={language.current === l}
+                className={`rounded-md px-2.5 py-1.5 ${language.current === l ? "bg-white text-ink shadow-sm" : "text-gray-600 hover:text-ink"}`}
+              >
+                {l === "nl" ? "Nederlands" : "English"}
+              </Link>
+            ))}
+          </div>
+        )}
+        {language?.current === "en" && (
+          <button
+            type="button"
+            onClick={translate}
+            disabled={translating || busy !== null}
+            title="Vertaal de huidige Nederlandse teksten van deze pagina naar het Engels. Je leest het voorstel na voordat je bijwerkt."
+            className={`${BTN} border border-[#cfe3d8] bg-[#e7f2ec] text-[#106d52] hover:bg-[#dcebe3]`}
+          >
+            <Sparkles size={15} /> {translating ? "Vertalen…" : "Vertaal met AI"}
+          </button>
+        )}
         <div className="min-w-0 flex-1 text-center">
           <div className="truncate text-sm font-semibold">{def.title}</div>
           <div className={`truncate text-xs ${saveState === "error" ? "text-red-700" : "text-inkSoft"}`}>

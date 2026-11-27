@@ -1,0 +1,10 @@
+import HomeView from "@/components/public/pages/HomeView";
+import { publicMetadata } from "@/lib/cms/seo";
+
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+export const generateMetadata = () => publicMetadata("home", "en");
+
+export default async function Page({ searchParams }: Props) {
+  return <HomeView searchParams={await searchParams} locale="en" />;
+}

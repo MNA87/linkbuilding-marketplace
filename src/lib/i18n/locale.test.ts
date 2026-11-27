@@ -1,0 +1,46 @@
+import { describe, expect, it } from "vitest";
+import { alternatesFor, localeFromPath, switchLocalePath } from "./locale";
+
+describe("localeFromPath", () => {
+  it("is English only under /en", () => {
+    expect(localeFromPath("/en")).toBe("en");
+    expect(localeFromPath("/en/pricing")).toBe("en");
+    expect(localeFromPath("/")).toBe("nl");
+    expect(localeFromPath("/prijzen")).toBe("nl");
+    expect(localeFromPath("/energie")).toBe("nl");
+  });
+});
+
+describe("switchLocalePath", () => {
+  it("maps each page to the same page in the other language", () => {
+    expect(switchLocalePath("/prijzen", "en")).toBe("/en/pricing");
+    expect(switchLocalePath("/en/pricing", "nl")).toBe("/prijzen");
+    expect(switchLocalePath("/", "en")).toBe("/en");
+    expect(switchLocalePath("/en", "nl")).toBe("/");
+    expect(switchLocalePath("/voorwaarden/", "en")).toBe("/en/terms");
+  });
+  it("sends pages without a translation to the homepage", () => {
+    expect(switchLocalePath("/blog", "en")).toBe("/en");
+    expect(switchLocalePath("/blog/een-bericht", "en")).toBe("/en");
+  });
+});
+
+describe("alternatesFor", () => {
+  it("gives a self canonical and reciprocal hreflang with x-default to Dutch", () => {
+    expect(alternatesFor("prices", "en")).toEqual({
+      canonical: "https://publito.nl/en/pricing",
+      languages: {
+        nl: "https://publito.nl/prijzen",
+        en: "https://publito.nl/en/pricing",
+        "x-default": "https://publito.nl/prijzen",
+      },
+    });
+    expect(alternatesFor("prices", "nl").canonical).toBe("https://publito.nl/prijzen");
+  });
+  it("leaves out a language that is offline, and hreflang altogether when one language is left", () => {
+    expect(alternatesFor("prices", "nl", { en: false })).toEqual({ canonical: "https://publito.nl/prijzen" });
+  });
+  it("has no hreflang for the Dutch-only blog", () => {
+    expect(alternatesFor("blog", "nl")).toEqual({ canonical: "https://publito.nl/blog" });
+  });
+});

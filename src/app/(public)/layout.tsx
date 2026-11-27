@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import localFont from "next/font/local";
 import PublicNav from "@/components/public/PublicNav";
 import PublicFooter from "@/components/public/PublicFooter";
+import { LOCALE_HEADER, SITE_URL, type Locale } from "@/lib/i18n/locale";
 
 // De publieke site (publito.nl): homepage, prijzen, uitbesteden, over ons,
 // contact. Eigen nav/footer en eigen typografie; de ingelogde app houdt
@@ -28,19 +30,35 @@ const display = localFont({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: { default: "Publito — Linkbuilding marktplaats", template: "%s · Publito" },
-  description:
-    "Backlinks op gecontroleerde sites met echte bezoekers. Direct bij de bron, transparante cijfers en het artikel inbegrepen.",
-};
+// De taal van dit verzoek: Engels op /en (de proxy zet de header), anders Nederlands.
+async function requestLocale(): Promise<Locale> {
+  return (await headers()).get(LOCALE_HEADER) === "en" ? "en" : "nl";
+}
 
-export default function PublicLayout({ children }: { children: React.ReactNode }) {
+export async function generateMetadata(): Promise<Metadata> {
+  const en = (await requestLocale()) === "en";
+  return {
+    // Canonical- en hreflang-links worden absoluut op publito.nl, ook als de
+    // pagina via mijn.publito.nl wordt geopend (geen dubbele inhoud voor Google).
+    metadataBase: new URL(SITE_URL),
+    title: {
+      default: en ? "Publito — Link building marketplace" : "Publito — Linkbuilding marktplaats",
+      template: "%s · Publito",
+    },
+    description: en
+      ? "Backlinks on vetted sites with real visitors. Straight from the source, transparent metrics and the article included."
+      : "Backlinks op gecontroleerde sites met echte bezoekers. Direct bij de bron, transparante cijfers en het artikel inbegrepen.",
+  };
+}
+
+export default async function PublicLayout({ children }: { children: React.ReactNode }) {
+  const locale = await requestLocale();
   return (
     <div className={`pub-site ${inter.variable} ${display.variable} bg-white font-inter text-pub-body antialiased`}>
-      <PublicNav />
+      <PublicNav locale={locale} />
       {/* De laatste sectie krijgt extra ruimte onderin: daar valt de band van de footer overheen. */}
       <main className="[&>section:last-child]:pb-28 sm:[&>section:last-child]:pb-32">{children}</main>
-      <PublicFooter />
+      <PublicFooter locale={locale} />
     </div>
   );
 }

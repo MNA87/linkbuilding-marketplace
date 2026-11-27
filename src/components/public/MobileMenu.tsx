@@ -5,17 +5,23 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { ButtonLink } from "./ui";
+import { LanguageButtons } from "./LanguageSwitcher";
+import type { Locale } from "@/lib/i18n/locale";
 
 // Hamburgermenu voor de publieke site op mobiel. Opent een paneel onder de
 // balk met de links en de twee knoppen; sluit bij navigatie en met Escape.
 export default function MobileMenu({
+  locale,
   links,
   loginHref,
   registerHref,
+  labels,
 }: {
+  locale: Locale;
   links: { href: string; label: string }[];
   loginHref: string;
   registerHref: string;
+  labels: { login: string; toPlatform: string; open: string; close: string; menu: string; language: string };
 }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
@@ -39,7 +45,7 @@ export default function MobileMenu({
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-controls="mobiel-menu"
-        aria-label={open ? "Menu sluiten" : "Menu openen"}
+        aria-label={open ? labels.close : labels.open}
         className="grid h-11 w-11 place-items-center rounded-xl border border-[#d6dadf] bg-white text-pub-ink"
       >
         {open ? <X size={22} /> : <Menu size={22} />}
@@ -47,7 +53,7 @@ export default function MobileMenu({
 
       {open && (
         <div id="mobiel-menu" className="fixed inset-x-0 top-[74px] bottom-0 z-40 flex flex-col bg-white">
-          <nav className="flex-1 overflow-y-auto px-5 py-3" aria-label="Menu">
+          <nav className="flex-1 overflow-y-auto px-5 py-3" aria-label={labels.menu}>
             {links.map((l) => (
               <Link
                 key={l.href + l.label}
@@ -57,13 +63,16 @@ export default function MobileMenu({
                 {l.label}
               </Link>
             ))}
+            <div className="py-4">
+              <LanguageButtons locale={locale} label={labels.language} />
+            </div>
           </nav>
           <div className="grid gap-3 border-t border-pub-line bg-pub-mist px-5 py-5">
             <ButtonLink href={registerHref} className="w-full">
-              Naar platform
+              {labels.toPlatform}
             </ButtonLink>
             <ButtonLink href={loginHref} variant="outline" className="w-full">
-              Inloggen
+              {labels.login}
             </ButtonLink>
           </div>
         </div>

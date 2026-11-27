@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { getPublicPage, isAdminPreview } from "@/lib/cms/content";
+import type { Locale } from "@/lib/i18n/locale";
 import { Eyebrow, Section } from "./ui";
 import { Blocks, Paragraphs, asStr } from "./cms";
 
@@ -7,12 +8,14 @@ import { Blocks, Paragraphs, asStr } from "./cms";
 export default async function LegalPage({
   slug,
   searchParams,
+  locale = "nl",
 }: {
   slug: "privacy" | "voorwaarden";
   searchParams: Record<string, string | string[] | undefined>;
+  locale?: Locale;
 }) {
   const preview = await isAdminPreview(searchParams);
-  const page = await getPublicPage(slug, preview);
+  const page = await getPublicPage(slug, preview, locale);
   if (!page) notFound();
   const c = page.blocks.content;
   const notice = asStr(c.notice).trim();

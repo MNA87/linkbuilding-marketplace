@@ -1,14 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import { CONTACT_SUBJECTS, contactSchema, type ContactSubject } from "@/lib/validations/contact";
+import { contactSchemaFor, contactSubjects, type ContactSubject } from "@/lib/validations/contact";
+import { publicDict } from "@/lib/i18n/publicDict";
+import type { Locale } from "@/lib/i18n/locale";
 import { contactAction } from "./actions";
 
 const FIELD =
   "w-full rounded-xl border border-[#d6dadf] bg-white px-4 py-3 text-[15px] text-pub-ink outline-none transition placeholder:text-[#9aa3a0] focus:border-pub-green focus:ring-2 focus:ring-pub-green/20";
 const LABEL = "mb-1.5 block text-[13.5px] font-semibold text-pub-ink";
 
-export default function ContactForm({ defaultSubject = "analyse" }: { defaultSubject?: ContactSubject }) {
+export default function ContactForm({ defaultSubject = "analyse", locale = "nl" }: { defaultSubject?: ContactSubject; locale?: Locale }) {
+  const t = publicDict(locale).contact;
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -28,18 +31,18 @@ export default function ContactForm({ defaultSubject = "analyse" }: { defaultSub
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    const parsed = contactSchema.safeParse(form);
+    const parsed = contactSchemaFor(locale).safeParse(form);
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? "Ongeldige invoer");
+      setError(parsed.error.issues[0]?.message ?? t.genericError);
       return;
     }
     setLoading(true);
     try {
-      const result = await contactAction(parsed.data);
+      const result = await contactAction(parsed.data, locale);
       if (result.ok) setDone(result.message);
       else setError(result.message);
     } catch {
-      setError("Er ging iets mis. Probeer het opnieuw.");
+      setError(t.genericError);
     } finally {
       setLoading(false);
     }
@@ -63,13 +66,13 @@ export default function ContactForm({ defaultSubject = "analyse" }: { defaultSub
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="c-name" className={LABEL}>
-            Naam
+            {t.name}
           </label>
           <input id="c-name" className={FIELD} autoComplete="name" required value={form.name} onChange={set("name")} />
         </div>
         <div>
           <label htmlFor="c-email" className={LABEL}>
-            E-mailadres
+            {t.email}
           </label>
           <input
             id="c-email"
@@ -83,19 +86,19 @@ export default function ContactForm({ defaultSubject = "analyse" }: { defaultSub
         </div>
         <div>
           <label htmlFor="c-company" className={LABEL}>
-            Bedrijf <span className="font-normal text-pub-soft">(optioneel)</span>
+            {t.company} <span className="font-normal text-pub-soft">{t.optional}</span>
           </label>
           <input id="c-company" className={FIELD} autoComplete="organization" value={form.company} onChange={set("company")} />
         </div>
         <div>
           <label htmlFor="c-website" className={LABEL}>
-            Website <span className="font-normal text-pub-soft">(optioneel)</span>
+            {t.website} <span className="font-normal text-pub-soft">{t.optional}</span>
           </label>
           <input
             id="c-website"
             className={FIELD}
             autoComplete="url"
-            placeholder="jouwsite.nl"
+            placeholder={t.websitePlaceholder}
             value={form.website}
             onChange={set("website")}
           />
@@ -103,10 +106,10 @@ export default function ContactForm({ defaultSubject = "analyse" }: { defaultSub
       </div>
       <div>
         <label htmlFor="c-subject" className={LABEL}>
-          Waar gaat het over?
+          {t.subject}
         </label>
         <select id="c-subject" className={FIELD} value={form.subject} onChange={set("subject")}>
-          {CONTACT_SUBJECTS.map((s) => (
+          {contactSubjects(locale).map((s) => (
             <option key={s.value} value={s.value}>
               {s.label}
             </option>
@@ -115,7 +118,7 @@ export default function ContactForm({ defaultSubject = "analyse" }: { defaultSub
       </div>
       <div>
         <label htmlFor="c-message" className={LABEL}>
-          Bericht
+          {t.message}
         </label>
         <textarea
           id="c-message"
@@ -123,7 +126,7 @@ export default function ContactForm({ defaultSubject = "analyse" }: { defaultSub
           required
           value={form.message}
           onChange={set("message")}
-          placeholder="Vertel kort over je site, je doel en waar je hulp bij zoekt."
+          placeholder={t.messagePlaceholder}
         />
       </div>
       {/* Honeypot — verborgen voor mensen, bots vullen hem wel in. */}
@@ -136,12 +139,12 @@ export default function ContactForm({ defaultSubject = "analyse" }: { defaultSub
         disabled={loading}
         className="inline-flex items-center justify-center rounded-xl bg-pub-green px-6 py-3.5 text-[15px] font-semibold text-white transition hover:bg-pub-greenDark disabled:opacity-60"
       >
-        {loading ? "Bezig…" : "Verstuur bericht"}
+        {loading ? t.sending : t.send}
       </button>
       <p className="text-[12.5px] text-pub-soft">
-        We gebruiken je gegevens alleen om te reageren op je bericht. Zie ons{" "}
-        <a href="/privacy" className="underline hover:text-pub-ink">
-          privacybeleid
+        {t.privacyNote}{" "}
+        <a href={t.privacyHref} className="underline hover:text-pub-ink">
+          {t.privacyLink}
         </a>
         .
       </p>

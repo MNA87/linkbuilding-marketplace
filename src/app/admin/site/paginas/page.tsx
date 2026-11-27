@@ -3,7 +3,11 @@ import Link from "next/link";
 import { ExternalLink, PencilLine, CircleCheck } from "lucide-react";
 import { listPages } from "@/lib/cms/content";
 import { seoScore } from "@/lib/cms/resolve";
+import { CMS_ROUTE, PUBLIC_ROUTES } from "@/lib/i18n/locale";
 import StatusToggle from "./StatusToggle";
+
+// Engels adres van een pagina (de blog heeft er nog geen).
+const enPath = (slug: string) => (CMS_ROUTE[slug] ? (PUBLIC_ROUTES[CMS_ROUTE[slug]] as { en: string | null }).en : null);
 
 export const metadata: Metadata = { title: "Pagina's" };
 
@@ -82,7 +86,18 @@ export default async function PagesOverview({ searchParams }: { searchParams: Pr
                       {p.title}
                     </Link>
                     {p.hasDraft && <span className="ml-2 text-xs text-amber-700">· niet-gepubliceerde wijzigingen</span>}
-                    <div className="mt-0.5 text-xs text-inkSoft">publito.nl{p.path === "/" ? "" : p.path}</div>
+                    <div className="mt-0.5 text-xs text-inkSoft">
+                      publito.nl{p.path === "/" ? "" : p.path}
+                      {enPath(p.slug) && (
+                        <>
+                          {" · "}
+                          <Link href={`/admin/site/paginas/${p.slug}?taal=en`} className="font-semibold text-[var(--btn-pay-bg)] hover:underline">
+                            English
+                          </Link>
+                          <span className="text-inkSoft/80"> (publito.nl{enPath(p.slug)})</span>
+                        </>
+                      )}
+                    </div>
                     <div className="mt-1.5 flex gap-2 text-xs text-inkSoft opacity-0 transition-opacity group-hover:opacity-100">
                       <Link href={`/admin/site/paginas/${p.slug}`} className="text-[var(--btn-pay-bg)] hover:underline">
                         Bewerken

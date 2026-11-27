@@ -2,9 +2,12 @@ import { getServerSession } from "next-auth";
 import { Prisma } from "@prisma/client";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { ALL_DEFS, CMS_PAGES, settingsPage, type CmsSlug } from "./pages";
+import { CMS_PAGES, settingsPage, type CmsSlug } from "./pages";
+import { settingsPageEn } from "./pages.en";
+import { EDITOR_DEFS, pageDef, storedSlug } from "./defs";
 import { diffPage, fillTokens, isEmptyDoc, resolvePage } from "./resolve";
 import type { BlockDef, PageDef, PageDoc, PageStatus, Resolved } from "./types";
+import type { Locale } from "@/lib/i18n/locale";
 
 type Row = { status: string; content: unknown; draft: unknown; updatedAt: Date; updatedBy: string | null; publishedAt: Date | null };
 
@@ -23,10 +26,26 @@ const asDoc = (v: unknown): PageDoc | null => (v && typeof v === "object" && !Ar
 
 export type SiteSettings = Resolved<(typeof settingsPage)["blocks"]>["blocks"];
 
-/** Site-instellingen (cijfers, contact, prijskaarten) zoals ze live staan. */
-export async function getSiteSettings(): Promise<{ settings: SiteSettings; tokens: Record<string, string> }> {
+// Engelse notatie van grote getallen: "20.000+" wordt "20,000+".
+const englishNumber = (v: string) => (/^\d{1,3}(\.\d{3})+\+?$/.test(v.trim()) ? v.trim().replace(/\./g, ",") : v);
+
+/**
+ * Site-instellingen (cijfers, contact, prijskaarten) zoals ze live staan.
+ * In het Engels komen bereikbaarheid, werkgebied en prijskaarten uit de
+ * Engelse instellingen; cijfers en e-mailadres altijd uit de Nederlandse.
+ */
+export async function getSiteSettings(locale: Locale = "nl"): Promise<{ settings: SiteSettings; tokens: Record<string, string> }> {
   const row = await readRow(settingsPage.slug);
-  const settings = resolvePage(settingsPage, asDoc(row?.content)).blocks;
+  let settings = resolvePage(settingsPage, asDoc(row?.content)).blocks;
+  if (locale === "en") {
+    const enRow = await readRow(settingsPageEn.slug);
+    const en = resolvePage(settingsPageEn as unknown as PageDef<(typeof settingsPageEn)["blocks"]>, asDoc(enRow?.content)).blocks;
+    settings = {
+      cijfers: { ...settings.cijfers, placementCount: englishNumber(settings.cijfers.placementCount) },
+      contact: { contactEmail: settings.contact.contactEmail, hours: en.contact.hours, countries: en.contact.countries },
+      prijskaarten: en.prijskaarten,
+    };
+  }
   const tokens = {
     sites: settings.cijfers.siteCount,
     plaatsingen: settings.cijfers.placementCount,
@@ -47,9 +66,9 @@ export async function isAdminPreview(searchParams: Record<string, string | strin
 }
 
 /** Inhoud van een publieke pagina, met tokens ingevuld. Concept = null (niet tonen). */
-export async function getPublicPage<S extends CmsSlug>(slug: S, preview = false) {
-  const def = CMS_PAGES[slug] as unknown as PageDef<(typeof CMS_PAGES)[S]["blocks"]>;
-  const [row, { tokens }] = await Promise.all([readRow(slug), getSiteSettings()]);
+export async function getPublicPage<S extends CmsSlug>(slug: S, preview = false, locale: Locale = "nl") {
+  const def = pageDef(slug, locale);
+  const [row, { tokens }] = await Promise.all([readRow(storedSlug(slug, locale)), getSiteSettings(locale)]);
   if (!preview && row?.status === "draft") return null;
   const doc = preview ? asDoc(row?.draft) ?? asDoc(row?.content) : asDoc(row?.content);
   const resolved = resolvePage(def, doc);
@@ -57,10 +76,16 @@ export async function getPublicPage<S extends CmsSlug>(slug: S, preview = false)
 }
 
 /** Alleen de SEO-gegevens, voor generateMetadata. */
-export async function getPageSeo(slug: CmsSlug) {
-  const row = await readRow(slug);
-  const { tokens } = await getSiteSettings();
-  return fillTokens(resolvePage(CMS_PAGES[slug] as PageDef, asDoc(row?.content)).seo, tokens);
+export async function getPageSeo(slug: CmsSlug, locale: Locale = "nl") {
+  const row = await readRow(storedSlug(slug, locale));
+  const { tokens } = await getSiteSettings(locale);
+  return fillTokens(resolvePage(pageDef(slug, locale) as PageDef, asDoc(row?.content)).seo, tokens);
+}
+
+/** Staat de pagina in deze taal online (niet als concept offline gehaald)? Voor hreflang en sitemap. */
+export async function isPagePublished(slug: CmsSlug, locale: Locale): Promise<boolean> {
+  const row = await readRow(storedSlug(slug, locale));
+  return row?.status !== "draft";
 }
 
 // ---------------------------------------------------------------- editor
@@ -75,7 +100,7 @@ export type EditorState = {
 };
 
 export async function getEditorState(slug: string): Promise<EditorState | null> {
-  const def = ALL_DEFS[slug];
+  const def = EDITOR_DEFS[slug];
   if (!def) return null;
   const row = await prisma.sitePage.findUnique({ where: { slug } });
   const doc = asDoc(row?.draft) ?? asDoc(row?.content);
@@ -125,7 +150,7 @@ const json = (doc: PageDoc): Prisma.InputJsonValue => doc as Prisma.InputJsonVal
 
 /** Concept opslaan: de live pagina verandert niet. */
 export async function saveDraft(slug: string, full: Resolved<Record<string, BlockDef>>, by: string) {
-  const def = ALL_DEFS[slug];
+  const def = EDITOR_DEFS[slug];
   const draft = diffPage(def, resolvePage(def, diffPage(def, full)));
   await prisma.sitePage.upsert({
     where: { slug },
@@ -136,7 +161,7 @@ export async function saveDraft(slug: string, full: Resolved<Record<string, Bloc
 
 /** Publiceren: het concept wordt de live inhoud. */
 export async function publish(slug: string, full: Resolved<Record<string, BlockDef>>, by: string) {
-  const def = ALL_DEFS[slug];
+  const def = EDITOR_DEFS[slug];
   const content = diffPage(def, resolvePage(def, diffPage(def, full)));
   const data = { content: json(content), draft: Prisma.DbNull, updatedBy: by, publishedAt: new Date() };
   await prisma.sitePage.upsert({ where: { slug }, create: { slug, ...data }, update: data });

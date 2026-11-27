@@ -9,27 +9,22 @@ wat jij kiest. Afgeronde punten mogen hieruit (of naar "Gedaan").
 
 ## Toekomst / groot
 
-- [ ] **`www.publito.nl` doorsturen naar `publito.nl` + mail @publito.nl.**
-  Keuze eigenaar: DNS blijft bij TransIP (ALIAS @ en CNAME mijn → Railway;
-  SiteGround-DNS kan geen ALIAS op het hoofddomein). Mail en de www-redirect
-  draaien bij SiteGround (IP 34.1.230.193): in TransIP `www` A en de
-  mailregels (MX mailspamprotection, SPF, DKIM, DMARC, mail/autodiscover/
-  autoconfig A) naar SiteGround; in SiteGround Site Tools een 301 van
-  publito.nl naar https://publito.nl en een Let's Encrypt-certificaat voor
-  www. Werkt alleen zolang de SiteGround-site blijft bestaan. Lukt het
-  certificaat niet: TransIP Doorstuurservice (€ 6,99 p.j., alléén www-regels
-  met de hand, "TransIP instellingen" uit) of Cloudflare (gratis) als DNS.
-  Railway Hobby staat maar 2 eigen domeinen per service toe.
+- [ ] **Certificaat voor `www.publito.nl` (SiteGround).** De 301 van www naar
+  https://publito.nl werkt (TransIP `www` A → SiteGround 34.1.230.193,
+  redirect in Site Tools). Nog: Let's Encrypt voor www aanvragen in
+  SiteGround → Security → SSL Manager, zodat ook https://www zonder
+  waarschuwing werkt. Lukt dat niet: TransIP Doorstuurservice (€ 6,99 p.j.,
+  alléén www-regels met de hand) of Cloudflare (gratis) als DNS. Werkt alleen
+  zolang de SiteGround-site blijft bestaan.
 
-- [ ] **Domein overzetten naar `publito.nl`.** Het platform draait nu op
-  `(mijn.)nugevonden.nl`; de merknaam is al Publito (logo via Admin →
-  Instellingen). Later overzetten. Raakt o.a.:
-  - Custom domein + SSL in Railway (domein toevoegen, DNS instellen).
-  - `NEXTAUTH_URL` / basis-URL en eventuele absolute links in e-mails.
-  - Afzender-/reply-adres van mails en verwijzingen naar de oude domeinnaam.
-  - Resterende hardcoded "Nugevonden"-teksten vervangen door Publito.
-  - Redirect van het oude domein naar het nieuwe.
-  > We werken dit uit op het moment dat we het doen; nu alleen genoteerd.
+- [ ] **Engelse versie, fase 2: platform en mails.** Fase 1 (publieke site)
+  is gebouwd, zie "Gedaan". Nog: het platform voor klanten in het Engels
+  (keuze in het accountmenu, Engelse notatie van prijzen/data), de 28 mails,
+  leveranciersomgeving; daarna Engelse schermafbeeldingen op /en (nu tonen
+  ze het Nederlandse platform) en eventueel een Engelse blog. Er is nog geen
+  vertaalsysteem in het platform: teksten moeten uit de code naar
+  taalbestanden. Schatting platform + mails ± 4–5 werkdagen, leveranciers
+  ± 1 werkdag.
 
 - [ ] **Onboarding nieuwe klanten via KVK-koppeling.** Bedrijven snel laten
   aanmelden met echte gegevens (KVK Zoeken API, flow per land NL/BE/EU/
@@ -87,6 +82,26 @@ wat jij kiest. Afgeronde punten mogen hieruit (of naar "Gedaan").
   respecteer afmelding. → hoort ook thuis op Admin → Nice to have.
 
 ## Gedaan (recent)
+
+- **Engelse publieke site, fase 1 (nov).** publito.nl/en met Engelse
+  adressen (/en/pricing, /en/outsourcing, /en/about-us, /en/contact,
+  /en/privacy, /en/terms); Nederlandse URL's ongewijzigd. Taalkeuze in de
+  menubalk en het hamburgermenu (gewone links naar dezelfde pagina in de
+  andere taal, geen automatische doorverwijzing op browsertaal). SEO:
+  `<html lang>` per taal (proxy zet header op /en), canonical op publito.nl
+  (ook bij openen via mijn.publito.nl), hreflang nl/en/x-default=nl alleen als
+  beide talen online staan, Open Graph-locale, nieuwe `sitemap.xml` met
+  alternates (+ blogberichten) en robots.txt die de sitemap noemt zodra
+  indexeren aanstaat. Blog blijft Nederlands (canonical, geen hreflang, niet in
+  het Engelse menu). Admin → Publieke site: per pagina en bij
+  Site-instellingen een tabblad English met eigen concept/live en knop
+  "Vertaal met AI" (vertaalt de huidige Nederlandse teksten, links mee naar
+  /en; eigenaar leest na en zet live). Contactformulier tweetalig.
+
+- **Domein overgezet naar `publito.nl` (nov).** Publieke site op publito.nl,
+  platform op mijn.publito.nl (Railway, DNS bij TransIP), `NEXTAUTH_URL`
+  aangepast, mail via Resend vanaf noreply@publito.nl, mails in Publito-stijl,
+  WP-plugin 1.16.0 met het nieuwe adres, www stuurt door naar publito.nl.
 
 - **Geen flits van de publieke site meer na inloggen (16 nov).** Na inloggen
   (en als een ingelogde bezoeker op /, /login of /register komt) direct naar

@@ -1,5 +1,6 @@
 import { withAuth } from "next-auth/middleware";
 import { NextResponse } from "next/server";
+import { LOCALE_HEADER, localeFromPath } from "@/lib/i18n/locale";
 
 // Eén centrale plek die bepaalt wie bij welke routegroep mag. Dit is de
 // eerste verdedigingslinie — individuele server actions/API-routes moeten
@@ -8,6 +9,14 @@ import { NextResponse } from "next/server";
 export default withAuth(
   function middleware(req) {
     const { pathname } = req.nextUrl;
+
+    // De Engelse publieke site (/en): openbaar, en de pagina krijgt te horen
+    // dat ze Engels is (voor <html lang="en"> en het Engelse menu).
+    if (localeFromPath(pathname) === "en") {
+      const headers = new Headers(req.headers);
+      headers.set(LOCALE_HEADER, "en");
+      return NextResponse.next({ request: { headers } });
+    }
     const role = req.nextauth.token?.role;
 
     const roleForPath = pathname.startsWith("/admin")
@@ -32,12 +41,12 @@ export default withAuth(
       // Alleen "is er een geldige sessie" — de rol-check zelf gebeurt
       // hierboven, zodat we een nette redirect kunnen geven i.p.v. een
       // automatische afwijzing.
-      authorized: ({ token }) => !!token,
+      authorized: ({ token, req }) => localeFromPath(req.nextUrl.pathname) === "en" || !!token,
     },
     pages: { signIn: "/login" },
   }
 );
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/marketplace/:path*", "/supplier/:path*", "/admin/:path*"],
+  matcher: ["/dashboard/:path*", "/marketplace/:path*", "/supplier/:path*", "/admin/:path*", "/en", "/en/:path*"],
 };
