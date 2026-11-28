@@ -5,6 +5,20 @@ import { useRouter } from "next/navigation";
 import { Lock } from "lucide-react";
 import { durationLabel } from "@/lib/placementPeriod";
 import { renewAndCheckoutAction } from "./actions";
+import { useAppLocale, useSay, useTx } from "@/components/AppLocale";
+
+const EN: Record<string, string> = {
+  "Er ging iets mis. Probeer het opnieuw.": "Something went wrong. Please try again.",
+  "Afrekenen lukte niet. Probeer het opnieuw.": "Checkout did not work. Please try again.",
+  "Nieuwe einddatum": "New end date",
+  Bedrag: "Amount",
+  "excl. BTW": "excl. VAT",
+  "Je hebt al een verlenging klaarstaan (+{period}). Kies je hierboven iets anders, dan passen we dat aan.":
+    "You already have a renewal ready (+{period}). If you choose something else above, we will update it.",
+  "Bezig...": "Working...",
+  "Verlengen en afrekenen →": "Renew and check out →",
+  "Betalen met iDEAL · factuur met BTW": "Pay with iDEAL · invoice with VAT",
+};
 
 export type RenewOption = { years: number; price: string; newEnd: string };
 
@@ -20,6 +34,9 @@ export default function RenewPanel({
   inCartYears: number | null;
 }) {
   const router = useRouter();
+  const tx = useTx(EN);
+  const say = useSay();
+  const locale = useAppLocale();
   const [years, setYears] = useState(inCartYears ?? options[0]?.years ?? 1);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -30,7 +47,7 @@ export default function RenewPanel({
     setError(null);
     const res = await renewAndCheckoutAction(orderItemId, years).catch(() => null);
     if (!res || res.error) {
-      setError(res?.error ?? "Er ging iets mis. Probeer het opnieuw.");
+      setError(say(res?.error ?? tx("Er ging iets mis. Probeer het opnieuw.")));
       setLoading(false);
       return;
     }
@@ -46,7 +63,7 @@ export default function RenewPanel({
       router.refresh();
       return;
     }
-    setError("Afrekenen lukte niet. Probeer het opnieuw.");
+    setError(tx("Afrekenen lukte niet. Probeer het opnieuw."));
     setLoading(false);
   }
 
@@ -63,7 +80,7 @@ export default function RenewPanel({
               o.years === years ? "border-brand bg-brandSoft/40 ring-1 ring-brand" : "border-line hover:bg-gray-50"
             }`}
           >
-            <div className="text-sm font-semibold text-ink">+{durationLabel(o.years)}</div>
+            <div className="text-sm font-semibold text-ink">+{durationLabel(o.years, locale)}</div>
             <div className="text-xs text-inkSoft mt-0.5">€{o.price}</div>
           </button>
         ))}
@@ -72,19 +89,19 @@ export default function RenewPanel({
       {chosen && (
         <div className="mt-4 text-sm">
           <div className="flex justify-between border-t border-dashed border-line py-2">
-            <span className="text-inkSoft">Nieuwe einddatum</span>
+            <span className="text-inkSoft">{tx("Nieuwe einddatum")}</span>
             <span className="font-semibold text-ink">{chosen.newEnd}</span>
           </div>
           <div className="flex justify-between border-t border-dashed border-line py-2">
-            <span className="text-inkSoft">Bedrag</span>
-            <span className="font-semibold text-ink">€{chosen.price} excl. BTW</span>
+            <span className="text-inkSoft">{tx("Bedrag")}</span>
+            <span className="font-semibold text-ink">€{chosen.price} {tx("excl. BTW")}</span>
           </div>
         </div>
       )}
 
       {inCartYears && (
         <p className="mt-1 text-xs text-emerald-700">
-          Je hebt al een verlenging klaarstaan (+{durationLabel(inCartYears)}). Kies je hierboven iets anders, dan passen we dat aan.
+          {tx("Je hebt al een verlenging klaarstaan (+{period}). Kies je hierboven iets anders, dan passen we dat aan.", { period: durationLabel(inCartYears, locale) })}
         </p>
       )}
       {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
@@ -95,11 +112,11 @@ export default function RenewPanel({
         disabled={loading}
         className="btn-pay mt-3 w-full rounded-lg px-4 py-2.5 text-sm font-semibold disabled:opacity-60"
       >
-        {loading ? "Bezig..." : "Verlengen en afrekenen →"}
+        {loading ? tx("Bezig...") : tx("Verlengen en afrekenen →")}
       </button>
       <p className="mt-2 flex items-center justify-center gap-1.5 text-xs text-inkSoft">
         <Lock size={12} />
-        Betalen met iDEAL · factuur met BTW
+        {tx("Betalen met iDEAL · factuur met BTW")}
       </p>
     </div>
   );

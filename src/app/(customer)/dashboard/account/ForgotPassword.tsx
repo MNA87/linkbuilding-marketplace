@@ -2,10 +2,23 @@
 
 import { useState } from "react";
 import { sendMyPasswordResetAction } from "./actions";
+import { useSay, useTx } from "@/components/AppLocale";
+
+const EN: Record<string, string> = {
+  "We hebben een link gestuurd naar {email}. Daarmee stel je een nieuw wachtwoord in; hij is 15 minuten geldig.":
+    "We have sent a link to {email}. Use it to set a new password; it is valid for 15 minutes.",
+  "Er ging iets mis.": "Something went wrong.",
+  "Er ging iets mis. Probeer het opnieuw.": "Something went wrong. Please try again.",
+  "Weet je je wachtwoord niet meer?": "Forgot your password?",
+  "Bezig...": "Working...",
+  "Stuur me een resetlink": "Send me a reset link",
+};
 
 // Under a "Huidig wachtwoord" field: forgot it? A link to set a new one
 // goes to the account's own address.
 export default function ForgotPassword() {
+  const tx = useTx(EN);
+  const say = useSay();
   const [state, setState] = useState<{ ok: boolean; text: string } | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -17,12 +30,12 @@ export default function ForgotPassword() {
         result.success
           ? {
               ok: true,
-              text: `We hebben een link gestuurd naar ${result.email}. Daarmee stel je een nieuw wachtwoord in; hij is 15 minuten geldig.`,
+              text: tx("We hebben een link gestuurd naar {email}. Daarmee stel je een nieuw wachtwoord in; hij is 15 minuten geldig.", { email: result.email ?? "" }),
             }
-          : { ok: false, text: result.error ?? "Er ging iets mis." }
+          : { ok: false, text: say(result.error ?? tx("Er ging iets mis.")) }
       );
     } catch {
-      setState({ ok: false, text: "Er ging iets mis. Probeer het opnieuw." });
+      setState({ ok: false, text: tx("Er ging iets mis. Probeer het opnieuw.") });
     } finally {
       setLoading(false);
     }
@@ -33,14 +46,14 @@ export default function ForgotPassword() {
   }
   return (
     <p className="text-xs text-inkSoft">
-      Weet je je wachtwoord niet meer?{" "}
+      {tx("Weet je je wachtwoord niet meer?")}{" "}
       <button
         type="button"
         onClick={send}
         disabled={loading}
         className="font-semibold text-[var(--btn-pay-bg)] underline-offset-2 hover:underline disabled:opacity-60"
       >
-        {loading ? "Bezig..." : "Stuur me een resetlink"}
+        {loading ? tx("Bezig...") : tx("Stuur me een resetlink")}
       </button>
       {state && <span className="ml-1 text-red-600">{state.text}</span>}
     </p>

@@ -23,6 +23,8 @@ import {
 import { addBulkItemAction, placeBulkCartAction, placeBulkCheckoutAction, saveBulkDraftAction, createBulkProjectAction } from "./actions";
 import { removeCartItemAction } from "@/app/(customer)/dashboard/cart/actions";
 import { fetchGoogleDocAction } from "@/app/(customer)/marketplace/[websiteProductId]/actions";
+import { useAppLocale, useSay, useTx } from "@/components/AppLocale";
+import type { Locale } from "@/lib/i18n/locale";
 
 export type BulkSite = {
   id: string; // websiteProduct id
@@ -88,6 +90,189 @@ type Article = {
   publishOn: string; // "" = zo snel mogelijk
 };
 
+// Engelse teksten van dit scherm, op de Nederlandse tekst (zie lib/i18n/tx.ts).
+const EN: Record<string, string> = {
+  "Laat ons schrijven": "Let us write",
+  "Zelf aanleveren": "Supply yourself",
+  "Later aanleveren": "Supply later",
+  Land: "Country",
+  Taal: "Language",
+  Verkeer: "Traffic",
+  "Verw. dom.": "Ref. domains",
+  Gesponsord: "Sponsored",
+  Looptijd: "Duration",
+  Voorbeeld: "Example",
+  "Deze regel heb je al (deels) ingevuld. Als je 'm verwijdert, gaat de ingevulde inhoud verloren.":
+    "You have already (partly) filled in this line. If you remove it, the content you entered will be lost.",
+  "Toevoegen mislukt.": "Adding failed.",
+  "Toevoegen mislukt. Probeer het opnieuw.": "Adding failed. Please try again.",
+  "Verwijderen mislukt.": "Removing failed.",
+  "Verwijderen mislukt. Probeer het opnieuw.": "Removing failed. Please try again.",
+  "Je factuurgegevens zijn nog niet compleet. Vul ze aan onder Account → Mijn gegevens, dan kun je hier afrekenen.":
+    "Your invoice details are not complete yet. Fill them in under Account → My details, then you can check out here.",
+  "Regel verwijderen?": "Remove line?",
+  "Regel verwijderen voor {domain}?": "Remove line for {domain}?",
+  Annuleren: "Cancel",
+  Verwijderen: "Remove",
+  Selecteren: "Select",
+  Invullen: "Fill in",
+  Bevestigen: "Confirm",
+  "Terug naar {step}": "Back to {step}",
+  "Ingevulde regels": "Lines filled in",
+  Ja: "Yes",
+  Nee: "No",
+  Bekijk: "View",
+  "Op aanvraag": "On request",
+  "Per jaar": "Per year",
+  "Verkeer per maand": "Traffic per month",
+  "Verwijzende domeinen": "Referring domains",
+  "IP-adres": "IP address",
+  "Over deze website": "About this website",
+  Plaatsing: "Placement",
+  Exclusief: "Exclusive",
+  "Alleen via Publito": "Only via Publito",
+  "bekijk ↗": "view ↗",
+  Cijfers: "Metrics",
+  vanaf: "from",
+  maximaal: "maximum",
+  Alle: "All",
+  "Er zijn op dit moment geen sites beschikbaar.": "There are no sites available at the moment.",
+  "Zoek op domein of niche…": "Search by domain or niche…",
+  "Type link": "Link type",
+  Algemeen: "General",
+  "Prijzen voor:": "Prices for:",
+  "Prijzen voor onderwerp": "Prices for topic",
+  "Alleen exclusief": "Only exclusive",
+  "Filters wissen": "Clear filters",
+  Kolommen: "Columns",
+  "Vink aan wat je wilt zien; sleep om de volgorde te wijzigen.": "Tick what you want to see; drag to change the order.",
+  Aantal: "Quantity",
+  Prijs: "Price",
+  "Standaard herstellen": "Restore default",
+  "DR vanaf": "DR from",
+  "DA vanaf": "DA from",
+  "Verkeer vanaf": "Traffic from",
+  "Max. links vanaf": "Max. links from",
+  "Max. prijs": "Max. price",
+  "Geen sites gevonden met deze filters.": "No sites found with these filters.",
+  "Wis filters": "Clear filters",
+  "Selecteer sites om verder te gaan": "Select sites to continue",
+  "Nog {n} invullen": "{n} left to fill in",
+  "{n} plaatsing invullen": "Fill in {n} placement",
+  "{n} plaatsingen invullen": "Fill in {n} placements",
+  Wissen: "Clear",
+  "Minimaal 2 tekens.": "At least 2 characters.",
+  "Mislukt.": "Failed.",
+  "Naam nieuwe klant…": "Name of new client…",
+  Opslaan: "Save",
+  "+ Nieuw project…": "+ New project…",
+  "Project kiezen": "Choose project",
+  "Ophalen mislukt.": "Fetching failed.",
+  "Titel en tekst opgehaald uit de Google Doc. Pas gerust aan.": "Title and text fetched from the Google Doc. Feel free to edit them.",
+  "Ophalen mislukt. Probeer het opnieuw.": "Fetching failed. Please try again.",
+  "Tekst typen": "Type text",
+  "Google Doc-link": "Google Doc link",
+  "Ophalen…": "Fetching…",
+  Ophalen: "Fetch",
+  "Deel de doc als “iedereen met de link”. Met Ophalen komen titel + tekst in “Tekst typen”, waar je ze kunt bijwerken en een afbeelding kunt toevoegen.":
+    "Share the doc with “anyone with the link”. Fetch puts the title + text in “Type text”, where you can edit them and add an image.",
+  Titel: "Title",
+  "Waar gaat het artikel over?": "What is the article about?",
+  Tekst: "Text",
+  "Plak of typ hier je artikel…": "Paste or type your article here…",
+  Afbeelding: "Image",
+  "(optioneel)": "(optional)",
+  Ankertekst: "Anchor text",
+  "bv. beste autoverzekering": "e.g. best car insurance",
+  "Doel-URL": "Target URL",
+  "https://jouwsite.nl/pagina": "https://yoursite.com/page",
+  "Tweede link": "Second link",
+  "Ankertekst 2": "Anchor text 2",
+  ankertekst: "anchor text",
+  "Doel-URL 2": "Target URL 2",
+  "+ Tweede link in dit artikel": "+ Second link in this article",
+  "Je mag tot “max. links” links in één artikel verwerken. We schrijven het artikel rond je link(s).":
+    "You can include up to “max. links” links in one article. We write the article around your link(s).",
+  "Waarvoor is een project?": "What is a project for?",
+  "Groepeer plaatsingen onder je eigen project — bijvoorbeeld per klant of campagne. Puur voor jouw overzicht; invullen is niet verplicht.":
+    "Group placements under your own project — for example per client or campaign. Purely for your own overview; filling it in is optional.",
+  "Nog {n} regel invullen voordat je verder kunt": "Fill in {n} more line before you can continue",
+  "Nog {n} regels invullen voordat je verder kunt": "Fill in {n} more lines before you can continue",
+  "Voeg eerst een site toe": "Add a site first",
+  Bewerken: "Edit",
+  "Inhoud volgt later": "Content follows later",
+  "Link toegevoegd": "Link added",
+  "Links toegevoegd": "Links added",
+  "Link toevoegen": "Add link",
+  "Inhoud toevoegen": "Add content",
+  "Artikel toegevoegd": "Article added",
+  "Artikel toevoegen": "Add article",
+  "Snel invullen op alle regels": "Quick fill for all lines",
+  "Manier van aanleveren…": "How to supply…",
+  "Manier van aanleveren op alle regels": "How to supply, for all lines",
+  "Kies project…": "Choose project…",
+  Inhoud: "Content",
+  "incl. {fee} schrijven": "incl. {fee} writing",
+  Totaal: "Total",
+  "ex. btw": "excl. VAT",
+  "Meer sites selecteren": "Select more sites",
+  "Naar bevestigen": "Continue to confirm",
+  "Homepage link voor {domain}": "Homepage link for {domain}",
+  "Inhoud voor {domain}": "Content for {domain}",
+  "Hoe lever je aan?": "How will you supply it?",
+  "Link invullen": "Enter link",
+  "Ankertekst + doel-URL voor de homepage.": "Anchor text + target URL for the homepage.",
+  Inbegrepen: "Included",
+  "Je vult de link na de bestelling in.": "You fill in the link after ordering.",
+  "Jij geeft de link(s), wij schrijven het artikel.": "You give the link(s), we write the article.",
+  "Eigen tekst of een Google Doc-link.": "Your own text or a Google Doc link.",
+  "Je vult dit na de bestelling in.": "You fill this in after ordering.",
+  "De aanlevervorm pas je aan bij Invullen.": "You change how to supply it under Fill in.",
+  "Kies hierboven hoe je de inhoud aanlevert.": "Choose above how you will supply the content.",
+  "Je vult de inhoud na de bestelling in onder Mijn orders.": "You fill in the content after ordering, under My orders.",
+  "Wanneer live?": "When should it go live?",
+  "Groepeer plaatsingen per klant of campagne — alleen voor je eigen overzicht.": "Group placements per client or campaign — only for your own overview.",
+  "Kies hoe je aanlevert om verder te gaan.": "Choose how you will supply it to continue.",
+  "Vul tekst of een Google Doc-link in.": "Enter text or a Google Doc link.",
+  "Vul minstens een ankertekst en doel-URL in.": "Enter at least an anchor text and target URL.",
+  "Zo snel mogelijk": "As soon as possible",
+  "Op datum": "On a date",
+  Homepagelink: "Homepage link",
+  Blogartikel: "Blog article",
+  "Na aanlevering": "After delivery",
+  "Wij schrijven": "We write",
+  "Je levert de inhoud aan nadat de bestelling is geplaatst.": "You supply the content after the order has been placed.",
+  "Titel:": "Title:",
+  "Google Doc aangeleverd": "Google Doc supplied",
+  "Eigen tekst aangeleverd": "Own text supplied",
+  "Live op: {when}": "Live on: {when}",
+  "Inhoud aanpassen": "Edit content",
+  "Terug naar invullen": "Back to filling in",
+  Samenvatting: "Summary",
+  Plaatsingen: "Placements",
+  Projecten: "Projects",
+  Standaardprijs: "Standard price",
+  Korting: "Discount",
+  Subtotaal: "Subtotal",
+  "Btw ({rate}%)": "VAT ({rate}%)",
+  "Je bespaart {amount} met jouw korting": "You save {amount} with your discount",
+  "Bezig…": "Working…",
+  Afrekenen: "Check out",
+  "Bestelling bevestigen": "Confirm order",
+  "Eén of meer regels zijn nog niet volledig. Ga terug naar invullen om ze af te maken.":
+    "One or more lines are not complete yet. Go back to filling in to finish them.",
+  "Veilig betalen · iDEAL of creditcard": "Secure payment · iDEAL or credit card",
+  "Op rekening · geen betaling nu": "On account · no payment now",
+  "Bestelling geplaatst": "Order placed",
+  "{n} plaatsing": "{n} placement",
+  "{n} plaatsingen": "{n} placements",
+  "in {n} order": "in {n} order",
+  "in {n} orders": "in {n} orders",
+  "Komt op je verzamelfactuur. Plaatsingen met Later aanleveren (of nog zonder content) vul je per stuk aan onder Mijn orders.":
+    "This goes on your monthly invoice. Placements with Supply later (or still without content) you complete one by one under My orders.",
+  "Naar mijn orders →": "To my orders →",
+};
+
 const TYPE_LABEL: Record<ArticleType, string> = {
   write: "Laat ons schrijven",
   self: "Zelf aanleveren",
@@ -114,10 +299,20 @@ const COL_LABEL: Record<ColumnKey, string> = {
 const COL_RIGHT = new Set<ColumnKey>(["dr", "da", "verkeer", "tfcf", "rd", "maxlinks"]);
 const COLS_KEY = "nugevonden-bulk-columns-v2";
 
-const euro = (n: number) =>
-  `€ ${n.toLocaleString("nl-NL", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const nl = (n: number | null) => (n === null ? "–" : n.toLocaleString("nl-NL"));
-const dayLabel = (d: string) => (d ? new Date(`${d}T00:00:00`).toLocaleDateString("nl-NL", { day: "numeric", month: "short", year: "numeric" }) : "zo snel mogelijk");
+// Bedragen, getallen en data in de taal van de klant ("€ 1.234,00" / "€1,234.00").
+function fmtFor(locale: Locale) {
+  const loc = locale === "en" ? "en-GB" : "nl-NL";
+  return {
+    euro: (n: number) =>
+      `${locale === "en" ? "€" : "€ "}${n.toLocaleString(loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+    nl: (n: number | null) => (n === null ? "–" : n.toLocaleString(loc)),
+    dayLabel: (d: string) =>
+      d
+        ? new Date(`${d}T00:00:00`).toLocaleDateString(loc, { day: "numeric", month: "short", year: "numeric" })
+        : locale === "en" ? "as soon as possible" : "zo snel mogelijk",
+  };
+}
+const useFmt = () => fmtFor(useAppLocale());
 
 // A "Zelf aanleveren" article counts as delivered only when there's real text
 // (an empty editor still holds "<p></p>", which should NOT count) or a Google
@@ -227,6 +422,8 @@ function articleFromCart(ci: BulkCartItem, projectIds: Set<string>): Article {
 }
 
 export default function BulkOrder({ sites, projects: initialProjects, schedule, topics, topicId, writingFee, vatRate, vatNote, initialCart, payMode = false, discountBanner = null, initialLinkType = "blog" }: { sites: BulkSite[]; projects: BulkProject[]; schedule: { min: string; max: string }; topics: { id: string; name: string }[]; topicId: string; writingFee: number; vatRate: number; vatNote: string | null; initialCart: BulkCartItem[]; payMode?: boolean; discountBanner?: string | null; initialLinkType?: "blog" | "homepage" }) {
+  const tx = useTx(EN);
+  const say = useSay();
   const router = useRouter();
   // "Prijzen voor": switching onderwerp re-loads the page at that topic's prices.
   // The cart keeps the selection; the draft restores the filled-in content.
@@ -522,7 +719,7 @@ export default function BulkOrder({ sites, projects: initialProjects, schedule, 
           // Factuurgegevens nog niet compleet. Aanvullen onder Account → Mijn
           // gegevens, daarna hier afrekenen — niet meer via de oude cart.
           setError(
-            "Je factuurgegevens zijn nog niet compleet. Vul ze aan onder Account → Mijn gegevens, dan kun je hier afrekenen."
+            tx("Je factuurgegevens zijn nog niet compleet. Vul ze aan onder Account → Mijn gegevens, dan kun je hier afrekenen.")
           );
           setLoading(false);
           return;
@@ -573,7 +770,7 @@ export default function BulkOrder({ sites, projects: initialProjects, schedule, 
       <Stepper step={step} onJump={step === "done" ? undefined : jumpTo} fillDone={articles.length - remainingToFill} fillTotal={articles.length} />
 
       {error && step !== "done" && (
-        <div className="mb-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-600">{error}</div>
+        <div className="mb-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-600">{say(tx(error))}</div>
       )}
 
       {step === "select" && (
@@ -633,23 +830,25 @@ export default function BulkOrder({ sites, projects: initialProjects, schedule, 
         >
           <div className="w-full max-w-sm rounded-2xl border border-line bg-surface p-5 shadow-xl">
             <h3 className="font-serif text-lg text-ink">
-              Regel verwijderen{siteById(pendingRemoval.siteId)?.domain ? ` voor ${siteById(pendingRemoval.siteId)!.domain}` : ""}?
+              {siteById(pendingRemoval.siteId)?.domain
+                ? tx("Regel verwijderen voor {domain}?", { domain: siteById(pendingRemoval.siteId)!.domain })
+                : tx("Regel verwijderen?")}
             </h3>
-            <p className="mt-1.5 text-sm text-inkSoft">{REMOVE_WARNING}</p>
+            <p className="mt-1.5 text-sm text-inkSoft">{tx(REMOVE_WARNING)}</p>
             <div className="mt-4 flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setPendingRemoval(null)}
                 className="rounded-full border border-line px-4 py-2 text-sm font-semibold text-ink transition hover:bg-gray-50"
               >
-                Annuleren
+                {tx("Annuleren")}
               </button>
               <button
                 type="button"
                 onClick={() => void confirmRemoval()}
                 className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700"
               >
-                <Trash2 size={14} /> Verwijderen
+                <Trash2 size={14} /> {tx("Verwijderen")}
               </button>
             </div>
           </div>
@@ -660,6 +859,7 @@ export default function BulkOrder({ sites, projects: initialProjects, schedule, 
 }
 
 function Stepper({ step, onJump, fillDone, fillTotal }: { step: string; onJump?: (key: string) => void; fillDone?: number; fillTotal?: number }) {
+  const tx = useTx(EN);
   const steps = [
     { key: "select", label: "Selecteren" },
     { key: "fill", label: "Invullen" },
@@ -693,7 +893,7 @@ function Stepper({ step, onJump, fillDone, fillTotal }: { step: string; onJump?:
             {/* Op mobiel alleen het label van de actieve stap tonen (de rest
                 toont enkel het rondje), anders wordt de stepper te breed en valt
                 "Bevestigen" buiten beeld. Vanaf sm alle labels. */}
-            <span className={`text-sm font-semibold ${done || active ? "text-ink" : "text-inkSoft/70"} ${active ? "" : "hidden sm:inline"}`}>{s.label}</span>
+            <span className={`text-sm font-semibold ${done || active ? "text-ink" : "text-inkSoft/70"} ${active ? "" : "hidden sm:inline"}`}>{tx(s.label)}</span>
             {active && s.key === "fill" && onFill && (
               <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums ${allFilled ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-800"}`}>{fillDone ?? 0}/{fillTotal}</span>
             )}
@@ -702,7 +902,7 @@ function Stepper({ step, onJump, fillDone, fillTotal }: { step: string; onJump?:
         return (
           <li key={s.key} className={`flex items-center ${i < steps.length - 1 ? "flex-1" : ""}`}>
             {clickable ? (
-              <button type="button" onClick={() => onJump!(s.key)} className="flex items-center gap-2 rounded-md hover:opacity-80" title={`Terug naar ${s.label}`}>{inner}</button>
+              <button type="button" onClick={() => onJump!(s.key)} className="flex items-center gap-2 rounded-md hover:opacity-80" title={tx("Terug naar {step}", { step: tx(s.label) })}>{inner}</button>
             ) : (
               <span className="flex items-center gap-2">{inner}</span>
             )}
@@ -712,7 +912,7 @@ function Stepper({ step, onJump, fillDone, fillTotal }: { step: string; onJump?:
                   {/* Mobiel: gewone lijn (het korte voortgangsbalkje oogt daar als
                       een toggle). De 1/2-badge toont de voortgang daar al. */}
                   <span className="mx-3 h-0.5 flex-1 rounded bg-line sm:hidden" />
-                  <span className="mx-3 hidden h-1.5 flex-1 overflow-hidden rounded-full bg-gray-200 sm:block" role="progressbar" aria-valuenow={fillDone ?? 0} aria-valuemin={0} aria-valuemax={fillTotal} aria-label="Ingevulde regels">
+                  <span className="mx-3 hidden h-1.5 flex-1 overflow-hidden rounded-full bg-gray-200 sm:block" role="progressbar" aria-valuenow={fillDone ?? 0} aria-valuemin={0} aria-valuemax={fillTotal} aria-label={tx("Ingevulde regels")}>
                     <span className="block h-full rounded-full bg-[var(--btn-pay-bg)] transition-all duration-300" style={{ width: `${fillPct}%` }} />
                   </span>
                 </>
@@ -727,7 +927,7 @@ function Stepper({ step, onJump, fillDone, fillTotal }: { step: string; onJump?:
   );
 }
 
-function bulkCell(s: BulkSite, key: ColumnKey): ReactNode {
+function bulkCell(s: BulkSite, key: ColumnKey, tx: (t: string) => string, nl: (n: number | null) => string): ReactNode {
   switch (key) {
     case "niche":
       return <span className="rounded-full bg-[#eff3f0] px-2.5 py-0.5 text-xs font-medium text-[#5b7266]">{s.niche}</span>;
@@ -748,14 +948,14 @@ function bulkCell(s: BulkSite, key: ColumnKey): ReactNode {
     case "maxlinks":
       return <span className="text-xs font-medium text-inkSoft">{s.maxLinks}</span>;
     case "gesponsord":
-      return <span className="text-inkSoft">{s.sponsored ? "Ja" : "Nee"}</span>;
+      return <span className="text-inkSoft">{tx(s.sponsored ? "Ja" : "Nee")}</span>;
     case "duur":
-      return <span className="text-inkSoft">{durationKindLabel(s.periodic)}</span>;
+      return <span className="text-inkSoft">{tx(durationKindLabel(s.periodic))}</span>;
     case "voorbeeld":
       return s.exampleUrl ? (
-        <a href={s.exampleUrl} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="text-brand hover:underline">Bekijk</a>
+        <a href={s.exampleUrl} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="text-brand hover:underline">{tx("Bekijk")}</a>
       ) : (
-        <span className="text-xs text-inkSoft">Op aanvraag</span>
+        <span className="text-xs text-inkSoft">{tx("Op aanvraag")}</span>
       );
   }
 }
@@ -763,6 +963,8 @@ function bulkCell(s: BulkSite, key: ColumnKey): ReactNode {
 // The full detail block for one site — the same info as the marketplace
 // (Over deze website / Plaatsing / Cijfers), shown under a row on request.
 function SiteDetails({ s }: { s: BulkSite }) {
+  const tx = useTx(EN);
+  const { nl } = useFmt();
   const Row = ({ label, value }: { label: ReactNode; value: ReactNode }) => (
     <div className="flex items-center justify-between gap-3 border-b border-dashed border-line py-1.5">
       <span className="text-inkSoft">{label}</span>
@@ -777,33 +979,35 @@ function SiteDetails({ s }: { s: BulkSite }) {
     ["Verkeer per maand", nl(s.traffic)],
     ["Verwijzende domeinen", nl(s.referringDomains)],
     ...(s.ipAddress ? ([["IP-adres", s.behindCloudflare ? `${s.ipAddress} (Cloudflare)` : s.ipAddress]] as [string, string][]) : []),
-    ...(s.aiCited !== null ? ([["AI-Cited", s.aiCited ? "Ja" : "Nee"]] as [string, string][]) : []),
+    ...(s.aiCited !== null ? ([["AI-Cited", tx(s.aiCited ? "Ja" : "Nee")]] as [string, string][]) : []),
   ];
   return (
     <div className="grid gap-5 text-sm sm:grid-cols-3">
       <div>
-        <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-inkSoft">Over deze website</div>
+        <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-inkSoft">{tx("Over deze website")}</div>
         {s.description && <p className="mb-3 text-inkSoft">{s.description}</p>}
-        <Row label={s.niches.length === 1 ? "Niche" : "Niches"} value={s.niches.join(", ") || "—"} />
-        <Row label="Taal" value={<span className="flex items-center justify-end gap-2">{s.countryCode && <CountryFlag code={s.countryCode} label={s.country} />}{s.language}</span>} />
+        <Row label={tx(s.niches.length === 1 ? "Niche" : "Niches")} value={s.niches.join(", ") || "—"} />
+        <Row label={tx("Taal")} value={<span className="flex items-center justify-end gap-2">{s.countryCode && <CountryFlag code={s.countryCode} label={s.country} />}{s.language}</span>} />
       </div>
       <div>
-        <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-inkSoft">Plaatsing</div>
-        <Row label="Max. links" value={nl(s.maxLinks)} />
-        <Row label="Gesponsord" value={s.sponsored ? "Ja" : "Nee"} />
-        {s.exclusive && <Row label="Exclusief" value="Alleen via Publito" />}
-        <Row label="Looptijd" value={durationKindLabel(s.periodic)} />
-        <Row label="Voorbeeld" value={s.exampleUrl ? <a href={s.exampleUrl} target="_blank" rel="noreferrer" className="text-brand hover:underline">bekijk ↗</a> : "Op aanvraag"} />
+        <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-inkSoft">{tx("Plaatsing")}</div>
+        <Row label={tx("Max. links")} value={nl(s.maxLinks)} />
+        <Row label={tx("Gesponsord")} value={tx(s.sponsored ? "Ja" : "Nee")} />
+        {s.exclusive && <Row label={tx("Exclusief")} value={tx("Alleen via Publito")} />}
+        <Row label={tx("Looptijd")} value={tx(durationKindLabel(s.periodic))} />
+        <Row label={tx("Voorbeeld")} value={s.exampleUrl ? <a href={s.exampleUrl} target="_blank" rel="noreferrer" className="text-brand hover:underline">{tx("bekijk ↗")}</a> : tx("Op aanvraag")} />
       </div>
       <div>
-        <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-inkSoft">Cijfers</div>
-        {cijfers.map(([label, value]) => <Row key={label} label={label} value={value} />)}
+        <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-inkSoft">{tx("Cijfers")}</div>
+        {cijfers.map(([label, value]) => <Row key={label} label={tx(label)} value={value} />)}
       </div>
     </div>
   );
 }
 
 function SelectStep({ sites, qty, pending, onAdd, onRemove, columns, onColumns, topics, topicId, onTopic, selectedArticles, remainingToFill, onNext, discountBanner, initialLinkType = "blog" }: { sites: BulkSite[]; qty: Record<string, number>; pending: Set<string>; onAdd: (id: string) => void; onRemove: (id: string) => void; columns: ColumnPrefs; onColumns: (p: ColumnPrefs) => void; topics: { id: string; name: string }[]; topicId: string; onTopic: (id: string) => void; selectedArticles: number; remainingToFill: number; onNext: () => void; discountBanner: string | null; initialLinkType?: "blog" | "homepage" }) {
+  const tx = useTx(EN);
+  const { euro, nl } = useFmt();
   const [colsOpen, setColsOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [dragging, setDragging] = useState<ColumnKey | null>(null);
@@ -873,13 +1077,13 @@ function SelectStep({ sites, qty, pending, onAdd, onRemove, columns, onColumns, 
   const taalOptions = uniqSorted(facet(pTaal).map((s) => s.language));
   const sponsoredFacet = facet(pSponsored);
   const sponsoredOptions = [
-    ...(sponsoredFacet.some((s) => s.sponsored) ? [{ value: "ja", name: "Ja" }] : []),
-    ...(sponsoredFacet.some((s) => !s.sponsored) ? [{ value: "nee", name: "Nee" }] : []),
+    ...(sponsoredFacet.some((s) => s.sponsored) ? [{ value: "ja", name: tx("Ja") }] : []),
+    ...(sponsoredFacet.some((s) => !s.sponsored) ? [{ value: "nee", name: tx("Nee") }] : []),
   ];
   const duurFacet = facet(pDuur);
   const duurOptions = [
-    ...(duurFacet.some((s) => !s.periodic) ? [{ value: "permanent", name: "Permanent" }] : []),
-    ...(duurFacet.some((s) => s.periodic) ? [{ value: "jaar", name: "Per jaar" }] : []),
+    ...(duurFacet.some((s) => !s.periodic) ? [{ value: "permanent", name: tx("Permanent") }] : []),
+    ...(duurFacet.some((s) => s.periodic) ? [{ value: "jaar", name: tx("Per jaar") }] : []),
   ];
   // De knop "Alleen exclusief" verschijnt alleen als er bij de andere filters
   // exclusieve sites zijn; het getal is hoeveel.
@@ -890,14 +1094,14 @@ function SelectStep({ sites, qty, pending, onAdd, onRemove, columns, onColumns, 
   // Compact inputs used in the inline filter row (desktop) and the mobile sheet.
   const ff = "w-full min-w-0 rounded-md border border-line bg-white px-2 py-1.5 text-xs text-ink focus:outline-none focus:ring-1 focus:ring-brand";
   const numFilter = (val: string, set: (v: string) => void, placeholder = "≥") => (
-    <input type="number" inputMode="numeric" min={0} value={val} onChange={(e) => set(e.target.value)} placeholder={placeholder} aria-label={placeholder === "≥" ? "vanaf" : "maximaal"} className={`${ff} text-right lg:w-[56px] ${val ? "border-brand font-semibold" : ""}`} />
+    <input type="number" inputMode="numeric" min={0} value={val} onChange={(e) => set(e.target.value)} placeholder={placeholder} aria-label={tx(placeholder === "≥" ? "vanaf" : "maximaal")} className={`${ff} text-right lg:w-[56px] ${val ? "border-brand font-semibold" : ""}`} />
   );
   const selFilter = (val: string, set: (v: string) => void, label: string, options: { value: string; name: string }[]) => {
     // Houd de huidige keuze altijd in de lijst, ook als 'ie door de andere
     // filters wegvalt — anders kun je 'm niet meer deselecteren.
     const opts = val && !options.some((o) => o.value === val) ? [{ value: val, name: val }, ...options] : options;
     return (
-      <GreenSelect value={val} options={opts} onChange={set} emptyLabel="Alle" ariaLabel={label} className={`${ff} ${val ? "border-brand font-semibold" : ""}`} />
+      <GreenSelect value={val} options={opts} onChange={set} emptyLabel={tx("Alle")} ariaLabel={tx(label)} className={`${ff} ${val ? "border-brand font-semibold" : ""}`} />
     );
   };
   const colFilter = (key: ColumnKey): ReactNode => {
@@ -919,7 +1123,7 @@ function SelectStep({ sites, qty, pending, onAdd, onRemove, columns, onColumns, 
   const lockedCol = (name: string) => (
     <div className="flex items-center gap-2.5 px-2 py-1.5 text-sm text-inkSoft">
       <span className="flex h-4 w-4 items-center justify-center rounded border border-line bg-gray-100"><Check size={12} strokeWidth={3} className="text-inkSoft/70" /></span>
-      <span className="flex-1">{name}</span>
+      <span className="flex-1">{tx(name)}</span>
       <Lock size={13} className="text-inkSoft/70" />
     </div>
   );
@@ -933,7 +1137,7 @@ function SelectStep({ sites, qty, pending, onAdd, onRemove, columns, onColumns, 
   const cellBg = (n: number) => (n > 0 ? "bg-[#f1f9f4]" : "bg-surface");
 
   if (sites.length === 0) {
-    return <div className="rounded-xl border border-line bg-surface p-8 text-center text-sm text-inkSoft">Er zijn op dit moment geen sites beschikbaar.</div>;
+    return <div className="rounded-xl border border-line bg-surface p-8 text-center text-sm text-inkSoft">{tx("Er zijn op dit moment geen sites beschikbaar.")}</div>;
   }
   return (
     <>
@@ -948,9 +1152,9 @@ function SelectStep({ sites, qty, pending, onAdd, onRemove, columns, onColumns, 
       )}
       {/* Zoekbalk + Type-filter + Filters (mobiel) + Kolommen-manager (desktop). */}
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Zoek op domein of niche…" className={`${filterField} w-full sm:w-64 sm:flex-none`} />
+        <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tx("Zoek op domein of niche…")} className={`${filterField} w-full sm:w-64 sm:flex-none`} />
         {hasHomepage && (
-          <div className="inline-flex rounded-lg border border-line bg-gray-50 p-0.5" role="radiogroup" aria-label="Type link">
+          <div className="inline-flex rounded-lg border border-line bg-gray-50 p-0.5" role="radiogroup" aria-label={tx("Type link")}>
             {([["blog", "Blog links"], ["homepage", "Homepage links"]] as ["blog" | "homepage", string][]).map(([val, label]) => (
               <button key={val} type="button" role="radio" aria-checked={linkType === val} onClick={() => setLinkType(val)} className={`relative whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-semibold transition-colors ${linkType === val ? "bg-surface text-[var(--btn-pay-bg)] shadow-sm ring-1 ring-black/5" : "text-inkSoft hover:text-ink"}`}>
                 {label}
@@ -965,9 +1169,9 @@ function SelectStep({ sites, qty, pending, onAdd, onRemove, columns, onColumns, 
             options={topics.map((t) => ({ value: t.id, name: t.name }))}
             onChange={onTopic}
             onClear={() => onTopic("")}
-            emptyLabel="Algemeen"
-            prefix="Prijzen voor:"
-            ariaLabel="Prijzen voor onderwerp"
+            emptyLabel={tx("Algemeen")}
+            prefix={tx("Prijzen voor:")}
+            ariaLabel={tx("Prijzen voor onderwerp")}
             className={`rounded-lg border bg-surface px-3 py-2 text-sm ${topicId ? "border-brand" : "border-line"}`}
           />
         )}
@@ -979,7 +1183,7 @@ function SelectStep({ sites, qty, pending, onAdd, onRemove, columns, onColumns, 
             className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-semibold transition-colors ${onlyExclusive ? "border-[#a8771f] bg-[#a8771f] text-white" : "border-[#eadcbf] bg-[#faf5ea] text-[#6b5428] hover:border-[#a8771f]"}`}
           >
             <Star size={13} strokeWidth={2.5} className={onlyExclusive ? "fill-white text-white" : "fill-[#a8771f] text-[#a8771f]"} aria-hidden />
-            Alleen exclusief
+            {tx("Alleen exclusief")}
             <span className={onlyExclusive ? "text-white/80" : "text-[#6b5428]/70"}>{exclusiveCount}</span>
           </button>
         )}
@@ -987,17 +1191,17 @@ function SelectStep({ sites, qty, pending, onAdd, onRemove, columns, onColumns, 
           <SlidersHorizontal size={15} /> Filters{hasFilter ? ` · ${[niche, land, taal, minDr, minDa, minTraffic, minLinks, sponsored, duur, maxPrice].filter(Boolean).length}` : ""}
         </button>
         {hasFilter && (
-          <button type="button" onClick={resetFilters} className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-2 text-sm font-medium text-inkSoft hover:bg-gray-50 hover:text-ink"><X size={14} /> Filters wissen</button>
+          <button type="button" onClick={resetFilters} className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-2 text-sm font-medium text-inkSoft hover:bg-gray-50 hover:text-ink"><X size={14} /> {tx("Filters wissen")}</button>
         )}
         <div className="relative ml-auto hidden lg:block">
           <button type="button" onClick={() => setColsOpen((o) => !o)} className="inline-flex items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink hover:bg-gray-50">
-            <SlidersHorizontal size={15} /> Kolommen <span className="font-semibold">{shown.length}</span>
+            <SlidersHorizontal size={15} /> {tx("Kolommen")} <span className="font-semibold">{shown.length}</span>
           </button>
           {colsOpen && (
             <>
               <div className="fixed inset-0 z-30" onClick={() => setColsOpen(false)} />
               <div className="absolute right-0 z-40 mt-1 w-64 rounded-xl border border-line bg-surface p-2 shadow-lg">
-                <p className="px-2 pb-1.5 pt-0.5 text-xs text-inkSoft">Vink aan wat je wilt zien; sleep om de volgorde te wijzigen.</p>
+                <p className="px-2 pb-1.5 pt-0.5 text-xs text-inkSoft">{tx("Vink aan wat je wilt zien; sleep om de volgorde te wijzigen.")}</p>
                 {lockedCol("Aantal")}
                 {lockedCol("Site")}
                 {lockedCol("Prijs")}
@@ -1015,13 +1219,13 @@ function SelectStep({ sites, qty, pending, onAdd, onRemove, columns, onColumns, 
                       <GripVertical size={14} className="shrink-0 cursor-grab text-inkSoft/50" />
                       <label className="flex flex-1 cursor-pointer items-center gap-2.5">
                         <input type="checkbox" checked={columns.shown.includes(key)} onChange={() => toggleShown(key)} className="h-4 w-4 accent-[var(--btn-pay-bg)]" />
-                        {COL_LABEL[key]}
+                        {tx(COL_LABEL[key])}
                       </label>
                     </div>
                   ))}
                 </div>
                 <div className="mt-1 border-t border-line px-2 pt-2">
-                  <button type="button" onClick={() => onColumns(DEFAULT_COLUMNS)} className="text-[13px] font-medium text-inkSoft underline underline-offset-2 hover:text-ink">Standaard herstellen</button>
+                  <button type="button" onClick={() => onColumns(DEFAULT_COLUMNS)} className="text-[13px] font-medium text-inkSoft underline underline-offset-2 hover:text-ink">{tx("Standaard herstellen")}</button>
                 </div>
               </div>
             </>
@@ -1032,32 +1236,32 @@ function SelectStep({ sites, qty, pending, onAdd, onRemove, columns, onColumns, 
       {/* Mobiel: filters als uitklapbaar paneel (desktop heeft de filterrij). */}
       {filtersOpen && (
         <div className="mb-3 grid grid-cols-2 gap-2 rounded-xl border border-line bg-surface p-3 lg:hidden">
-          <label className="text-xs text-inkSoft">Niche{selFilter(niche, setNiche, "Niche", nicheOptions.map((n) => ({ value: n, name: n })))}</label>
-          <label className="text-xs text-inkSoft">Land{selFilter(land, setLand, "Land", landOptions.map((n) => ({ value: n, name: n })))}</label>
-          <label className="text-xs text-inkSoft">Taal{selFilter(taal, setTaal, "Taal", taalOptions.map((n) => ({ value: n, name: n })))}</label>
-          <label className="text-xs text-inkSoft">Gesponsord{selFilter(sponsored, setSponsored, "Gesponsord", sponsoredOptions)}</label>
-          <label className="text-xs text-inkSoft">DR vanaf{numFilter(minDr, setMinDr)}</label>
-          <label className="text-xs text-inkSoft">DA vanaf{numFilter(minDa, setMinDa)}</label>
-          <label className="text-xs text-inkSoft">Verkeer vanaf{numFilter(minTraffic, setMinTraffic)}</label>
-          <label className="text-xs text-inkSoft">Max. links vanaf{numFilter(minLinks, setMinLinks)}</label>
-          <label className="text-xs text-inkSoft">Looptijd{selFilter(duur, setDuur, "Looptijd", duurOptions)}</label>
-          <label className="text-xs text-inkSoft">Max. prijs{numFilter(maxPrice, setMaxPrice, "≤")}</label>
+          <label className="text-xs text-inkSoft">{tx("Niche")}{selFilter(niche, setNiche, "Niche", nicheOptions.map((n) => ({ value: n, name: n })))}</label>
+          <label className="text-xs text-inkSoft">{tx("Land")}{selFilter(land, setLand, "Land", landOptions.map((n) => ({ value: n, name: n })))}</label>
+          <label className="text-xs text-inkSoft">{tx("Taal")}{selFilter(taal, setTaal, "Taal", taalOptions.map((n) => ({ value: n, name: n })))}</label>
+          <label className="text-xs text-inkSoft">{tx("Gesponsord")}{selFilter(sponsored, setSponsored, "Gesponsord", sponsoredOptions)}</label>
+          <label className="text-xs text-inkSoft">{tx("DR vanaf")}{numFilter(minDr, setMinDr)}</label>
+          <label className="text-xs text-inkSoft">{tx("DA vanaf")}{numFilter(minDa, setMinDa)}</label>
+          <label className="text-xs text-inkSoft">{tx("Verkeer vanaf")}{numFilter(minTraffic, setMinTraffic)}</label>
+          <label className="text-xs text-inkSoft">{tx("Max. links vanaf")}{numFilter(minLinks, setMinLinks)}</label>
+          <label className="text-xs text-inkSoft">{tx("Looptijd")}{selFilter(duur, setDuur, "Looptijd", duurOptions)}</label>
+          <label className="text-xs text-inkSoft">{tx("Max. prijs")}{numFilter(maxPrice, setMaxPrice, "≤")}</label>
         </div>
       )}
 
       {filtered.length === 0 && (
         <div className="mb-3 rounded-xl border border-line bg-surface p-6 text-center text-sm text-inkSoft">
-          Geen sites gevonden met deze filters. <button type="button" onClick={resetFilters} className="font-semibold text-brand hover:underline">Wis filters</button>
+          {tx("Geen sites gevonden met deze filters.")} <button type="button" onClick={resetFilters} className="font-semibold text-brand hover:underline">{tx("Wis filters")}</button>
         </div>
       )}
       <div className="hidden overflow-x-auto rounded-xl border border-line bg-surface lg:block">
         <table className="w-full">
           <thead>
             <tr className="bg-gray-50 text-left text-xs font-semibold text-inkSoft">
-              <th className="sticky left-0 z-20 w-[132px] min-w-[132px] bg-gray-50 px-4 py-3 whitespace-nowrap">Aantal</th>
+              <th className="sticky left-0 z-20 w-[132px] min-w-[132px] bg-gray-50 px-4 py-3 whitespace-nowrap">{tx("Aantal")}</th>
               <th className={`sticky left-[132px] z-20 ${siteCol} bg-gray-50 px-4 py-3 whitespace-nowrap`}>Site</th>
-              <th className={`sticky ${priceLeft} z-20 w-[104px] min-w-[104px] bg-gray-50 border-r border-line px-4 py-3 text-left whitespace-nowrap`}>Prijs</th>
-              {shown.map((k) => <th key={k} className={`px-4 py-3 whitespace-nowrap ${COL_RIGHT.has(k) ? "text-right" : ""}`}>{COL_LABEL[k]}</th>)}
+              <th className={`sticky ${priceLeft} z-20 w-[104px] min-w-[104px] bg-gray-50 border-r border-line px-4 py-3 text-left whitespace-nowrap`}>{tx("Prijs")}</th>
+              {shown.map((k) => <th key={k} className={`px-4 py-3 whitespace-nowrap ${COL_RIGHT.has(k) ? "text-right" : ""}`}>{tx(COL_LABEL[k])}</th>)}
               {/* Lege opvul-kolom: pakt de resterende breedte op, zodat de tabel
                   de volle breedte vult zonder de echte kolommen te vervormen. */}
               <th className="w-full bg-gray-50" aria-hidden />
@@ -1099,7 +1303,7 @@ function SelectStep({ sites, qty, pending, onAdd, onRemove, columns, onColumns, 
                         <ChevronDown size={16} className={`shrink-0 text-inkSoft/50 transition-transform ${open ? "rotate-180" : ""}`} />
                       </div>
                     </td>
-                    {shown.map((k) => <td key={k} className={`px-4 py-3 whitespace-nowrap group-hover:bg-gray-50/60 ${COL_RIGHT.has(k) ? "text-right" : ""}`}>{bulkCell(s, k)}</td>)}
+                    {shown.map((k) => <td key={k} className={`px-4 py-3 whitespace-nowrap group-hover:bg-gray-50/60 ${COL_RIGHT.has(k) ? "text-right" : ""}`}>{bulkCell(s, k, tx, nl)}</td>)}
                     <td className="group-hover:bg-gray-50/60" aria-hidden />
                   </tr>
                   {open && (
@@ -1171,10 +1375,10 @@ function SelectStep({ sites, qty, pending, onAdd, onRemove, columns, onColumns, 
       <div className="mt-4 flex justify-end">
         <button type="button" disabled={selectedArticles === 0} onClick={onNext} className="btn-pay w-full rounded-full px-6 py-3 text-sm font-semibold transition disabled:opacity-40 sm:w-auto">
           {selectedArticles === 0
-            ? <>Selecteer sites om verder te gaan</>
+            ? <>{tx("Selecteer sites om verder te gaan")}</>
             : remainingToFill > 0 && remainingToFill < selectedArticles
-              ? <>Nog {remainingToFill} invullen &rarr;</>
-              : <>{selectedArticles} {selectedArticles === 1 ? "plaatsing" : "plaatsingen"} invullen &rarr;</>}
+              ? <>{tx("Nog {n} invullen", { n: remainingToFill })} &rarr;</>
+              : <>{tx(selectedArticles === 1 ? "{n} plaatsing invullen" : "{n} plaatsingen invullen", { n: selectedArticles })} &rarr;</>}
         </button>
       </div>
     </>
@@ -1210,6 +1414,7 @@ function GreenSelect({
   // Toont een wis-knopje zodra er een waarde is (i.p.v. het chevron).
   onClear?: () => void;
 }) {
+  const tx = useTx(EN);
   const [open, setOpen] = useState(false);
   const [rect, setRect] = useState<{ top: number; bottom: number; left: number; width: number; openUp: boolean; maxHeight: number } | null>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
@@ -1248,7 +1453,7 @@ function GreenSelect({
         {prefix && <span className="shrink-0 text-inkSoft">{prefix}</span>}
         <span className={`min-w-0 flex-1 truncate ${current && current.value ? "font-semibold text-ink" : prefix ? "font-semibold text-ink" : "text-inkSoft"}`}>{current?.name ?? placeholder ?? ""}</span>
         {onClear && value ? (
-          <span role="button" tabIndex={0} aria-label="Wissen" onClick={(e) => { e.stopPropagation(); onClear(); setOpen(false); }} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); onClear(); setOpen(false); } }} className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-inkSoft hover:bg-gray-100 hover:text-ink"><X size={11} /></span>
+          <span role="button" tabIndex={0} aria-label={tx("Wissen")} onClick={(e) => { e.stopPropagation(); onClear(); setOpen(false); }} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); onClear(); setOpen(false); } }} className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-inkSoft hover:bg-gray-100 hover:text-ink"><X size={11} /></span>
         ) : (
           <ChevronDown size={14} className={`shrink-0 text-inkSoft transition-transform ${open ? "rotate-180" : ""}`} />
         )}
@@ -1292,6 +1497,8 @@ function ProjectSelect({
   allowEmpty?: boolean;
   placeholder?: string;
 }) {
+  const tx = useTx(EN);
+  const say = useSay();
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
@@ -1306,7 +1513,7 @@ function ProjectSelect({
   async function save() {
     const trimmed = name.trim();
     if (trimmed.length < 2) {
-      setErr("Minimaal 2 tekens.");
+      setErr(tx("Minimaal 2 tekens."));
       return;
     }
     setBusy(true);
@@ -1314,7 +1521,7 @@ function ProjectSelect({
     const res = await createBulkProjectAction(trimmed);
     setBusy(false);
     if (res.error || !res.project) {
-      setErr(res.error ?? "Mislukt.");
+      setErr(say(res.error ?? tx("Mislukt.")));
       return;
     }
     // Sluit eerst lokaal, dan de parent informeren — zo kan een her-render in de
@@ -1342,13 +1549,13 @@ function ProjectSelect({
               if (e.key === "Enter") { e.preventDefault(); void save(); }
               if (e.key === "Escape") cancel();
             }}
-            placeholder="Naam nieuwe klant…"
+            placeholder={tx("Naam nieuwe klant…")}
             className={`${className} min-w-0 flex-1`}
           />
-          <button type="button" onClick={() => void save()} disabled={busy} aria-label="Opslaan" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[var(--btn-pay-bg)] text-white disabled:opacity-50">
+          <button type="button" onClick={() => void save()} disabled={busy} aria-label={tx("Opslaan")} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[var(--btn-pay-bg)] text-white disabled:opacity-50">
             <Check size={15} />
           </button>
-          <button type="button" onClick={cancel} aria-label="Annuleren" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-line text-inkSoft hover:text-ink">
+          <button type="button" onClick={cancel} aria-label={tx("Annuleren")} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-line text-inkSoft hover:text-ink">
             <X size={15} />
           </button>
         </div>
@@ -1365,7 +1572,7 @@ function ProjectSelect({
       value={value}
       options={[
         ...projects.map((p) => ({ value: p.id, name: p.name })),
-        { value: "__new__", name: "+ Nieuw project…" },
+        { value: "__new__", name: tx("+ Nieuw project…") },
       ]}
       onChange={(v) => {
         if (v === "__new__") { setErr(null); setCreating(true); }
@@ -1373,7 +1580,7 @@ function ProjectSelect({
       }}
       emptyLabel={showEmpty ? placeholder : undefined}
       placeholder={placeholder}
-      ariaLabel={placeholder ?? "Project kiezen"}
+      ariaLabel={placeholder ?? tx("Project kiezen")}
       className={className}
     />
   );
@@ -1383,6 +1590,8 @@ function ProjectSelect({
 // image (own upload or Pixabay search) — the same building blocks as the
 // regular order form.
 function TextDelivery({ a, onUpdate }: { a: Article; onUpdate: (patch: Partial<Article>) => void }) {
+  const tx = useTx(EN);
+  const say = useSay();
   const [fetching, setFetching] = useState(false);
   const [docError, setDocError] = useState<string | null>(null);
   const [docNotice, setDocNotice] = useState<string | null>(null);
@@ -1395,12 +1604,12 @@ function TextDelivery({ a, onUpdate }: { a: Article; onUpdate: (patch: Partial<A
     setFetching(true);
     try {
       const res = await fetchGoogleDocAction(a.docUrl);
-      if (!res.success) { setDocError(res.error ?? "Ophalen mislukt."); return; }
+      if (!res.success) { setDocError(say(res.error ?? tx("Ophalen mislukt."))); return; }
       onUpdate({ title: res.title || a.title, body: res.body ?? "" });
       setMode("text");
-      setDocNotice("Titel en tekst opgehaald uit de Google Doc. Pas gerust aan.");
+      setDocNotice(tx("Titel en tekst opgehaald uit de Google Doc. Pas gerust aan."));
     } catch {
-      setDocError("Ophalen mislukt. Probeer het opnieuw.");
+      setDocError(tx("Ophalen mislukt. Probeer het opnieuw."));
     } finally {
       setFetching(false);
     }
@@ -1409,33 +1618,33 @@ function TextDelivery({ a, onUpdate }: { a: Article; onUpdate: (patch: Partial<A
   return (
     <div className="space-y-4">
       <div className="inline-flex rounded-lg border border-line bg-gray-50 p-0.5">
-        <button type="button" onClick={() => setMode("text")} className={seg(mode === "text")}>Tekst typen</button>
-        <button type="button" onClick={() => setMode("doc")} className={seg(mode === "doc")}>Google Doc-link</button>
+        <button type="button" onClick={() => setMode("text")} className={seg(mode === "text")}>{tx("Tekst typen")}</button>
+        <button type="button" onClick={() => setMode("doc")} className={seg(mode === "doc")}>{tx("Google Doc-link")}</button>
       </div>
 
       {mode === "doc" ? (
         <div>
-          <label className="mb-1 block text-sm text-ink">Google Doc-link</label>
+          <label className="mb-1 block text-sm text-ink">{tx("Google Doc-link")}</label>
           <div className="flex flex-col gap-2 sm:flex-row">
             <input className={`${fieldCls} flex-1`} type="url" inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder="https://docs.google.com/document/…" value={a.docUrl} onChange={(e) => { onUpdate({ docUrl: e.target.value }); setDocError(null); setDocNotice(null); }} />
-            <button type="button" onClick={ophalen} disabled={fetching || !a.docUrl.trim()} className="btn-pay shrink-0 rounded-md px-4 py-2 text-sm font-semibold transition disabled:opacity-40">{fetching ? "Ophalen…" : "Ophalen"}</button>
+            <button type="button" onClick={ophalen} disabled={fetching || !a.docUrl.trim()} className="btn-pay shrink-0 rounded-md px-4 py-2 text-sm font-semibold transition disabled:opacity-40">{fetching ? tx("Ophalen…") : tx("Ophalen")}</button>
           </div>
-          <p className="mt-1 text-xs text-inkSoft">Deel de doc als &ldquo;iedereen met de link&rdquo;. Met <span className="font-medium">Ophalen</span> komen titel + tekst in &ldquo;Tekst typen&rdquo;, waar je ze kunt bijwerken en een afbeelding kunt toevoegen.</p>
+          <p className="mt-1 text-xs text-inkSoft">{tx("Deel de doc als “iedereen met de link”. Met Ophalen komen titel + tekst in “Tekst typen”, waar je ze kunt bijwerken en een afbeelding kunt toevoegen.")}</p>
           {docError && <p className="mt-1 text-xs text-red-600">{docError}</p>}
           {docNotice && <p className="mt-1 text-xs text-emerald-700">{docNotice}</p>}
         </div>
       ) : (
         <>
           <div>
-            <label className="mb-1 block text-sm text-ink">Titel</label>
-            <input className={fieldCls} placeholder="Waar gaat het artikel over?" value={a.title} onChange={(e) => onUpdate({ title: e.target.value })} />
+            <label className="mb-1 block text-sm text-ink">{tx("Titel")}</label>
+            <input className={fieldCls} placeholder={tx("Waar gaat het artikel over?")} value={a.title} onChange={(e) => onUpdate({ title: e.target.value })} />
           </div>
           <div>
-            <label className="mb-1 block text-sm text-ink">Tekst</label>
-            <RichTextEditor value={a.body} onChange={(html) => onUpdate({ body: html })} placeholder="Plak of typ hier je artikel…" />
+            <label className="mb-1 block text-sm text-ink">{tx("Tekst")}</label>
+            <RichTextEditor value={a.body} onChange={(html) => onUpdate({ body: html })} placeholder={tx("Plak of typ hier je artikel…")} />
           </div>
           <div>
-            <label className="mb-1 block text-sm text-ink">Afbeelding <span className="text-inkSoft/70">(optioneel)</span></label>
+            <label className="mb-1 block text-sm text-ink">{tx("Afbeelding")} <span className="text-inkSoft/70">{tx("(optioneel)")}</span></label>
             <ArticleImageField value={a.imageKey} onChange={(key) => onUpdate({ imageKey: key })} />
           </div>
         </>
@@ -1447,37 +1656,38 @@ function TextDelivery({ a, onUpdate }: { a: Article; onUpdate: (patch: Partial<A
 // The pop-up body for "Laat ons schrijven": the link(s) we write the article
 // around — one ankertekst + doel-URL, optionally a second link.
 function LinkDelivery({ a, maxLinks, onUpdate }: { a: Article; maxLinks: number; onUpdate: (patch: Partial<Article>) => void }) {
+  const tx = useTx(EN);
   return (
     <div className="space-y-4">
       <div>
-        <label className="mb-1 block text-sm text-ink">Ankertekst</label>
-        <input className={fieldCls} autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder="bv. beste autoverzekering" value={a.anchor} onChange={(e) => onUpdate({ anchor: e.target.value })} />
+        <label className="mb-1 block text-sm text-ink">{tx("Ankertekst")}</label>
+        <input className={fieldCls} autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder={tx("bv. beste autoverzekering")} value={a.anchor} onChange={(e) => onUpdate({ anchor: e.target.value })} />
       </div>
       <div>
-        <label className="mb-1 block text-sm text-ink">Doel-URL</label>
-        <input className={fieldCls} type="url" inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder="https://jouwsite.nl/pagina" value={a.url} onChange={(e) => onUpdate({ url: e.target.value })} />
+        <label className="mb-1 block text-sm text-ink">{tx("Doel-URL")}</label>
+        <input className={fieldCls} type="url" inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder={tx("https://jouwsite.nl/pagina")} value={a.url} onChange={(e) => onUpdate({ url: e.target.value })} />
       </div>
       {maxLinks > 1 && (
         a.secondLink ? (
           <div className="space-y-3 rounded-lg border border-line bg-gray-50/50 p-3">
             <div className="flex items-center justify-between">
-              <span className="text-sm font-semibold text-ink">Tweede link</span>
-              <button type="button" onClick={() => onUpdate({ secondLink: false })} className="text-xs font-semibold text-inkSoft hover:text-red-600 hover:underline">Verwijderen</button>
+              <span className="text-sm font-semibold text-ink">{tx("Tweede link")}</span>
+              <button type="button" onClick={() => onUpdate({ secondLink: false })} className="text-xs font-semibold text-inkSoft hover:text-red-600 hover:underline">{tx("Verwijderen")}</button>
             </div>
             <div>
-              <label className="mb-1 block text-sm text-ink">Ankertekst 2</label>
-              <input className={fieldCls} autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder="ankertekst" value={a.anchor2} onChange={(e) => onUpdate({ anchor2: e.target.value })} />
+              <label className="mb-1 block text-sm text-ink">{tx("Ankertekst 2")}</label>
+              <input className={fieldCls} autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder={tx("ankertekst")} value={a.anchor2} onChange={(e) => onUpdate({ anchor2: e.target.value })} />
             </div>
             <div>
-              <label className="mb-1 block text-sm text-ink">Doel-URL 2</label>
+              <label className="mb-1 block text-sm text-ink">{tx("Doel-URL 2")}</label>
               <input className={fieldCls} type="url" inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder="https://…" value={a.url2} onChange={(e) => onUpdate({ url2: e.target.value })} />
             </div>
           </div>
         ) : (
-          <button type="button" onClick={() => onUpdate({ secondLink: true })} className="text-sm font-semibold text-brand hover:underline">+ Tweede link in dit artikel</button>
+          <button type="button" onClick={() => onUpdate({ secondLink: true })} className="text-sm font-semibold text-brand hover:underline">{tx("+ Tweede link in dit artikel")}</button>
         )
       )}
-      <p className="text-xs text-inkSoft">Je mag tot &ldquo;max. links&rdquo; links in één artikel verwerken. We schrijven het artikel rond je link(s).</p>
+      <p className="text-xs text-inkSoft">{tx("Je mag tot “max. links” links in één artikel verwerken. We schrijven het artikel rond je link(s).")}</p>
     </div>
   );
 }
@@ -1486,6 +1696,7 @@ function LinkDelivery({ a, maxLinks, onUpdate }: { a: Article; maxLinks: number;
 // dient. De tekst in de tooltip staat bewust normal-case, los van de uppercase
 // kolomkoppen eromheen.
 function ProjectLabel() {
+  const tx = useTx(EN);
   // Tooltip zweeft bóven de (i) en rendert via een portal in de body, zodat de
   // tabel (met overflow) hem niet afkapt.
   const [tip, setTip] = useState<{ top: number; left: number } | null>(null);
@@ -1495,16 +1706,16 @@ function ProjectLabel() {
   return (
     <span className="inline-flex items-center gap-1.5">
       <span className="inline-flex items-center gap-0.5">
-        Project
-        <button ref={ref} type="button" onMouseEnter={show} onMouseLeave={hide} onFocus={show} onBlur={hide} aria-label="Waarvoor is een project?" className="inline-flex cursor-help items-center text-inkSoft/50 outline-none transition-colors hover:text-ink focus-visible:text-ink">
+        {tx("Project")}
+        <button ref={ref} type="button" onMouseEnter={show} onMouseLeave={hide} onFocus={show} onBlur={hide} aria-label={tx("Waarvoor is een project?")} className="inline-flex cursor-help items-center text-inkSoft/50 outline-none transition-colors hover:text-ink focus-visible:text-ink">
           <Info size={13} />
         </button>
       </span>
-      <span className="font-normal normal-case tracking-normal text-inkSoft/60">(optioneel)</span>
+      <span className="font-normal normal-case tracking-normal text-inkSoft/60">{tx("(optioneel)")}</span>
       {tip && typeof document !== "undefined" && createPortal(
         <span role="tooltip" style={{ position: "fixed", top: tip.top - 8, left: tip.left, transform: "translate(-50%, -100%)" }} className="pointer-events-none z-50 block w-60 max-w-[16rem] rounded-lg border border-line bg-surface px-3 py-2.5 text-[11px] font-normal normal-case leading-relaxed tracking-normal text-ink shadow-lg">
-          <span className="mb-1 block font-semibold text-ink">Waarvoor is een project?</span>
-          Groepeer plaatsingen onder je eigen project — bijvoorbeeld per klant of campagne. Puur voor jouw overzicht; invullen is niet verplicht.
+          <span className="mb-1 block font-semibold text-ink">{tx("Waarvoor is een project?")}</span>
+          {tx("Groepeer plaatsingen onder je eigen project — bijvoorbeeld per klant of campagne. Puur voor jouw overzicht; invullen is niet verplicht.")}
         </span>,
         document.body
       )}
@@ -1513,6 +1724,8 @@ function ProjectLabel() {
 }
 
 function FillStep({ articles, projects, schedule, siteById, onUpdate, onRemove, onAddSites, onSetAllProject, onSetAllType, onAddProject, writingFee, sum, onEdit, onNext }: { articles: Article[]; projects: BulkProject[]; schedule: { min: string; max: string }; siteById: (id: string) => BulkSite; onUpdate: (id: string, patch: Partial<Article>) => void; onRemove: (id: string) => void; onAddSites: () => void; onSetAllProject: (projectId: string) => void; onSetAllType: (type: ArticleType) => void; onAddProject: (p: BulkProject) => void; writingFee: number; sum: number; onEdit: (id: string) => void; onNext: () => void }) {
+  const tx = useTx(EN);
+  const { euro } = useFmt();
   const missingType = articles.filter((a) => !a.type).length;
   // "Laat ons schrijven" needs the link(s) we write around: anchor + doel-URL.
   const incompleteWrite = articles.filter((a) => a.type === "write" && !hasWriteLink(a)).length;
@@ -1527,8 +1740,8 @@ function FillStep({ articles, projects, schedule, siteById, onUpdate, onRemove, 
   // Uitleg bij de uitgeschakelde CTA — als tooltip (geen vast kleurvlak in de
   // balk). De voortgang zelf toont de stepper al met de X/totaal-badge.
   const blockHint = remaining > 0
-    ? `Nog ${remaining} ${remaining === 1 ? "regel" : "regels"} invullen voordat je verder kunt`
-    : "Voeg eerst een site toe";
+    ? tx(remaining === 1 ? "Nog {n} regel invullen voordat je verder kunt" : "Nog {n} regels invullen voordat je verder kunt", { n: remaining })
+    : tx("Voeg eerst een site toe");
   // What the project picker shows — so a chosen project stays visible instead of
   // snapping back to the placeholder.
   const [quickProject, setQuickProject] = useState("");
@@ -1545,44 +1758,44 @@ function FillStep({ articles, projects, schedule, siteById, onUpdate, onRemove, 
     const addCls = full ? `${addBtnCls} w-full` : addBtnCls;
     const actCls = full ? `${actionBtnCls} w-full` : actionBtnCls;
     const pencil = (
-      <button type="button" onClick={() => onEdit(a.id)} className={`flex ${full ? "h-10 w-10" : "h-9 w-9"} shrink-0 items-center justify-center rounded-lg border border-line text-inkSoft hover:bg-brandSoft hover:text-ink`} aria-label="Bewerken"><Pencil size={15} /></button>
+      <button type="button" onClick={() => onEdit(a.id)} className={`flex ${full ? "h-10 w-10" : "h-9 w-9"} shrink-0 items-center justify-center rounded-lg border border-line text-inkSoft hover:bg-brandSoft hover:text-ink`} aria-label={tx("Bewerken")}><Pencil size={15} /></button>
     );
     // Homepage link: alleen een link (ankertekst + doel-URL) of "Later aanleveren".
     if (siteById(a.siteId).kind === "homepage") {
-      if (a.type === "later") return <div className="flex items-center gap-2"><button type="button" onClick={() => onEdit(a.id)} className={doneCls}><Check size={16} strokeWidth={2.5} /> Inhoud volgt later</button>{pencil}</div>;
-      if (hasWriteLink(a)) return <div className="flex items-center gap-2"><button type="button" onClick={() => onEdit(a.id)} className={doneCls}><Check size={16} strokeWidth={2.5} /> Link toegevoegd</button>{pencil}</div>;
-      return <button type="button" onClick={() => onEdit(a.id)} className={actCls}><AlertTriangle size={16} /> Link toevoegen</button>;
+      if (a.type === "later") return <div className="flex items-center gap-2"><button type="button" onClick={() => onEdit(a.id)} className={doneCls}><Check size={16} strokeWidth={2.5} /> {tx("Inhoud volgt later")}</button>{pencil}</div>;
+      if (hasWriteLink(a)) return <div className="flex items-center gap-2"><button type="button" onClick={() => onEdit(a.id)} className={doneCls}><Check size={16} strokeWidth={2.5} /> {tx("Link toegevoegd")}</button>{pencil}</div>;
+      return <button type="button" onClick={() => onEdit(a.id)} className={actCls}><AlertTriangle size={16} /> {tx("Link toevoegen")}</button>;
     }
-    if (!a.type) return <button type="button" onClick={() => onEdit(a.id)} className={actCls}><AlertTriangle size={16} /> Inhoud toevoegen</button>;
-    if (a.type === "later") return <div className="flex items-center gap-2"><button type="button" onClick={() => onEdit(a.id)} className={doneCls}><Check size={16} strokeWidth={2.5} /> Inhoud volgt later</button>{pencil}</div>;
+    if (!a.type) return <button type="button" onClick={() => onEdit(a.id)} className={actCls}><AlertTriangle size={16} /> {tx("Inhoud toevoegen")}</button>;
+    if (a.type === "later") return <div className="flex items-center gap-2"><button type="button" onClick={() => onEdit(a.id)} className={doneCls}><Check size={16} strokeWidth={2.5} /> {tx("Inhoud volgt later")}</button>{pencil}</div>;
     if (a.type === "self")
       return hasSelfContent(a) ? (
-        <div className="flex items-center gap-2"><button type="button" onClick={() => onEdit(a.id)} className={doneCls}><Check size={16} strokeWidth={2.5} /> Artikel toegevoegd</button>{pencil}</div>
+        <div className="flex items-center gap-2"><button type="button" onClick={() => onEdit(a.id)} className={doneCls}><Check size={16} strokeWidth={2.5} /> {tx("Artikel toegevoegd")}</button>{pencil}</div>
       ) : (
-        <button type="button" onClick={() => onEdit(a.id)} className={addCls}><AlertTriangle size={16} /> Artikel toevoegen</button>
+        <button type="button" onClick={() => onEdit(a.id)} className={addCls}><AlertTriangle size={16} /> {tx("Artikel toevoegen")}</button>
       );
     return hasWriteLink(a) ? (
-      <div className="flex items-center gap-2"><button type="button" onClick={() => onEdit(a.id)} className={doneCls}><Check size={16} strokeWidth={2.5} /> {hasSecondWriteLink(a) ? "Links toegevoegd" : "Link toegevoegd"}</button>{pencil}</div>
+      <div className="flex items-center gap-2"><button type="button" onClick={() => onEdit(a.id)} className={doneCls}><Check size={16} strokeWidth={2.5} /> {tx(hasSecondWriteLink(a) ? "Links toegevoegd" : "Link toegevoegd")}</button>{pencil}</div>
     ) : (
-      <button type="button" onClick={() => onEdit(a.id)} className={addCls}><AlertTriangle size={16} /> Link toevoegen</button>
+      <button type="button" onClick={() => onEdit(a.id)} className={addCls}><AlertTriangle size={16} /> {tx("Link toevoegen")}</button>
     );
   };
   return (
     <>
       {(
         <div className="mb-4 flex flex-col gap-2 border-b border-line pb-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-          <span className="shrink-0 text-sm font-semibold text-inkSoft">Snel invullen op alle regels</span>
+          <span className="shrink-0 text-sm font-semibold text-inkSoft">{tx("Snel invullen op alle regels")}</span>
           <div className="grid gap-2 sm:w-[600px] sm:min-w-0 sm:grid-cols-2">
             <GreenSelect
               value=""
               options={[
-                { value: "write", name: "Laat ons schrijven" },
-                { value: "self", name: "Zelf aanleveren" },
-                { value: "later", name: "Later aanleveren" },
+                { value: "write", name: tx("Laat ons schrijven") },
+                { value: "self", name: tx("Zelf aanleveren") },
+                { value: "later", name: tx("Later aanleveren") },
               ]}
               onChange={(v) => v && onSetAllType(v as ArticleType)}
-              placeholder="Manier van aanleveren…"
-              ariaLabel="Manier van aanleveren op alle regels"
+              placeholder={tx("Manier van aanleveren…")}
+              ariaLabel={tx("Manier van aanleveren op alle regels")}
               className={quickSel}
             />
             <ProjectSelect
@@ -1591,7 +1804,7 @@ function FillStep({ articles, projects, schedule, siteById, onUpdate, onRemove, 
               onChange={(id) => { setQuickProject(id); if (id) onSetAllProject(id); }}
               onCreated={(p) => { onAddProject(p); setQuickProject(p.id); onSetAllProject(p.id); }}
               className={quickSel}
-              placeholder="Kies project…"
+              placeholder={tx("Kies project…")}
             />
           </div>
         </div>
@@ -1601,10 +1814,10 @@ function FillStep({ articles, projects, schedule, siteById, onUpdate, onRemove, 
         <table className="w-full min-w-[760px] table-fixed">
           <thead>
             <tr className="bg-gray-50 text-left text-[11px] font-semibold uppercase tracking-wide text-inkSoft">
-              <th className="w-[24%] px-3 py-2.5">Website</th>
-              <th className="w-[30%] px-3 py-2.5">Inhoud</th>
+              <th className="w-[24%] px-3 py-2.5">{tx("Website")}</th>
+              <th className="w-[30%] px-3 py-2.5">{tx("Inhoud")}</th>
               <th className="w-[26%] px-3 py-2.5"><ProjectLabel /></th>
-              <th className="w-[14%] px-3 py-2.5 text-right">Prijs</th>
+              <th className="w-[14%] px-3 py-2.5 text-right">{tx("Prijs")}</th>
               <th className="w-[6%] px-3 py-2.5"></th>
             </tr>
           </thead>
@@ -1631,15 +1844,15 @@ function FillStep({ articles, projects, schedule, siteById, onUpdate, onRemove, 
                       onCreated={(p) => { onAddProject(p); onUpdate(a.id, { projectId: p.id }); }}
                       className={pickCls}
                       allowEmpty
-                      placeholder="Kies project…"
+                      placeholder={tx("Kies project…")}
                     />
                   </td>
                   <td className="whitespace-nowrap px-3 py-3 text-right align-top">
                     {site.listPrice > site.price && <span className="mr-1.5 text-xs text-inkSoft line-through tabular-nums">{euro(site.listPrice + (a.type === "write" && site.kind === "blog" ? writingFee : 0))}</span>}<span className="text-base font-medium tabular-nums text-ink">{euro(site.price + (a.type === "write" && site.kind === "blog" ? writingFee : 0))}</span>
-                    {a.type === "write" && site.kind === "blog" && writingFee > 0 && <span className="block text-[11px] font-medium text-inkSoft">incl. {euro(writingFee)} schrijven</span>}
+                    {a.type === "write" && site.kind === "blog" && writingFee > 0 && <span className="block text-[11px] font-medium text-inkSoft">{tx("incl. {fee} schrijven", { fee: euro(writingFee) })}</span>}
                   </td>
                   <td className="px-3 py-3 text-right align-top">
-                    <button type="button" onClick={() => onRemove(a.id)} className="text-inkSoft hover:text-red-600" aria-label="Verwijderen"><Trash2 size={16} /></button>
+                    <button type="button" onClick={() => onRemove(a.id)} className="text-inkSoft hover:text-red-600" aria-label={tx("Verwijderen")}><Trash2 size={16} /></button>
                   </td>
                 </tr>
               );
@@ -1664,14 +1877,14 @@ function FillStep({ articles, projects, schedule, siteById, onUpdate, onRemove, 
                 <div className="flex items-center gap-3">
                   <div className="text-right">
                     {site.listPrice > site.price && <span className="mr-1.5 text-xs text-inkSoft line-through tabular-nums">{euro(site.listPrice + (a.type === "write" && site.kind === "blog" ? writingFee : 0))}</span>}<span className="text-base font-medium tabular-nums text-ink">{euro(site.price + (a.type === "write" && site.kind === "blog" ? writingFee : 0))}</span>
-                    {a.type === "write" && site.kind === "blog" && writingFee > 0 && <span className="block text-[10px] font-medium text-inkSoft">incl. {euro(writingFee)} schrijven</span>}
+                    {a.type === "write" && site.kind === "blog" && writingFee > 0 && <span className="block text-[10px] font-medium text-inkSoft">{tx("incl. {fee} schrijven", { fee: euro(writingFee) })}</span>}
                   </div>
-                  <button type="button" onClick={() => onRemove(a.id)} className="text-inkSoft hover:text-red-600" aria-label="Verwijderen"><Trash2 size={16} /></button>
+                  <button type="button" onClick={() => onRemove(a.id)} className="text-inkSoft hover:text-red-600" aria-label={tx("Verwijderen")}><Trash2 size={16} /></button>
                 </div>
               </div>
               <div className="space-y-2">
                 <div>
-                  <label className={lbl}>Inhoud</label>
+                  <label className={lbl}>{tx("Inhoud")}</label>
                   {inhoudCell(a, true)}
                 </div>
                 <div>
@@ -1683,7 +1896,7 @@ function FillStep({ articles, projects, schedule, siteById, onUpdate, onRemove, 
                     onCreated={(p) => { onAddProject(p); onUpdate(a.id, { projectId: p.id }); }}
                     className={pickCls}
                     allowEmpty
-                    placeholder="Kies project…"
+                    placeholder={tx("Kies project…")}
                   />
                 </div>
               </div>
@@ -1704,16 +1917,16 @@ function FillStep({ articles, projects, schedule, siteById, onUpdate, onRemove, 
               en passen de volledige labels op één regel, ook op smalle telefoons. */}
           <div className="sm:hidden">
             <div className="flex items-baseline justify-end gap-2 border-b border-line pb-2">
-              <span className="text-[11px] font-semibold uppercase tracking-wide text-inkSoft">Totaal</span>
+              <span className="text-[11px] font-semibold uppercase tracking-wide text-inkSoft">{tx("Totaal")}</span>
               <span key={euro(sum)} className="text-lg font-extrabold tabular-nums text-ink">{euro(sum)}</span>
-              <span className="text-xs text-inkSoft">ex. btw</span>
+              <span className="text-xs text-inkSoft">{tx("ex. btw")}</span>
             </div>
             <div className="mt-2 flex items-center gap-2.5">
               {/* Secundair: klein en gedempt — "Naar bevestigen" is de hoofdactie
                   en krijgt de ruimte en het gewicht. */}
-              <button type="button" onClick={onAddSites} className="flex shrink-0 items-center gap-0.5 whitespace-nowrap text-xs font-medium text-inkSoft/80 transition hover:text-ink"><Plus size={13} className="shrink-0" /> Meer sites selecteren</button>
+              <button type="button" onClick={onAddSites} className="flex shrink-0 items-center gap-0.5 whitespace-nowrap text-xs font-medium text-inkSoft/80 transition hover:text-ink"><Plus size={13} className="shrink-0" /> {tx("Meer sites selecteren")}</button>
               <span className="flex-1" title={blocked ? blockHint : undefined}>
-                <button type="button" disabled={blocked} onClick={onNext} className="btn-pay w-full whitespace-nowrap rounded-full py-2.5 text-sm font-semibold transition disabled:opacity-40">Naar bevestigen &rarr;</button>
+                <button type="button" disabled={blocked} onClick={onNext} className="btn-pay w-full whitespace-nowrap rounded-full py-2.5 text-sm font-semibold transition disabled:opacity-40">{tx("Naar bevestigen")} &rarr;</button>
               </span>
             </div>
           </div>
@@ -1721,16 +1934,16 @@ function FillStep({ articles, projects, schedule, siteById, onUpdate, onRemove, 
               met een scheidslijntje, daaronder "Meer sites" links + CTA rechts. */}
           <div className="hidden sm:block">
             <div className="flex items-baseline justify-end gap-2 border-b border-line pb-2.5">
-              <span className="text-[11px] font-semibold uppercase tracking-wide text-inkSoft">Totaal</span>
+              <span className="text-[11px] font-semibold uppercase tracking-wide text-inkSoft">{tx("Totaal")}</span>
               <span key={euro(sum)} className="text-lg font-extrabold tabular-nums text-ink">{euro(sum)}</span>
-              <span className="text-xs text-inkSoft">ex. btw</span>
+              <span className="text-xs text-inkSoft">{tx("ex. btw")}</span>
             </div>
             <div className="mt-2.5 flex items-center justify-between gap-4">
-              <button type="button" onClick={onAddSites} className="flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold text-inkSoft transition hover:bg-gray-100 hover:text-ink"><Plus size={16} className="shrink-0" /> Meer sites selecteren</button>
+              <button type="button" onClick={onAddSites} className="flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold text-inkSoft transition hover:bg-gray-100 hover:text-ink"><Plus size={16} className="shrink-0" /> {tx("Meer sites selecteren")}</button>
               {/* Span eromheen zodat de tooltip ook boven de uitgeschakelde knop
                   verschijnt (een disabled button toont zelf geen title). */}
               <span title={blocked ? blockHint : undefined}>
-                <button type="button" disabled={blocked} onClick={onNext} className="btn-pay rounded-full px-5 py-2.5 text-sm font-semibold transition disabled:opacity-40">Naar bevestigen &rarr;</button>
+                <button type="button" disabled={blocked} onClick={onNext} className="btn-pay rounded-full px-5 py-2.5 text-sm font-semibold transition disabled:opacity-40">{tx("Naar bevestigen")} &rarr;</button>
               </span>
             </div>
           </div>
@@ -1745,6 +1958,8 @@ function FillStep({ articles, projects, schedule, siteById, onUpdate, onRemove, 
 // Bevestigen (het pennetje) hem kan openen; op mobiel schermvullend, op
 // desktop een nette gecentreerde dialog met achtergrond.
 function EditArticleModal({ a, siteById, writingFee, schedule, projects, lockType = false, onUpdate, onAddProject, onClose }: { a: Article; siteById: (id: string) => BulkSite; writingFee: number; schedule: { min: string; max: string }; projects: BulkProject[]; lockType?: boolean; onUpdate: (id: string, patch: Partial<Article>) => void; onAddProject: (p: BulkProject) => void; onClose: () => void }) {
+  const tx = useTx(EN);
+  const { euro } = useFmt();
   const site = siteById(a.siteId);
   // Wijzigingen worden live weggeschreven. Bij Bevestigen (lockType) zet het
   // kruisje/weg-klikken de regel exact terug zoals 'ie bij openen was, zodat je
@@ -1761,13 +1976,13 @@ function EditArticleModal({ a, siteById, writingFee, schedule, projects, lockTyp
     >
       <div className="flex min-h-0 w-full flex-1 flex-col bg-surface sm:max-h-[85vh] sm:w-full sm:max-w-3xl sm:flex-none sm:rounded-2xl sm:border sm:border-line sm:shadow-xl">
         <div className="flex shrink-0 items-center justify-between border-b border-line bg-surface px-4 py-3 sm:px-6">
-          <h3 className="font-serif text-lg text-ink">{site.kind === "homepage" ? "Homepage link" : "Inhoud"} voor {site.domain}</h3>
-          <button type="button" onClick={cancel} className="text-inkSoft hover:text-ink" aria-label="Annuleren"><X size={20} /></button>
+          <h3 className="font-serif text-lg text-ink">{tx(site.kind === "homepage" ? "Homepage link voor {domain}" : "Inhoud voor {domain}", { domain: site.domain })}</h3>
+          <button type="button" onClick={cancel} className="text-inkSoft hover:text-ink" aria-label={tx("Annuleren")}><X size={20} /></button>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6">
           {/* Step 1: how do you deliver? Homepage links are just a link (or
               later); blog links have the write/self/later choice. */}
-          <label className="mb-2 block text-[11px] font-bold uppercase tracking-wide text-inkSoft">Hoe lever je aan?</label>
+          <label className="mb-2 block text-[11px] font-bold uppercase tracking-wide text-inkSoft">{tx("Hoe lever je aan?")}</label>
           <div className={`grid gap-2 ${lockType ? "" : site.kind === "homepage" ? "sm:grid-cols-2" : "sm:grid-cols-3"}`}>
             {((site.kind === "homepage"
               ? [
@@ -1787,23 +2002,23 @@ function EditArticleModal({ a, siteById, writingFee, schedule, projects, lockTyp
               const sel = a.type === val;
               return (
                 <button key={val} type="button" disabled={lockType} onClick={() => { if (!lockType) onUpdate(a.id, typeChangePatch(val)); }} className={`flex flex-col gap-1 rounded-xl border-[1.5px] p-3 text-left transition ${sel ? "border-[var(--btn-pay-bg)] bg-[var(--pay-soft)] shadow-[0_0_0_3px_rgba(47,107,79,0.12)]" : "border-line hover:border-inkSoft/40"} ${lockType ? "cursor-default" : ""}`}>
-                  <span className="flex items-center gap-1.5 text-sm font-bold text-ink">{sel && <Check size={15} strokeWidth={2.5} className="text-[var(--btn-pay-bg)]" />}{title}</span>
-                  <span className="text-xs text-inkSoft">{desc}</span>
-                  <span className={`mt-0.5 text-xs font-semibold ${badge.startsWith("+") ? "text-ink" : "text-[var(--btn-pay-bg)]"}`}>{badge}</span>
+                  <span className="flex items-center gap-1.5 text-sm font-bold text-ink">{sel && <Check size={15} strokeWidth={2.5} className="text-[var(--btn-pay-bg)]" />}{tx(title)}</span>
+                  <span className="text-xs text-inkSoft">{tx(desc)}</span>
+                  <span className={`mt-0.5 text-xs font-semibold ${badge.startsWith("+") ? "text-ink" : "text-[var(--btn-pay-bg)]"}`}>{tx(badge)}</span>
                 </button>
               );
             })}
           </div>
-          {lockType && a.type !== "later" && <p className="mt-2 text-xs text-inkSoft">De aanlevervorm pas je aan bij <span className="font-semibold text-ink">Invullen</span>.</p>}
+          {lockType && a.type !== "later" && <p className="mt-2 text-xs text-inkSoft">{tx("De aanlevervorm pas je aan bij Invullen.")}</p>}
 
           {/* Step 2: the content for the chosen manier. */}
           <div className="mt-5">
             {a.type === "" ? (
-              <p className="rounded-lg bg-gray-50 px-4 py-6 text-center text-sm text-inkSoft">Kies hierboven hoe je de inhoud aanlevert.</p>
+              <p className="rounded-lg bg-gray-50 px-4 py-6 text-center text-sm text-inkSoft">{tx("Kies hierboven hoe je de inhoud aanlevert.")}</p>
             ) : a.type === "later" ? (
               // Bij Bevestigen (op slot) is deze uitleg overbodig naast de
               // kaart zelf; bij Invullen helpt 'ie wél, dus daar tonen we 'm.
-              lockType ? null : <p className="rounded-lg bg-[var(--pay-soft)] px-4 py-4 text-sm font-medium text-[var(--btn-pay-bg)]">Je vult de inhoud na de bestelling in onder Mijn orders.</p>
+              lockType ? null : <p className="rounded-lg bg-[var(--pay-soft)] px-4 py-4 text-sm font-medium text-[var(--btn-pay-bg)]">{tx("Je vult de inhoud na de bestelling in onder Mijn orders.")}</p>
             ) : a.type === "self" ? (
               <TextDelivery a={a} onUpdate={(patch) => onUpdate(a.id, patch)} />
             ) : (
@@ -1813,7 +2028,7 @@ function EditArticleModal({ a, siteById, writingFee, schedule, projects, lockTyp
 
           {(a.type === "write" || a.type === "self") && (
             <div className="mt-6 border-t border-line pt-5">
-              <label className="mb-2 block text-[11px] font-bold uppercase tracking-wide text-inkSoft">Wanneer live?</label>
+              <label className="mb-2 block text-[11px] font-bold uppercase tracking-wide text-inkSoft">{tx("Wanneer live?")}</label>
               <div className="max-w-[420px]">
                 <LiveOp value={a.publishOn} min={schedule.min} max={schedule.max} onChange={(v) => onUpdate(a.id, { publishOn: v })} />
               </div>
@@ -1823,22 +2038,22 @@ function EditArticleModal({ a, siteById, writingFee, schedule, projects, lockTyp
           {/* Project — ook hier aanpasbaar, zodat je er niet voor terug hoeft
               naar Invullen. Optioneel, puur voor je eigen overzicht. */}
           <div className="mt-6 border-t border-line pt-5">
-            <label className="mb-2 block text-[11px] font-bold uppercase tracking-wide text-inkSoft">Project <span className="font-normal normal-case tracking-normal text-inkSoft/60">(optioneel)</span></label>
+            <label className="mb-2 block text-[11px] font-bold uppercase tracking-wide text-inkSoft">{tx("Project")} <span className="font-normal normal-case tracking-normal text-inkSoft/60">{tx("(optioneel)")}</span></label>
             <div className="max-w-[420px]">
-              <ProjectSelect value={a.projectId} projects={projects} onChange={(id) => onUpdate(a.id, { projectId: id })} onCreated={(p) => { onAddProject(p); onUpdate(a.id, { projectId: p.id }); }} className={pickCls} allowEmpty placeholder="Kies project…" />
+              <ProjectSelect value={a.projectId} projects={projects} onChange={(id) => onUpdate(a.id, { projectId: id })} onCreated={(p) => { onAddProject(p); onUpdate(a.id, { projectId: p.id }); }} className={pickCls} allowEmpty placeholder={tx("Kies project…")} />
             </div>
-            <p className="mt-1.5 text-xs text-inkSoft">Groepeer plaatsingen per klant of campagne — alleen voor je eigen overzicht.</p>
+            <p className="mt-1.5 text-xs text-inkSoft">{tx("Groepeer plaatsingen per klant of campagne — alleen voor je eigen overzicht.")}</p>
           </div>
         </div>
         <div className="flex shrink-0 items-center justify-end gap-3 border-t border-line bg-surface px-4 py-3 sm:px-6">
           {a.type === "" ? (
-            <span className="mr-auto text-xs text-inkSoft">Kies hoe je aanlevert om verder te gaan.</span>
+            <span className="mr-auto text-xs text-inkSoft">{tx("Kies hoe je aanlevert om verder te gaan.")}</span>
           ) : a.type === "self" && !hasSelfContent(a) ? (
-            <span className="mr-auto text-xs text-inkSoft">Vul tekst of een Google Doc-link in.</span>
+            <span className="mr-auto text-xs text-inkSoft">{tx("Vul tekst of een Google Doc-link in.")}</span>
           ) : a.type === "write" && !hasWriteLink(a) ? (
-            <span className="mr-auto text-xs text-inkSoft">Vul minstens een ankertekst en doel-URL in.</span>
+            <span className="mr-auto text-xs text-inkSoft">{tx("Vul minstens een ankertekst en doel-URL in.")}</span>
           ) : null}
-          <button type="button" disabled={a.type === "" || (a.type === "self" && !hasSelfContent(a)) || (a.type === "write" && !hasWriteLink(a))} onClick={onClose} className="btn-pay rounded-full px-8 py-2.5 text-sm font-semibold transition disabled:opacity-40">Opslaan</button>
+          <button type="button" disabled={a.type === "" || (a.type === "self" && !hasSelfContent(a)) || (a.type === "write" && !hasWriteLink(a))} onClick={onClose} className="btn-pay rounded-full px-8 py-2.5 text-sm font-semibold transition disabled:opacity-40">{tx("Opslaan")}</button>
         </div>
       </div>
     </div>
@@ -1849,6 +2064,7 @@ function EditArticleModal({ a, siteById, writingFee, schedule, projects, lockTyp
 // regular order form (a floating pop-up that opens straight away), so it never
 // bloats the row.
 function LiveOp({ value, min, max, onChange }: { value: string; min: string; max: string; onChange: (v: string) => void }) {
+  const tx = useTx(EN);
   const planned = value !== "";
   // The calendar is shown inline (always visible when "Op datum" is active) so it
   // can't get clipped by the pop-up's scroll area; when you switch to "Op datum"
@@ -1858,9 +2074,9 @@ function LiveOp({ value, min, max, onChange }: { value: string; min: string; max
     `flex-1 whitespace-nowrap rounded-md px-4 py-2 text-sm font-semibold transition-colors ${active ? "bg-surface text-ink shadow-sm" : "text-inkSoft hover:text-ink"}`;
   return (
     <div className="space-y-2.5">
-      <div role="radiogroup" aria-label="Wanneer live?" className="flex rounded-lg border border-line bg-gray-50 p-1">
-        <button type="button" role="radio" aria-checked={!planned} onClick={() => onChange("")} className={seg(!planned)}>Zo snel mogelijk</button>
-        <button type="button" role="radio" aria-checked={planned} onClick={() => { if (!planned) onChange(min); setTimeout(() => calRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }), 30); }} className={seg(planned)}>Op datum</button>
+      <div role="radiogroup" aria-label={tx("Wanneer live?")} className="flex rounded-lg border border-line bg-gray-50 p-1">
+        <button type="button" role="radio" aria-checked={!planned} onClick={() => onChange("")} className={seg(!planned)}>{tx("Zo snel mogelijk")}</button>
+        <button type="button" role="radio" aria-checked={planned} onClick={() => { if (!planned) onChange(min); setTimeout(() => calRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }), 30); }} className={seg(planned)}>{tx("Op datum")}</button>
       </div>
       {planned && <div ref={calRef}><DatePicker inline value={value} min={min} max={max} onChange={onChange} /></div>}
     </div>
@@ -1868,6 +2084,8 @@ function LiveOp({ value, min, max, onChange }: { value: string; min: string; max
 }
 
 function ReviewStep({ articles, projectById, siteById, writingFee, vatRate, vatNote, sum, loading, canPlace, payMode, onRemove, onEdit, onBack, onPlace }: { articles: Article[]; projectById: (id: string) => BulkProject | undefined; siteById: (id: string) => BulkSite; writingFee: number; vatRate: number; vatNote: string | null; sum: number; loading: boolean; canPlace: boolean; payMode: boolean; onRemove: (id: string) => void; onEdit: (id: string) => void; onBack: () => void; onPlace: () => void }) {
+  const tx = useTx(EN);
+  const { euro, dayLabel } = useFmt();
   const price = (a: Article) => { const s = siteById(a.siteId); return s.price + (a.type === "write" && s.kind === "blog" ? writingFee : 0); };
   // Standaardprijs ("van") per regel, en de totale korting = som van
   // (standaardprijs − klantprijs) over alle plaatsingen (schrijfkosten zijn
@@ -1892,9 +2110,9 @@ function ReviewStep({ articles, projectById, siteById, writingFee, vatRate, vatN
           const project = projectById(a.projectId);
           const isLater = a.type === "later";
           const isHome = site.kind === "homepage";
-          const typeLabel = isLater ? "Inhoud volgt later" : isHome ? "Homepagelink" : "Blogartikel";
+          const typeLabel = tx(isLater ? "Inhoud volgt later" : isHome ? "Homepagelink" : "Blogartikel");
           const TypeIcon = isLater ? Clock : isHome ? Link2 : FileText;
-          const liveText = isLater ? "Na aanlevering" : a.publishOn ? dayLabel(a.publishOn) : "Zo snel mogelijk";
+          const liveText = isLater ? tx("Na aanlevering") : a.publishOn ? dayLabel(a.publishOn) : tx("Zo snel mogelijk");
           // Alleen de informatieve kant tonen: blog + "Laat ons schrijven" = wij
           // schrijven. Zelf aanleveren is de default en krijgt geen badge.
           const weWrite = !isLater && !isHome && a.type === "write";
@@ -1906,25 +2124,25 @@ function ReviewStep({ articles, projectById, siteById, writingFee, vatRate, vatN
                   <span className="font-semibold text-ink">{site.domain}</span>
                   <a href={`https://${site.domain}`} target="_blank" rel="noreferrer" className="shrink-0 text-inkSoft/60 hover:text-ink" aria-label={`Open ${site.domain}`}><ExternalLink size={12} /></a>
                   <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-[var(--btn-pay-bg)]"><TypeIcon size={12} strokeWidth={2.3} />{typeLabel}</span>
-                  {weWrite && <span className="inline-flex items-center rounded-full border border-[#e3d9c2] bg-[#f0ebe0] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[var(--btn-pay-bg)]">Wij schrijven</span>}
+                  {weWrite && <span className="inline-flex items-center rounded-full border border-[#e3d9c2] bg-[#f0ebe0] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[var(--btn-pay-bg)]">{tx("Wij schrijven")}</span>}
                 </div>
                 {/* Regel 2: inhoud compact (titel · "anker" → url) — niet bij 'volgt later' */}
                 {isLater ? (
-                  <div className="mt-0.5 text-[13px] text-inkSoft">Je levert de inhoud aan nadat de bestelling is geplaatst.</div>
+                  <div className="mt-0.5 text-[13px] text-inkSoft">{tx("Je levert de inhoud aan nadat de bestelling is geplaatst.")}</div>
                 ) : a.type === "self" ? (
                   <div className="mt-0.5 space-y-0.5 text-[13px] text-ink">
-                    {a.title.trim() && <div><span className="text-inkSoft">Titel:</span> {a.title}</div>}
+                    {a.title.trim() && <div><span className="text-inkSoft">{tx("Titel:")}</span> {a.title}</div>}
                     {a.docUrl.trim() ? (
-                      <div className="text-inkSoft">Google Doc aangeleverd</div>
+                      <div className="text-inkSoft">{tx("Google Doc aangeleverd")}</div>
                     ) : a.body.trim() ? (
-                      <div className="text-inkSoft">Eigen tekst aangeleverd</div>
+                      <div className="text-inkSoft">{tx("Eigen tekst aangeleverd")}</div>
                     ) : null}
                   </div>
                 ) : (
                   <div className="mt-0.5 space-y-0.5 text-[13px] text-ink">
                     {a.anchor.trim() && (a.secondLink && a.anchor2.trim() ? (
                       <div>
-                        <span className="text-inkSoft">Links:</span>
+                        <span className="text-inkSoft">{tx("Links:")}</span>
                         <div className="mt-0.5 flex flex-col gap-0.5">
                           <div className="flex flex-wrap items-baseline gap-x-1.5"><span>&ldquo;{a.anchor}&rdquo;</span><span className="text-inkSoft">&rarr;</span><span className="break-all">{a.url}</span></div>
                           <div className="flex flex-wrap items-baseline gap-x-1.5"><span>&ldquo;{a.anchor2}&rdquo;</span><span className="text-inkSoft">&rarr;</span><span className="break-all">{a.url2}</span></div>
@@ -1932,7 +2150,7 @@ function ReviewStep({ articles, projectById, siteById, writingFee, vatRate, vatN
                       </div>
                     ) : (
                       <div className="flex flex-wrap items-baseline gap-x-1.5">
-                        <span className="text-inkSoft">Link:</span>
+                        <span className="text-inkSoft">{tx("Link:")}</span>
                         <span>&ldquo;{a.anchor}&rdquo;</span><span className="text-inkSoft">&rarr;</span><span className="break-all">{a.url}</span>
                       </div>
                     ))}
@@ -1942,7 +2160,7 @@ function ReviewStep({ articles, projectById, siteById, writingFee, vatRate, vatN
                 {(project || !isLater) && (
                   <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                     {project && <span className="inline-flex min-w-[9.5rem] items-center gap-1.5 rounded-full border bg-gray-50 px-2.5 py-0.5 text-[11px] font-semibold text-[var(--btn-pay-bg)] [border-color:var(--btn-pay-bg)]"><Folder size={11} strokeWidth={2.2} className="shrink-0" /><span className="max-w-[12rem] truncate">{project.name}</span></span>}
-                    {!isLater && <span className="inline-flex items-center gap-1 rounded-full border border-line bg-gray-50 px-2.5 py-0.5 text-[11px] font-semibold text-ink"><CalendarDays size={11} className="text-inkSoft" />Live op: {liveText}</span>}
+                    {!isLater && <span className="inline-flex items-center gap-1 rounded-full border border-line bg-gray-50 px-2.5 py-0.5 text-[11px] font-semibold text-ink"><CalendarDays size={11} className="text-inkSoft" />{tx("Live op: {when}", { when: liveText })}</span>}
                   </div>
                 )}
               </div>
@@ -1950,11 +2168,11 @@ function ReviewStep({ articles, projectById, siteById, writingFee, vatRate, vatN
               <div className="flex shrink-0 flex-col items-end gap-1.5">
                 <div className="text-right leading-tight">
                   {listPrice(a) > price(a) && <span className="mr-1.5 text-xs font-medium text-inkSoft line-through tabular-nums">{euro(listPrice(a))}</span>}<span className="whitespace-nowrap text-sm font-bold tabular-nums text-ink">{euro(price(a))}</span>
-                  {a.type === "write" && site.kind === "blog" && writingFee > 0 && <span className="block text-[10px] font-medium text-inkSoft">incl. {euro(writingFee)} schrijven</span>}
+                  {a.type === "write" && site.kind === "blog" && writingFee > 0 && <span className="block text-[10px] font-medium text-inkSoft">{tx("incl. {fee} schrijven", { fee: euro(writingFee) })}</span>}
                 </div>
                 <div className="-mr-1 flex items-center gap-0.5">
-                  <button type="button" onClick={() => onEdit(a.id)} className="flex h-7 w-7 items-center justify-center rounded-md text-inkSoft hover:bg-brandSoft hover:text-ink" aria-label="Inhoud aanpassen" title="Inhoud aanpassen"><Pencil size={14} /></button>
-                  <button type="button" onClick={() => onRemove(a.id)} className="flex h-7 w-7 items-center justify-center rounded-md text-inkSoft/70 hover:bg-red-50 hover:text-red-600" aria-label="Verwijderen" title="Verwijderen"><Trash2 size={14} /></button>
+                  <button type="button" onClick={() => onEdit(a.id)} className="flex h-7 w-7 items-center justify-center rounded-md text-inkSoft hover:bg-brandSoft hover:text-ink" aria-label={tx("Inhoud aanpassen")} title={tx("Inhoud aanpassen")}><Pencil size={14} /></button>
+                  <button type="button" onClick={() => onRemove(a.id)} className="flex h-7 w-7 items-center justify-center rounded-md text-inkSoft/70 hover:bg-red-50 hover:text-red-600" aria-label={tx("Verwijderen")} title={tx("Verwijderen")}><Trash2 size={14} /></button>
                 </div>
               </div>
             </div>
@@ -1962,45 +2180,45 @@ function ReviewStep({ articles, projectById, siteById, writingFee, vatRate, vatN
         })}
       </div>
         <div className="mt-3">
-          <button type="button" onClick={onBack} className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold text-inkSoft transition hover:bg-gray-100 hover:text-ink">&larr; Terug naar invullen</button>
+          <button type="button" onClick={onBack} className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold text-inkSoft transition hover:bg-gray-100 hover:text-ink">&larr; {tx("Terug naar invullen")}</button>
         </div>
       </div>
 
       {/* Vaste samenvatting rechts: totaal + de bevestig-knop. */}
       <aside className="rounded-2xl border border-line bg-surface p-5 shadow-sm lg:sticky lg:top-4">
-        <h2 className="mb-4 font-serif text-lg text-ink">Samenvatting</h2>
+        <h2 className="mb-4 font-serif text-lg text-ink">{tx("Samenvatting")}</h2>
         <div className="space-y-2 text-sm">
-          <div className="flex items-center justify-between gap-6"><span className="text-inkSoft">Plaatsingen</span><span className="font-semibold tabular-nums text-ink">{articles.length}</span></div>
-          {projectCount > 0 && <div className="flex items-center justify-between gap-6"><span className="text-inkSoft">Projecten</span><span className="font-semibold tabular-nums text-ink">{projectCount}</span></div>}
+          <div className="flex items-center justify-between gap-6"><span className="text-inkSoft">{tx("Plaatsingen")}</span><span className="font-semibold tabular-nums text-ink">{articles.length}</span></div>
+          {projectCount > 0 && <div className="flex items-center justify-between gap-6"><span className="text-inkSoft">{tx("Projecten")}</span><span className="font-semibold tabular-nums text-ink">{projectCount}</span></div>}
           {kortingTotal > 0 && (
             <>
-              <div className="flex items-center justify-between gap-6"><span className="text-inkSoft">Standaardprijs</span><span className="tabular-nums text-ink">{euro(sum + kortingTotal)}</span></div>
-              <div className="flex items-center justify-between gap-6"><span className="font-semibold text-[var(--btn-pay-bg)]">Korting</span><span className="font-semibold tabular-nums text-[var(--btn-pay-bg)]">&minus; {euro(kortingTotal)}</span></div>
+              <div className="flex items-center justify-between gap-6"><span className="text-inkSoft">{tx("Standaardprijs")}</span><span className="tabular-nums text-ink">{euro(sum + kortingTotal)}</span></div>
+              <div className="flex items-center justify-between gap-6"><span className="font-semibold text-[var(--btn-pay-bg)]">{tx("Korting")}</span><span className="font-semibold tabular-nums text-[var(--btn-pay-bg)]">&minus; {euro(kortingTotal)}</span></div>
             </>
           )}
-          <div className="flex items-center justify-between gap-6"><span className="text-inkSoft">Subtotaal</span><span className="tabular-nums text-ink">{euro(sum)}</span></div>
+          <div className="flex items-center justify-between gap-6"><span className="text-inkSoft">{tx("Subtotaal")}</span><span className="tabular-nums text-ink">{euro(sum)}</span></div>
           {vatRate > 0 ? (
-            <div className="flex items-center justify-between gap-6"><span className="text-inkSoft">Btw ({vatRate}%)</span><span className="tabular-nums text-ink">{euro(btw)}</span></div>
+            <div className="flex items-center justify-between gap-6"><span className="text-inkSoft">{tx("Btw ({rate}%)", { rate: vatRate })}</span><span className="tabular-nums text-ink">{euro(btw)}</span></div>
           ) : vatNote ? (
             <div className="text-right text-xs text-inkSoft">{vatNote}</div>
           ) : null}
         </div>
         <div className="mt-3 flex items-baseline justify-between gap-4 border-t border-line pt-3">
-          <span className="font-bold text-ink">Totaal</span>
+          <span className="font-bold text-ink">{tx("Totaal")}</span>
           <span className="font-serif text-2xl font-extrabold tabular-nums text-ink">{euro(total)}</span>
         </div>
         {kortingTotal > 0 && (
           <div className="mt-2.5 flex items-center justify-center gap-1.5 rounded-lg bg-[var(--pay-soft)] px-3 py-2 text-center text-xs font-semibold text-[var(--btn-pay-bg)]">
-            <Check size={13} className="shrink-0" /> Je bespaart {euro(kortingTotal)} met jouw korting
+            <Check size={13} className="shrink-0" /> {tx("Je bespaart {amount} met jouw korting", { amount: euro(kortingTotal) })}
           </div>
         )}
-        <button type="button" disabled={loading || !canPlace} onClick={onPlace} className="btn-pay mt-4 flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition disabled:opacity-50">{loading ? "Bezig…" : payMode ? <><CreditCard size={17} /> Afrekenen <span aria-hidden>&rarr;</span></> : <>Bestelling bevestigen <span aria-hidden>&rarr;</span></>}</button>
+        <button type="button" disabled={loading || !canPlace} onClick={onPlace} className="btn-pay mt-4 flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition disabled:opacity-50">{loading ? tx("Bezig…") : payMode ? <><CreditCard size={17} /> {tx("Afrekenen")} <span aria-hidden>&rarr;</span></> : <>{tx("Bestelling bevestigen")} <span aria-hidden>&rarr;</span></>}</button>
         {!canPlace && articles.length > 0 ? (
-          <p className="mt-2.5 text-center text-xs font-medium text-amber-700">Eén of meer regels zijn nog niet volledig. Ga terug naar invullen om ze af te maken.</p>
+          <p className="mt-2.5 text-center text-xs font-medium text-amber-700">{tx("Eén of meer regels zijn nog niet volledig. Ga terug naar invullen om ze af te maken.")}</p>
         ) : payMode ? (
-          <p className="mt-2.5 flex items-center justify-center gap-1.5 text-center text-xs text-inkSoft"><Lock size={12} /> Veilig betalen · iDEAL of creditcard</p>
+          <p className="mt-2.5 flex items-center justify-center gap-1.5 text-center text-xs text-inkSoft"><Lock size={12} /> {tx("Veilig betalen · iDEAL of creditcard")}</p>
         ) : (
-          <p className="mt-2.5 text-center text-xs text-inkSoft">Op rekening · geen betaling nu</p>
+          <p className="mt-2.5 text-center text-xs text-inkSoft">{tx("Op rekening · geen betaling nu")}</p>
         )}
       </aside>
     </div>
@@ -2008,13 +2226,15 @@ function ReviewStep({ articles, projectById, siteById, writingFee, vatRate, vatN
 }
 
 function DoneStep({ articleCount, orderCount, sum }: { articleCount: number; orderCount: number; sum: number }) {
+  const tx = useTx(EN);
+  const { euro } = useFmt();
   return (
     <div className="rounded-2xl border border-line bg-surface px-6 py-10 text-center">
       <span className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-700"><Check size={32} strokeWidth={2.5} /></span>
-      <h2 className="font-serif text-2xl text-ink">Bestelling geplaatst</h2>
-      <p className="mt-1.5 text-inkSoft">{articleCount} {articleCount === 1 ? "plaatsing" : "plaatsingen"} in {orderCount} {orderCount === 1 ? "order" : "orders"} · {euro(sum)}</p>
-      <p className="mx-auto mt-3 max-w-md rounded-lg border border-[#ecdfbc] bg-[#fbf7ec] px-4 py-2 text-sm text-[#8a5a12]">Komt op je verzamelfactuur. Plaatsingen met <span className="font-semibold">Later aanleveren</span> (of nog zonder content) vul je per stuk aan onder Mijn orders.</p>
-      <Link href="/dashboard/orders" className="btn-pay mt-6 inline-block rounded-full px-5 py-2.5 text-sm font-semibold transition">Naar mijn orders →</Link>
+      <h2 className="font-serif text-2xl text-ink">{tx("Bestelling geplaatst")}</h2>
+      <p className="mt-1.5 text-inkSoft">{tx(articleCount === 1 ? "{n} plaatsing" : "{n} plaatsingen", { n: articleCount })} {tx(orderCount === 1 ? "in {n} order" : "in {n} orders", { n: orderCount })} · {euro(sum)}</p>
+      <p className="mx-auto mt-3 max-w-md rounded-lg border border-[#ecdfbc] bg-[#fbf7ec] px-4 py-2 text-sm text-[#8a5a12]">{tx("Komt op je verzamelfactuur. Plaatsingen met Later aanleveren (of nog zonder content) vul je per stuk aan onder Mijn orders.")}</p>
+      <Link href="/dashboard/orders" className="btn-pay mt-6 inline-block rounded-full px-5 py-2.5 text-sm font-semibold transition">{tx("Naar mijn orders →")}</Link>
     </div>
   );
 }

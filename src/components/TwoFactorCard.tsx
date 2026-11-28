@@ -9,6 +9,37 @@ import {
   newBackupCodesAction,
   startTwoFactorAction,
 } from "@/lib/actions/twoFactor";
+import { useSay, useTx } from "@/components/AppLocale";
+
+const EN: Record<string, string> = {
+  "Bewaar deze reservecodes": "Save these backup codes",
+  "Telefoon kwijt? Met elk van deze codes kom je één keer binnen. Print ze of zet ze in je wachtwoordkluis: je ziet ze maar één keer.":
+    "Lost your phone? Each of these codes gets you in once. Print them or store them in your password manager: you only see them once.",
+  "Ik heb ze bewaard": "I have saved them",
+  "Tweestapsverificatie staat aan.": "Two-step verification is on.",
+  "Sinds {date} · nog {n} reservecode": "Since {date} · {n} backup code left",
+  "Sinds {date} · nog {n} reservecodes": "Since {date} · {n} backup codes left",
+  "Vul een code uit je app (of een reservecode) in om tweestapsverificatie uit te zetten.":
+    "Enter a code from your app (or a backup code) to turn off two-step verification.",
+  "Vul een code uit je app in voor nieuwe reservecodes. De oude werken daarna niet meer.":
+    "Enter a code from your app for new backup codes. The old ones will stop working.",
+  "Mislukt.": "Failed.",
+  "Bezig...": "Working...",
+  Uitzetten: "Turn off",
+  "Nieuwe codes": "New codes",
+  Annuleren: "Cancel",
+  "Nieuwe reservecodes": "New backup codes",
+  "QR-code voor je authenticator-app": "QR code for your authenticator app",
+  "Installeer Google Authenticator of Microsoft Authenticator op je telefoon.": "Install Google Authenticator or Microsoft Authenticator on your phone.",
+  "Scan deze QR-code met de app.": "Scan this QR code with the app.",
+  "Lukt scannen niet? Vul in de app deze sleutel in:": "Scanning does not work? Enter this key in the app:",
+  "Vul de code van 6 cijfers in die de app toont:": "Enter the 6-digit code shown in the app:",
+  "Code uit je app": "Code from your app",
+  Aanzetten: "Turn on",
+  "Tweestapsverificatie staat uit.": "Two-step verification is off.",
+  "Naast je wachtwoord vraagt het platform dan een code van je telefoon. Zelfs met je wachtwoord komt niemand dan in je account.":
+    "Besides your password, the platform then asks for a code from your phone. Even with your password, nobody gets into your account.",
+};
 
 const codeInput =
   "h-10 w-36 rounded-lg border border-line px-3 text-center font-mono text-base tracking-[0.3em] focus:outline-none focus:ring-2 focus:ring-[var(--btn-pay-bg)]";
@@ -27,6 +58,9 @@ export default function TwoFactorCard({
   required?: boolean;
 }) {
   const router = useRouter();
+  // Klant in het Engels; de admin (zonder taal-provider) blijft Nederlands.
+  const tx = useTx(EN);
+  const say = useSay();
   const [pending, startTransition] = useTransition();
   const [setup, setSetup] = useState<{ qr: string; key: string } | null>(null);
   const [codes, setCodes] = useState<string[] | null>(null);
@@ -46,11 +80,10 @@ export default function TwoFactorCard({
     return (
       <div className="space-y-3 text-sm">
         <p className="flex items-center gap-2 font-semibold text-ink">
-          <ShieldCheck size={18} className="text-[var(--btn-pay-bg)]" /> Bewaar deze reservecodes
+          <ShieldCheck size={18} className="text-[var(--btn-pay-bg)]" /> {tx("Bewaar deze reservecodes")}
         </p>
         <p className="text-inkSoft">
-          Telefoon kwijt? Met elk van deze codes kom je één keer binnen. Print ze of zet ze in je wachtwoordkluis: je
-          ziet ze maar één keer.
+          {tx("Telefoon kwijt? Met elk van deze codes kom je één keer binnen. Print ze of zet ze in je wachtwoordkluis: je ziet ze maar één keer.")}
         </p>
         <div className="grid grid-cols-2 gap-2 font-mono sm:grid-cols-4">
           {codes.map((c) => (
@@ -67,7 +100,7 @@ export default function TwoFactorCard({
           }}
           className="btn-pay rounded-lg px-4 py-2 font-semibold"
         >
-          Ik heb ze bewaard
+          {tx("Ik heb ze bewaard")}
         </button>
       </div>
     );
@@ -81,9 +114,9 @@ export default function TwoFactorCard({
             <ShieldCheck size={18} />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="font-semibold text-ink">Tweestapsverificatie staat aan.</p>
+            <p className="font-semibold text-ink">{tx("Tweestapsverificatie staat aan.")}</p>
             <p className="text-inkSoft">
-              Sinds {enabledAt} · nog {backupLeft} {backupLeft === 1 ? "reservecode" : "reservecodes"}
+              {tx(backupLeft === 1 ? "Sinds {date} · nog {n} reservecode" : "Sinds {date} · nog {n} reservecodes", { date: enabledAt, n: backupLeft })}
             </p>
           </div>
         </div>
@@ -91,8 +124,8 @@ export default function TwoFactorCard({
           <div className="rounded-lg border border-line bg-gray-50/60 p-3">
             <p className="text-inkSoft">
               {manage === "off"
-                ? "Vul een code uit je app (of een reservecode) in om tweestapsverificatie uit te zetten."
-                : "Vul een code uit je app in voor nieuwe reservecodes. De oude werken daarna niet meer."}
+                ? tx("Vul een code uit je app (of een reservecode) in om tweestapsverificatie uit te zetten.")
+                : tx("Vul een code uit je app in voor nieuwe reservecodes. De oude werken daarna niet meer.")}
             </p>
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <input
@@ -111,13 +144,13 @@ export default function TwoFactorCard({
                   run(async () => {
                     if (manage === "off") {
                       const r = await disableTwoFactorAction(code);
-                      if (r.error) return setError(r.error);
+                      if (r.error) return setError(say(r.error));
                       setManage(null);
                       setCode("");
                       router.refresh();
                     } else {
                       const r = await newBackupCodesAction(code);
-                      if (r.error || !r.backupCodes) return setError(r.error ?? "Mislukt.");
+                      if (r.error || !r.backupCodes) return setError(say(r.error ?? tx("Mislukt.")));
                       setManage(null);
                       setCode("");
                       setCodes(r.backupCodes);
@@ -128,7 +161,7 @@ export default function TwoFactorCard({
                   manage === "off" ? "bg-red-600 text-white hover:bg-red-700" : "btn-pay"
                 }`}
               >
-                {pending ? "Bezig..." : manage === "off" ? "Uitzetten" : "Nieuwe codes"}
+                {pending ? tx("Bezig...") : tx(manage === "off" ? "Uitzetten" : "Nieuwe codes")}
               </button>
               <button
                 type="button"
@@ -139,7 +172,7 @@ export default function TwoFactorCard({
                 }}
                 className="text-inkSoft hover:text-ink"
               >
-                Annuleren
+                {tx("Annuleren")}
               </button>
             </div>
             {required && manage === "off" && (
@@ -155,10 +188,10 @@ export default function TwoFactorCard({
               onClick={() => setManage("codes")}
               className="font-medium text-[var(--btn-pay-bg)] hover:underline"
             >
-              Nieuwe reservecodes
+              {tx("Nieuwe reservecodes")}
             </button>
             <button type="button" onClick={() => setManage("off")} className="text-inkSoft hover:text-red-600">
-              Uitzetten
+              {tx("Uitzetten")}
             </button>
           </div>
         )}
@@ -173,21 +206,21 @@ export default function TwoFactorCard({
         {/* eslint-disable-next-line @next/next/no-img-element -- a data: URL, nothing to optimise */}
         <img
           src={setup.qr}
-          alt="QR-code voor je authenticator-app"
+          alt={tx("QR-code voor je authenticator-app")}
           className="h-44 w-44 shrink-0 rounded-lg border border-line"
         />
         <ol className="space-y-2.5">
           <li>
-            <b>1.</b> Installeer <b>Google Authenticator</b> of <b>Microsoft Authenticator</b> op je telefoon.
+            <b>1.</b> {tx("Installeer Google Authenticator of Microsoft Authenticator op je telefoon.")}
           </li>
           <li>
-            <b>2.</b> Scan deze QR-code met de app.
+            <b>2.</b> {tx("Scan deze QR-code met de app.")}
             <span className="mt-1 block text-xs text-inkSoft">
-              Lukt scannen niet? Vul in de app deze sleutel in: <span className="font-mono text-ink">{setup.key}</span>
+              {tx("Lukt scannen niet? Vul in de app deze sleutel in:")} <span className="font-mono text-ink">{setup.key}</span>
             </span>
           </li>
           <li>
-            <b>3.</b> Vul de code van 6 cijfers in die de app toont:
+            <b>3.</b> {tx("Vul de code van 6 cijfers in die de app toont:")}
           </li>
           <li className="flex flex-wrap items-center gap-2">
             <input
@@ -196,7 +229,7 @@ export default function TwoFactorCard({
               onChange={(e) => setCode(digits(e.target.value))}
               inputMode="numeric"
               autoComplete="one-time-code"
-              aria-label="Code uit je app"
+              aria-label={tx("Code uit je app")}
               placeholder="123456"
               className={codeInput}
             />
@@ -206,7 +239,7 @@ export default function TwoFactorCard({
               onClick={() =>
                 run(async () => {
                   const r = await confirmTwoFactorAction(code);
-                  if (r.error || !r.backupCodes) return setError(r.error ?? "Mislukt.");
+                  if (r.error || !r.backupCodes) return setError(say(r.error ?? tx("Mislukt.")));
                   setSetup(null);
                   setCode("");
                   setCodes(r.backupCodes);
@@ -214,7 +247,7 @@ export default function TwoFactorCard({
               }
               className="btn-pay rounded-lg px-4 py-2 font-semibold disabled:opacity-60"
             >
-              {pending ? "Bezig..." : "Aanzetten"}
+              {pending ? tx("Bezig...") : tx("Aanzetten")}
             </button>
           </li>
           {error && <li className="text-red-600">{error}</li>}
@@ -231,10 +264,9 @@ export default function TwoFactorCard({
           <Lock size={18} />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="font-semibold text-ink">Tweestapsverificatie staat uit.</p>
+          <p className="font-semibold text-ink">{tx("Tweestapsverificatie staat uit.")}</p>
           <p className="text-inkSoft">
-            Naast je wachtwoord vraagt het platform dan een code van je telefoon. Zelfs met je wachtwoord komt niemand
-            dan in je account.
+            {tx("Naast je wachtwoord vraagt het platform dan een code van je telefoon. Zelfs met je wachtwoord komt niemand dan in je account.")}
           </p>
           {error && <p className="mt-1 text-red-600">{error}</p>}
         </div>
@@ -245,13 +277,13 @@ export default function TwoFactorCard({
         onClick={() =>
           run(async () => {
             const r = await startTwoFactorAction();
-            if (r.error || !r.qr || !r.key) return setError(r.error ?? "Mislukt.");
+            if (r.error || !r.qr || !r.key) return setError(say(r.error ?? tx("Mislukt.")));
             setSetup({ qr: r.qr, key: r.key });
           })
         }
         className="btn-pay inline-flex shrink-0 items-center justify-center gap-1.5 self-stretch rounded-lg px-4 py-2.5 font-semibold disabled:opacity-60 sm:self-start sm:py-2"
       >
-        <ShieldCheck size={15} /> {pending ? "Bezig..." : "Aanzetten"}
+        <ShieldCheck size={15} /> {pending ? tx("Bezig...") : tx("Aanzetten")}
       </button>
     </div>
   );

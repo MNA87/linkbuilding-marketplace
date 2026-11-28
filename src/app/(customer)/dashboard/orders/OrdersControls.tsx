@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
 import ProjectFilter from "./ProjectFilter";
+import { useAppLocale } from "@/components/AppLocale";
 
 // Zoeken + een project-dropdown (alleen bij bureaus met projecten).
 // Status-tabs (Lopend/Live/Alle) staan eronder; de lijst is nieuwste-eerst.
@@ -18,6 +19,7 @@ export default function OrdersControls({
   const router = useRouter();
   const searchParams = useSearchParams();
   const get = (key: string) => searchParams.get(key) ?? "";
+  const placeholder = useAppLocale() === "en" ? "Search by website or order number" : "Zoek op website of ordernummer";
 
   const search = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -43,9 +45,9 @@ export default function OrdersControls({
           key={get("q")}
           name="q"
           type="search"
-          aria-label="Zoek op website of ordernummer"
+          aria-label={placeholder}
           defaultValue={get("q")}
-          placeholder="Zoek op website of ordernummer"
+          placeholder={placeholder}
           className="min-w-0 flex-1 bg-transparent px-3 text-sm text-ink placeholder:text-inkSoft/80 focus:outline-none"
         />
       </form>

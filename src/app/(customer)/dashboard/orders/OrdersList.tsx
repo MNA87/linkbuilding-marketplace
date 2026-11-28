@@ -2,6 +2,22 @@ import Link from "next/link";
 import { Calendar, Clock, ExternalLink, RefreshCw, Upload } from "lucide-react";
 import ClickableRow from "@/components/ClickableRow";
 import { STAGE_DASHED, STAGE_ICON, type LinkStage } from "@/lib/customerOrders";
+import type { Locale } from "@/lib/i18n/locale";
+import { makeTx, type Tx } from "@/lib/i18n/tx";
+
+const EN: Record<string, string> = {
+  "Lever aan": "Supply content",
+  Verleng: "Renew",
+  Bekijk: "View",
+  online: "online",
+  binnenkort: "soon",
+  "wordt geplaatst": "being placed",
+  Datum: "Date",
+  Bedrag: "Amount",
+  Actie: "Action",
+  "{domain} openen": "Open {domain}",
+  "Order {n} openen": "Open order {n}",
+};
 
 export type OrderRow = {
   id: string;
@@ -55,25 +71,25 @@ function Project({ name }: { name: string }) {
 
 // De volgende stap voor deze order: inhoud aanleveren, verlengen, de live link
 // bekijken, de verwachte online-datum, of niets.
-function Action({ r }: { r: OrderRow }) {
+function Action({ r, tx }: { r: OrderRow; tx: Tx }) {
   if (r.needsContent) {
-    return <Link href={r.href} className={BTN_WARN}><Upload size={14} /> Lever aan</Link>;
+    return <Link href={r.href} className={BTN_WARN}><Upload size={14} /> {tx("Lever aan")}</Link>;
   }
   if (r.stage === "verloopt") {
-    return <Link href={r.href} className={BTN}><RefreshCw size={14} /> Verleng</Link>;
+    return <Link href={r.href} className={BTN}><RefreshCw size={14} /> {tx("Verleng")}</Link>;
   }
   if (r.stage === "live") {
     return r.liveUrl ? (
-      <a href={r.liveUrl} target="_blank" rel="noopener noreferrer" className={BTN}><ExternalLink size={13} /> Bekijk</a>
+      <a href={r.liveUrl} target="_blank" rel="noopener noreferrer" className={BTN}><ExternalLink size={13} /> {tx("Bekijk")}</a>
     ) : (
-      <span className={INFO}>online</span>
+      <span className={INFO}>{tx("online")}</span>
     );
   }
   if (r.stage === "ingepland") {
-    return <span className={INFO}><Calendar size={13} /> {r.plannedLabel ?? "binnenkort"}</span>;
+    return <span className={INFO}><Calendar size={13} /> {r.plannedLabel ?? tx("binnenkort")}</span>;
   }
   if (r.stage === "behandeling") {
-    return <span className={INFO}><Clock size={13} /> wordt geplaatst</span>;
+    return <span className={INFO}><Clock size={13} /> {tx("wordt geplaatst")}</span>;
   }
   return null;
 }
@@ -83,7 +99,8 @@ function rowTarget(r: OrderRow): { href: string; newTab: boolean } {
   return r.stage === "live" && r.liveUrl ? { href: r.liveUrl, newTab: true } : { href: r.href, newTab: false };
 }
 
-export default function OrdersList({ rows }: { rows: OrderRow[] }) {
+export default function OrdersList({ rows, locale = "nl" }: { rows: OrderRow[]; locale?: Locale }) {
+  const tx = makeTx(locale, EN);
   return (
     <>
       {/* Desktop: tabel met aparte Actie-kolom. */}
@@ -92,12 +109,12 @@ export default function OrdersList({ rows }: { rows: OrderRow[] }) {
           <thead>
             <tr>
               <th className={`${TH} w-[7%]`}>Order</th>
-              <th className={`${TH} w-[16%]`}>Datum</th>
+              <th className={`${TH} w-[16%]`}>{tx("Datum")}</th>
               <th className={`${TH} w-[14%]`}>Site</th>
               <th className={`${TH} w-[18%]`}>Status</th>
               <th className={`${TH} w-[18%]`}>Project</th>
-              <th className={`${THR} w-[9%]`}>Bedrag</th>
-              <th className={`${TH} text-center w-[18%]`}>Actie</th>
+              <th className={`${THR} w-[9%]`}>{tx("Bedrag")}</th>
+              <th className={`${TH} text-center w-[18%]`}>{tx("Actie")}</th>
             </tr>
           </thead>
           <tbody>
@@ -118,7 +135,7 @@ export default function OrdersList({ rows }: { rows: OrderRow[] }) {
                 <td className={TD}><StatusPill stage={r.stage} label={r.stageLabel} /></td>
                 <td className={TD}><Project name={r.project} /></td>
                 <td className={`${TD} text-right tabular-nums text-[13px] text-inkSoft whitespace-nowrap`}>€{r.amountLabel}</td>
-                <td className={`${TD} text-center`}><Action r={r} /></td>
+                <td className={`${TD} text-center`}><Action r={r} tx={tx} /></td>
               </ClickableRow>
               );
             })}
@@ -133,9 +150,9 @@ export default function OrdersList({ rows }: { rows: OrderRow[] }) {
           return (
           <div key={r.id} className="relative flex flex-col gap-2 rounded-xl border border-line bg-surface p-3.5">
             {t.newTab ? (
-              <a href={t.href} target="_blank" rel="noopener noreferrer" className="absolute inset-0 rounded-xl" aria-label={`${r.domain} openen`} />
+              <a href={t.href} target="_blank" rel="noopener noreferrer" className="absolute inset-0 rounded-xl" aria-label={tx("{domain} openen", { domain: r.domain })} />
             ) : (
-              <Link href={t.href} className="absolute inset-0 rounded-xl" aria-label={`Order ${r.orderNumber} openen`} />
+              <Link href={t.href} className="absolute inset-0 rounded-xl" aria-label={tx("Order {n} openen", { n: r.orderNumber })} />
             )}
             <div className="flex items-baseline justify-between gap-3">
               <div className="flex min-w-0 items-center gap-2">
@@ -151,7 +168,7 @@ export default function OrdersList({ rows }: { rows: OrderRow[] }) {
             </div>
             <div className="mt-0.5 flex flex-wrap items-center justify-between gap-2">
               <StatusPill stage={r.stage} label={r.stageLabel} />
-              <Action r={r} />
+              <Action r={r} tx={tx} />
             </div>
           </div>
           );

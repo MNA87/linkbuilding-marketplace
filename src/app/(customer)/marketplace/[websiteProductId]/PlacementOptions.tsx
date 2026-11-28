@@ -3,6 +3,17 @@
 import { useEffect, useRef, useState } from "react";
 import { DURATION_YEARS, durationLabel } from "@/lib/placementPeriod";
 import DatePicker, { formatDay } from "@/components/DatePicker";
+import { useAppLocale, useTx } from "@/components/AppLocale";
+
+const EN: Record<string, string> = {
+  "Gaat online zodra wij je bestelling hebben gecontroleerd.": "Goes online as soon as we have checked your order.",
+  "Wanneer online?": "When online?",
+  "Zo snel mogelijk": "As soon as possible",
+  "Op een datum": "On a date",
+  "Gaat online op {day}, 's ochtends.": "Goes online on {day}, in the morning.",
+  Wijzig: "Change",
+  Periode: "Period",
+};
 
 // "Wanneer online?" and "Periode" — shared by the blog and homepage-link
 // order forms. The price per option is the yearly price x years (excl. VAT);
@@ -31,6 +42,8 @@ export default function PlacementOptions({
   // Off for a site/product bought for good ("Permanent").
   showPeriod?: boolean;
 }) {
+  const tx = useTx(EN);
+  const locale = useAppLocale();
   const planned = publishOn !== "";
   // The calendar opens on choosing "Op een datum" and folds away once a day
   // is picked, leaving just the chosen day (with a way to change it).
@@ -47,8 +60,8 @@ export default function PlacementOptions({
   return (
     <div className="space-y-5">
       <div>
-        <span className="block text-sm text-ink mb-1">Wanneer online?</span>
-        <div role="radiogroup" aria-label="Wanneer online?" className="grid grid-cols-2 rounded-md border border-line p-0.5">
+        <span className="block text-sm text-ink mb-1">{tx("Wanneer online?")}</span>
+        <div role="radiogroup" aria-label={tx("Wanneer online?")} className="grid grid-cols-2 rounded-md border border-line p-0.5">
           {(
             [
               [false, "Zo snel mogelijk"],
@@ -68,7 +81,7 @@ export default function PlacementOptions({
                 planned === isPlanned ? "bg-brandSoft text-ink font-medium" : "text-inkSoft hover:text-ink"
               }`}
             >
-              {label}
+              {tx(label)}
             </button>
           ))}
         </div>
@@ -84,31 +97,31 @@ export default function PlacementOptions({
                 setCalendarOpen(false);
               }}
               inline
-              footer={publishOn ? `Gaat online op ${formatDay(publishOn)}, 's ochtends.` : null}
+              footer={publishOn ? tx("Gaat online op {day}, 's ochtends.", { day: formatDay(publishOn, locale) }) : null}
             />
           </div>
         )}
         {planned && !calendarOpen && (
           <div className="mt-2 flex items-start justify-between gap-2 rounded-md border border-line px-3 py-2 text-sm">
             <span className="text-ink">
-              Gaat online op <strong className="font-medium">{formatDay(publishOn)}</strong>, &apos;s ochtends.
+              {tx("Gaat online op {day}, 's ochtends.", { day: formatDay(publishOn, locale) })}
             </span>
             <button
               type="button"
               onClick={() => setCalendarOpen(true)}
               className="shrink-0 text-brand hover:underline"
             >
-              Wijzig
+              {tx("Wijzig")}
             </button>
           </div>
         )}
-        {!planned && <p className="text-xs text-inkSoft mt-1">{directNote}</p>}
+        {!planned && <p className="text-xs text-inkSoft mt-1">{tx(directNote)}</p>}
       </div>
 
       {showPeriod && (
         <div>
           <label className="block text-sm text-ink mb-1" htmlFor="durationYears">
-            Periode
+            {tx("Periode")}
           </label>
           <select
             id="durationYears"
@@ -118,7 +131,7 @@ export default function PlacementOptions({
           >
             {DURATION_YEARS.map((years) => (
               <option key={years} value={years}>
-                {durationLabel(years)} — €{(yearlyPrice * years).toFixed(2)}
+                {durationLabel(years, locale)} — €{(yearlyPrice * years).toFixed(2)}
               </option>
             ))}
           </select>

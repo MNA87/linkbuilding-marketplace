@@ -5,6 +5,7 @@ import { REMINDER_DAYS_BEFORE, periodItemWhere } from "@/lib/placementPeriod";
 import { isAwaitingContent } from "@/lib/awaitingContent";
 import { itemPrice } from "@/lib/writingService";
 import { linkStatus, orderStatus, type LinkStage } from "@/lib/customerOrders";
+import type { Locale } from "@/lib/i18n/locale";
 
 export type LinkType = "BLOG_POST" | "HOMEPAGE_LINK";
 
@@ -169,7 +170,7 @@ export type RecentOrder = {
   needsContent: boolean;
 };
 
-export async function recentOrders(customerId: string, limit = 4): Promise<RecentOrder[]> {
+export async function recentOrders(customerId: string, limit = 4, locale: Locale = "nl"): Promise<RecentOrder[]> {
   const orders = await prisma.order.findMany({
     where: {
       customerId,
@@ -198,24 +199,25 @@ export async function recentOrders(customerId: string, limit = 4): Promise<Recen
             periodic: item.periodic,
             needsContent: isAwaitingContent(item, order.status, item.websiteProduct.product.type),
           },
-          now
+          now,
+          locale
         )
       );
-    const summary = orderStatus(links.map((l) => l.stage));
+    const summary = orderStatus(links.map((l) => l.stage), locale);
     const first = order.items.find((i) => !i.renewsOrderItemId);
     // Project(en) van de order: één naam, "Meerdere" als het er meer zijn, of
     // "—" als er geen project aan hangt.
     const projectNames = Array.from(
       new Set(order.items.filter((i) => !i.renewsOrderItemId && i.project).map((i) => i.project!.name))
     );
-    const project = projectNames.length === 0 ? "—" : projectNames.length === 1 ? projectNames[0] : "Meerdere";
+    const project = projectNames.length === 0 ? "—" : projectNames.length === 1 ? projectNames[0] : locale === "en" ? "Multiple" : "Meerdere";
     const active = order.items.filter((i) => !i.renewsOrderItemId);
     const liveUrl = active.map((i) => i.placement).find((p) => p && p.liveUrl && p.status !== "expired")?.liveUrl ?? null;
     const nextPublish = active
       .map((i) => i.publishAt)
       .filter((d): d is Date => d != null && d > now)
       .sort((a, b) => a.getTime() - b.getTime())[0];
-    const fullDay = (d: Date) => d.toLocaleDateString("nl-NL", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Amsterdam" });
+    const fullDay = (d: Date) => d.toLocaleDateString(locale === "en" ? "en-GB" : "nl-NL", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Amsterdam" });
     const plannedLabel = summary.stage === "ingepland" && nextPublish ? fullDay(nextPublish) : null;
     return {
       id: order.id,

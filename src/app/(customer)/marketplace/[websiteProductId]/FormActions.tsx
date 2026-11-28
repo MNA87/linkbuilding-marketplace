@@ -3,6 +3,18 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ChevronRight, Send } from "lucide-react";
+import { useTx } from "@/components/AppLocale";
+
+const EN: Record<string, string> = {
+  Terug: "Back",
+  "Bezig...": "Working...",
+  "Versturen en volgende →": "Send and next →",
+  Versturen: "Send",
+  "Opslaan en volgende →": "Save and next →",
+  Opslaan: "Save",
+  "Opslaan & verder winkelen": "Save & continue shopping",
+  "Naar winkelwagen": "To cart",
+};
 
 // Both buttons submit the form (so the browser's required-field checks still
 // run); data-cart tells the submit handler which one was clicked.
@@ -30,11 +42,12 @@ export default function FormActions({
   paid?: boolean;
 }) {
   const router = useRouter();
+  const tx = useTx(EN);
   const [leaving, setLeaving] = useState(false);
   const busy = loading || leaving;
 
   // Just "Terug" — short and calm; the arrow already signals going back.
-  const backLabel = "Terug";
+  const backLabel = tx("Terug");
 
   // The item is already in the cart, so leaving never throws anything away —
   // just go back. What was typed but not saved stays in the local draft.
@@ -56,7 +69,7 @@ export default function FormActions({
         className={`${wide} inline-flex items-center gap-1 px-2 py-2 text-sm text-inkSoft hover:text-ink disabled:opacity-60 transition-colors`}
       >
         <ArrowLeft size={16} />
-        {leaving ? "Bezig..." : backLabel}
+        {leaving ? tx("Bezig...") : backLabel}
       </button>
       {paid ? (
         <button
@@ -65,7 +78,7 @@ export default function FormActions({
           className={`${wide} btn-pay inline-flex items-center gap-2 rounded-md px-5 py-2.5 text-sm font-semibold shadow-sm disabled:opacity-60 transition`}
         >
           <Send size={15} />
-          {loading ? "Bezig..." : nextInSequence ? "Versturen en volgende →" : "Versturen"}
+          {loading ? tx("Bezig...") : tx(nextInSequence ? "Versturen en volgende →" : "Versturen")}
         </button>
       ) : (
         <button
@@ -76,11 +89,11 @@ export default function FormActions({
             nextInSequence ? "btn-pay shadow-sm" : "border border-line bg-surface text-ink hover:bg-gray-50"
           }`}
         >
-          {nextInSequence
+          {tx(nextInSequence
             ? "Opslaan en volgende →"
             : editing && !freshAdd
               ? "Opslaan"
-              : "Opslaan & verder winkelen"}
+              : "Opslaan & verder winkelen")}
         </button>
       )}
       {!nextInSequence && !paid && (
@@ -91,7 +104,7 @@ export default function FormActions({
           className={`${wide} btn-pay inline-flex items-center gap-2 rounded-md px-5 py-2.5 text-sm font-semibold shadow-sm disabled:opacity-60 transition`}
         >
           <ChevronRight size={16} />
-          {loading ? "Bezig..." : "Naar winkelwagen"}
+          {loading ? tx("Bezig...") : tx("Naar winkelwagen")}
         </button>
       )}
     </div>

@@ -17,71 +17,32 @@ wat jij kiest. Afgeronde punten mogen hieruit (of naar "Gedaan").
   alléén www-regels met de hand) of Cloudflare (gratis) als DNS. Werkt alleen
   zolang de SiteGround-site blijft bestaan.
 
-- [ ] **Engelse versie, fase 2: platform en mails.** Fase 1 (publieke site)
-  is gebouwd, zie "Gedaan". Nog: het platform voor klanten in het Engels
-  (keuze in het accountmenu, Engelse notatie van prijzen/data), de 28 mails,
-  leveranciersomgeving; daarna Engelse schermafbeeldingen op /en (nu tonen
-  ze het Nederlandse platform) en eventueel een Engelse blog. Er is nog geen
-  vertaalsysteem in het platform: teksten moeten uit de code naar
-  taalbestanden. Schatting platform + mails ± 4–5 werkdagen, leveranciers
-  ± 1 werkdag.
-
-- [ ] **Onboarding nieuwe klanten via KVK-koppeling.** Bedrijven snel laten
-  aanmelden met echte gegevens (KVK Zoeken API, flow per land NL/BE/EU/
-  buiten-EU), zonder dure ingekochte lijst. Opzet staat in
-  **`docs/bedrijf-aanmelden-kvk.md`**; de volledige overdracht (incl.
-  screenshots, mockup en testscript) in repo `MNA87/solvari-leads`,
-  `docs/kvk-aanmelden/`. *Later mee aan de slag.*
-
-## Verfijningen (klein, optioneel)
-
-- [ ] **"Aanmaken"-knop** op de Projecten-pagina staat nog blauw i.p.v. de
-  groene huisstijl.
-- [ ] **Facturen-pagina** verrijken zoals de mockup: stat-tegels
-  (Openstaand / Betaald), de zand "op rekening"-melding en nettere
-  status-chips. (De echte pagina werkt al, maar is kaal.)
-- [ ] **Project-overzichtskaarten** bovenaan Mijn orders (de rij kaartjes uit
-  de filter-mockup) — nu alleen de filter zelf gebouwd.
-- [ ] **"Live op"-chips** op Bevestigen eventueel uniforme lengte geven.
-
-## Ideeën / later te bespreken
-
-- [ ] **Inlogproblemen monitoren (nice-to-have).** Zodat een klant die niet
-  kan inloggen niet onopgemerkt blijft. Twee blinde vlekken, elk apart nodig:
-  (A) **serverkant** — inlogpogingen loggen met uitkomst (gelukt / fout
-  wachtwoord / geblokkeerd / e-mail niet bevestigd / 2FA) + browser, zichtbaar
-  in Admin, zodat patronen opvallen; (B) **clientkant** — piepklein ouderwets
-  beacon-scriptje dat JS-fouten + browserversie meldt, want als de app niet
-  draait (zoals op Safari 16, okt 2026) komt er serverkant géén verzoek binnen.
-  Optioneel: "Lukt inloggen niet?"-knop (mailto, werkt zonder JS) + alert bij
-  een piek. → hoort ook thuis op Admin → Nice to have.
-- [ ] **Uptime-/downtime-monitor voor alle sites.** Periodiek controleren of
-  de (publisher-)sites bereikbaar zijn, met een melding bij downtime. Eventueel
-  te combineren met "Links na plaatsing automatisch controleren" (link-health)
-  uit de Nice-to-have-lijst. → hoort ook thuis op Admin → Nice to have.
-- [ ] **Bankoverschrijving als betaalmethode** (geparkeerd tot livegang).
-  Kan met een webhook: de klant krijgt een IBAN, de order komt op "wacht op
-  betaling" en wordt pas afgehandeld zodra het geld binnen is
-  (`checkout.session.async_payment_succeeded`). Vraagt een klant-object aan de
-  checkout-sessie + een tussenstatus. In de sandbox is `customer_balance`
-  onbetrouwbaar te testen; daarom pas bij livegang afmaken en live testen.
-  (PayPal werkt nu wél, sinds de Connect-`transfer_group` alleen nog wordt
-  gezet als publisher-uitbetalingen aanstaan.)
-- [ ] Orders/plaatsingen filteren of sorteren binnen een projectdetail.
-- [ ] Bedrag per project ook in de orderregel zichtbaar maken bij een
-  actief projectfilter (nu toont de regel het hele-order-bedrag).
-- [ ] **"Winkelmandje vergeten"-reminder-mail (abandoned cart).** Als een klant
-  plaatsingen in het mandje heeft (order status `NEW`) maar na X tijd niet heeft
-  afgerekend: een nudge-mail om de bestelling af te ronden. De e-mail-tegenhanger
-  van de dashboard-winkelmandje-banner die we al hebben. Opzet (uit een mockup):
-  aantal-bewuste onderwerpregel ("Je hebt nog N plaatsing(en) in je winkelmand"),
-  persoonlijke aanhef, **mandje-samenvatting** per site (domein + DR/niche/verkeer
-  + prijs) met totaal (excl. btw), een duidelijke **"Bestelling afronden →"**-knop,
-  secundair "pas je selectie aan", en een **persoonlijk "zal ik meekijken?"-blok**
-  (reply-op-deze-mail). Let op: niet te vaak sturen (1×, evt. 1 herinnering) en
-  respecteer afmelding. → hoort ook thuis op Admin → Nice to have.
+- [ ] **Engelse versie, fase 2b/2c: mails en leveranciers.** Het
+  klantplatform is Engels (fase 2a, zie "Gedaan"). Nog: de 28 mails in de taal
+  van de gebruiker (`User.locale` staat klaar; Engelse standaardteksten +
+  English-tab in Admin → E-mails), de leveranciersomgeving, Engelse
+  schermafbeeldingen op /en (nu tonen ze het Nederlandse platform) en
+  eventueel een Engelse blog. Ook nog: nichenamen/onderwerpen (database)
+  hebben geen Engelse naam; facturen (pdf) blijven Nederlands. Schatting
+  mails ± 2 werkdagen, leveranciers ± 1 werkdag.
 
 ## Gedaan (recent)
+
+- **Engels klantplatform, fase 2a (nov).** Taalkeuze Nederlands/English in
+  het accountmenu (desktop en mobiel), bewaard per gebruiker (`User.locale`,
+  migratie `add_user_locale`) en in de cookie `publito-lang`. Inloggen,
+  registreren (slaat de taal op), wachtwoord vergeten/resetten en
+  e-mailbevestiging volgen `?lang=en` (knoppen op publito.nl/en zetten dat).
+  Vertaald: dashboard, marktplaats/bestelflow (selecteren, invullen,
+  bevestigen, afrekenen), inhoud aanleveren na betalen, Mijn orders +
+  orderpagina (statussen, verlengen, berichten), facturen, projecten,
+  account (gegevens, e-mail, wachtwoord, tweestapsverificatie, privacy).
+  Bedragen/data in Engelse notatie, landen en talen via hun code in het
+  Engels, server-meldingen via `src/lib/i18n/messages.ts`, html lang volgt
+  de klant. Werkwijze: `useTx(EN)`/`makeTx` met per scherm een Engelse lijst
+  op de Nederlandse tekst (`src/lib/i18n/tx.ts`). Nederlands is ongewijzigd;
+  admin blijft Nederlands. Tegelijk: tabbladtitel "· Publito" (was
+  Nugevonden) en afzender "Publito" in orderberichten.
 
 - **Engelse publieke site, fase 1 (nov).** publito.nl/en met Engelse
   adressen (/en/pricing, /en/outsourcing, /en/about-us, /en/contact,

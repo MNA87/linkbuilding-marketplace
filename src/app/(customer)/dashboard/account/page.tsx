@@ -12,6 +12,8 @@ import PasswordForm from "./PasswordForm";
 import DeleteAccount from "./DeleteAccount";
 import { Card } from "./ui";
 import TwoFactorCard from "@/components/TwoFactorCard";
+import { getAppLocale } from "@/lib/i18n/appLocale";
+import { makeTx } from "@/lib/i18n/tx";
 
 export const metadata: Metadata = { title: "Account" };
 
@@ -22,11 +24,25 @@ const TABS = [
 ] as const;
 type Tab = (typeof TABS)[number]["key"];
 
+const EN: Record<string, string> = {
+  "Mijn gegevens": "My details",
+  Inloggen: "Login",
+  Privacy: "Privacy",
+  Tweestapsverificatie: "Two-step verification",
+  "Extra beveiliging met een code uit een app op je telefoon.": "Extra security with a code from an app on your phone.",
+  "Je gegevens downloaden of je account verwijderen.": "Download your data or delete your account.",
+  "Download je gegevens": "Download your data",
+  "Een kopie van alles wat we over jou en je bedrijf hebben.": "A copy of everything we have about you and your company.",
+  Downloaden: "Download",
+};
+
 export default async function CustomerAccountPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const session = await getServerSession(authOptions);
   if (!session || session.user.role !== "customer" || !session.user.companyId) redirect("/login");
 
   const { tab: tabParam } = await searchParams;
+  const locale = await getAppLocale();
+  const tx = makeTx(locale, EN);
   const tab: Tab = TABS.some((t) => t.key === tabParam) ? (tabParam as Tab) : "gegevens";
 
   const user = await prisma.user.findUniqueOrThrow({
@@ -51,7 +67,7 @@ export default async function CustomerAccountPage({ searchParams }: { searchPara
                 : "border-transparent text-inkSoft hover:text-ink"
             }`}
           >
-            {t.label}
+            {tx(t.label)}
           </Link>
         ))}
       </nav>
@@ -67,11 +83,11 @@ export default async function CustomerAccountPage({ searchParams }: { searchPara
         <div className="space-y-5">
           <EmailForm email={user.email} pendingEmail={user.pendingEmail} />
           <PasswordForm />
-          <Card title="Tweestapsverificatie" description="Extra beveiliging met een code uit een app op je telefoon.">
+          <Card title={tx("Tweestapsverificatie")} description={tx("Extra beveiliging met een code uit een app op je telefoon.")}>
             <TwoFactorCard
               enabledAt={
                 user.totpEnabledAt
-                  ? user.totpEnabledAt.toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" })
+                  ? user.totpEnabledAt.toLocaleDateString(locale === "en" ? "en-GB" : "nl-NL", { day: "numeric", month: "long", year: "numeric" })
                   : null
               }
               backupLeft={user.totpBackupCodes.length}
@@ -81,18 +97,18 @@ export default async function CustomerAccountPage({ searchParams }: { searchPara
       )}
 
       {tab === "privacy" && (
-        <Card title="Privacy" description="Je gegevens downloaden of je account verwijderen.">
+        <Card title="Privacy" description={tx("Je gegevens downloaden of je account verwijderen.")}>
           <div className="space-y-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <p className="text-sm font-semibold text-ink">Download je gegevens</p>
-                <p className="text-sm text-inkSoft">Een kopie van alles wat we over jou en je bedrijf hebben.</p>
+                <p className="text-sm font-semibold text-ink">{tx("Download je gegevens")}</p>
+                <p className="text-sm text-inkSoft">{tx("Een kopie van alles wat we over jou en je bedrijf hebben.")}</p>
               </div>
               <a
                 href="/api/account/export"
                 className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-lg border border-line px-4 py-2 text-sm font-semibold text-ink hover:bg-gray-50 sm:self-auto"
               >
-                <Download size={15} /> Downloaden
+                <Download size={15} /> {tx("Downloaden")}
               </a>
             </div>
             <DeleteAccount email={user.email} />

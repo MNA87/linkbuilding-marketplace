@@ -3,12 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Star } from "lucide-react";
+import { useAppLocale } from "@/components/AppLocale";
 
 // Het label voor sites die alleen via Publito te boeken zijn (Website.exclusive).
 // Warm goud/zand, zodat het opvalt zonder nog meer groen. De uitleg verschijnt
 // bij hover/focus (desktop) of bij tikken (telefoon); hij staat "fixed" in de
 // body, zodat een tabel met eigen scrollbalk hem niet afknipt.
 export default function ExclusiveBadge({ className = "" }: { className?: string }) {
+  const en = useAppLocale() === "en";
   const ref = useRef<HTMLButtonElement>(null);
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
 
@@ -40,11 +42,11 @@ export default function ExclusiveBadge({ className = "" }: { className?: string 
           if (pos) hide();
           else show();
         }}
-        aria-label="Exclusief: alleen via Publito te boeken"
+        aria-label={en ? "Exclusive: only bookable via Publito" : "Exclusief: alleen via Publito te boeken"}
         className={`inline-flex shrink-0 items-center gap-1 rounded-full border border-[#eadcbf] bg-[#faf5ea] py-0.5 pl-1.5 pr-2 text-[11px] font-bold leading-4 text-[#6b5428] ${className}`}
       >
         <Star size={11} strokeWidth={2.5} className="fill-[#a8771f] text-[#a8771f]" aria-hidden />
-        Exclusief
+        {en ? "Exclusive" : "Exclusief"}
       </button>
       {pos &&
         createPortal(
@@ -53,8 +55,8 @@ export default function ExclusiveBadge({ className = "" }: { className?: string 
             style={{ position: "fixed", top: pos.top, left: pos.left }}
             className="z-[60] w-[270px] rounded-lg bg-[#1f2421] px-3 py-2.5 text-xs leading-relaxed text-white shadow-lg"
           >
-            <strong className="block font-semibold">Alleen via Publito</strong>
-            Deze site boek je alleen hier. Je vindt hem op geen ander platform.
+            <strong className="block font-semibold">{en ? "Only via Publito" : "Alleen via Publito"}</strong>
+            {en ? "You can only book this site here. You will not find it on any other platform." : "Deze site boek je alleen hier. Je vindt hem op geen ander platform."}
           </div>,
           document.body
         )}

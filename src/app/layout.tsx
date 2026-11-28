@@ -16,9 +16,9 @@ export async function generateMetadata(): Promise<Metadata> {
   const noindexEnabled = await getNoindexEnabled();
   return {
     // Every page's own title (set via each page's `metadata`/`generateMetadata`)
-    // fills in "%s", so browser tabs read e.g. "Dashboard · Nugevonden" instead
+    // fills in "%s", so browser tabs read e.g. "Dashboard · Publito" instead
     // of the same generic title everywhere.
-    title: { default: "Nugevonden", template: "%s · Nugevonden" },
+    title: { default: "Publito", template: "%s · Publito" },
     description: "Linkbuilding marketplace",
     robots: noindexEnabled ? { index: false, follow: false } : undefined,
   };

@@ -13,6 +13,7 @@ import PlacementOptions from "./PlacementOptions";
 import { reportInvalidInDutch, showErrorBox } from "@/lib/formValidation";
 import { DEFAULT_DURATION_YEARS, sanitizePlacementChoice } from "@/lib/placementPeriod";
 import type { BriefLink } from "@/lib/writingService";
+import { useAppLocale, useSay, useTx } from "@/components/AppLocale";
 
 type ArticleMode = "text" | "googledoc" | "later";
 
@@ -86,6 +87,53 @@ function imageDraftKey(key: string): string {
 
 const IMAGE_KEY_PATTERN = /^[0-9a-f-]{36}\.(png|jpg|jpeg|webp|gif)$/i;
 
+// Engelse teksten van dit formulier (inhoud aanleveren na de bestelling).
+const EN: Record<string, string> = {
+  "Het ophalen van de Google Doc is mislukt.": "Fetching the Google Doc failed.",
+  "Opgehaald uit je Google Doc. Controleer de tekst en kies eventueel een afbeelding erbij.":
+    "Fetched from your Google Doc. Check the text and choose an image if you like.",
+  "Het ophalen van de Google Doc is mislukt. Probeer het opnieuw.": "Fetching the Google Doc failed. Please try again.",
+  Inbegrepen: "Included",
+  "incl. € {fee} schrijven": "incl. € {fee} writing",
+  "Categorie op de site": "Category on the site",
+  "Kies een categorie...": "Choose a category...",
+  "Wie schrijft dit artikel?": "Who writes this article?",
+  "gekozen bij het bestellen": "chosen when ordering",
+  "Zelf aanleveren": "Supply yourself",
+  "Tekst typen of een Google Doc-link.": "Type the text or a Google Doc link.",
+  "Laat ons schrijven": "Let us write",
+  "Jij geeft je links, wij schrijven het.": "You give your links, we write it.",
+  Gekozen: "Chosen",
+  "Later aanleveren": "Supply later",
+  "Nu afrekenen, later invullen.": "Check out now, fill in later.",
+  "Tekst typen": "Type text",
+  "Google Doc-link": "Google Doc link",
+  "Ophalen…": "Fetching…",
+  Ophalen: "Fetch",
+  "Plak je Google Doc-link en klik op Ophalen — wij vullen titel en tekst automatisch voor je in. Zet je Doc wel op “iedereen met de link kan bekijken”.":
+    "Paste your Google Doc link and click Fetch — we fill in the title and text for you. Do set your Doc to “anyone with the link can view”.",
+  "Ik bevestig dat dit document gedeeld is met “iedereen met de link kan bekijken”, zodat wij het kunnen openen.":
+    "I confirm that this document is shared with “anyone with the link can view”, so we can open it.",
+  "Je rekent nu af en levert het artikel later aan. Je vindt deze link daarna onder Mijn orders met de knop Nu invullen.":
+    "You check out now and supply the article later. You will then find this link under My orders with the Fill in now button.",
+  "(optioneel)": "(optional)",
+  "Ankertekst link {n}": "Anchor text link {n}",
+  "Ankertekst, bijv. duurzame tuinmeubelen": "Anchor text, e.g. sustainable garden furniture",
+  "https://jouwsite.nl/pagina": "https://yoursite.com/page",
+  "Wij schrijven een passend artikel met deze links, kiezen er een afbeelding bij en zetten het online. Je hoeft verder niets te doen.":
+    "We write a suitable article with these links, choose an image and put it online. You do not need to do anything else.",
+  "Wij schrijven een passend artikel met deze link, kiezen er een afbeelding bij en zetten het online. Je hoeft verder niets te doen.":
+    "We write a suitable article with this link, choose an image and put it online. You do not need to do anything else.",
+  Titel: "Title",
+  "Waar gaat het artikel over?": "What is the article about?",
+  "Je blog-URL na plaatsing:": "Your blog URL after placement:",
+  "vul een titel in om de URL te zien": "enter a title to see the URL",
+  Tekst: "Text",
+  Afbeelding: "Image",
+  "Gaat online zodra wij het artikel hebben geschreven en gecontroleerd.": "Goes online as soon as we have written and checked the article.",
+  "Gaat online zodra je het verstuurt en wij het hebben gecontroleerd.": "Goes online as soon as you send it and we have checked it.",
+};
+
 export default function OrderForm({
   websiteProductId,
   wpCategories,
@@ -140,6 +188,9 @@ export default function OrderForm({
   paid?: boolean;
 }) {
   const router = useRouter();
+  const tx = useTx(EN);
+  const say = useSay();
+  const numLoc = useAppLocale() === "en" ? "en-GB" : "nl-NL";
   const editing = Boolean(orderItemId);
   // An item already in the cart (editing) keys its own local draft by
   // orderItemId, separate from the "add new" draft for this same product —
@@ -284,7 +335,7 @@ export default function OrderForm({
     try {
       const res = await fetchGoogleDocAction(draft.articleDocUrl.trim());
       if (!res.success) {
-        setError(res.error ?? "Het ophalen van de Google Doc is mislukt.");
+        setError(say(res.error ?? tx("Het ophalen van de Google Doc is mislukt.")));
         return;
       }
       setDraft((d) => ({
@@ -293,9 +344,9 @@ export default function OrderForm({
         articleBody: res.body ?? d.articleBody,
         articleMode: "text",
       }));
-      setDocNotice("Opgehaald uit je Google Doc. Controleer de tekst en kies eventueel een afbeelding erbij.");
+      setDocNotice(tx("Opgehaald uit je Google Doc. Controleer de tekst en kies eventueel een afbeelding erbij."));
     } catch {
-      setError("Het ophalen van de Google Doc is mislukt. Probeer het opnieuw.");
+      setError(tx("Het ophalen van de Google Doc is mislukt. Probeer het opnieuw."));
     } finally {
       setFetchingDoc(false);
     }
@@ -342,7 +393,7 @@ export default function OrderForm({
       parsed = { success: true, data: input } as ReturnType<typeof createOrderSchema.safeParse>;
     }
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? "Ongeldige invoer");
+      setError(say(parsed.error.issues[0]?.message ?? "Ongeldige invoer"));
       return;
     }
 
@@ -352,7 +403,7 @@ export default function OrderForm({
         ? await updateCartItemContentAction({ orderItemId, ...content, articleImageKey })
         : await addToCartAction(input);
       if (!result.success) {
-        setError(result.error ?? "Er ging iets mis.");
+        setError(say(result.error ?? "Er ging iets mis."));
         setLoading(false);
         return;
       }
@@ -380,12 +431,12 @@ export default function OrderForm({
         router.refresh();
       }
     } catch {
-      setError("Er ging iets mis. Probeer het opnieuw.");
+      setError(say("Er ging iets mis. Probeer het opnieuw."));
       setLoading(false);
     }
   }
 
-  const writingPriceLabel = writingPrice > 0 ? `+ €${writingPrice.toFixed(2)}` : "Inbegrepen";
+  const writingPriceLabel = writingPrice > 0 ? `+ €${writingPrice.toFixed(2)}` : tx("Inbegrepen");
   const inputClass =
     "w-full border border-line rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand";
   const previewUrl = blogUrlTemplate ? fillBlogUrl(blogUrlTemplate, draft.articleTitle) : null;
@@ -429,11 +480,11 @@ export default function OrderForm({
           </div>
           <div className="shrink-0 text-right">
             <span className="block text-xl font-semibold text-ink tabular-nums">
-              € {totalPrice.toLocaleString("nl-NL")}
+              € {totalPrice.toLocaleString(numLoc)}
             </span>
             {writingAdds && (
               <span className="mt-0.5 block text-xs text-inkSoft tabular-nums">
-                incl. € {writingPrice.toLocaleString("nl-NL")} schrijven
+                {tx("incl. € {fee} schrijven", { fee: writingPrice.toLocaleString(numLoc) })}
               </span>
             )}
           </div>
@@ -465,7 +516,7 @@ export default function OrderForm({
         {wpCategories.length > 0 && (
           <div>
             <label className="block text-sm text-ink mb-1" htmlFor="wpCategoryId">
-              Categorie op de site
+              {tx("Categorie op de site")}
             </label>
             <select
               id="wpCategoryId"
@@ -476,7 +527,7 @@ export default function OrderForm({
               className={inputClass}
             >
               <option value="" disabled>
-                Kies een categorie...
+                {tx("Kies een categorie...")}
               </option>
               {wpCategories.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -489,10 +540,10 @@ export default function OrderForm({
 
         <div>
           <span className="block text-sm text-ink mb-1">
-            Wie schrijft dit artikel?
-            {paid && <span className="ml-1.5 text-xs text-inkSoft">· gekozen bij het bestellen</span>}
+            {tx("Wie schrijft dit artikel?")}
+            {paid && <span className="ml-1.5 text-xs text-inkSoft">· {tx("gekozen bij het bestellen")}</span>}
           </span>
-          <div role="radiogroup" aria-label="Wie schrijft dit artikel?" className="grid gap-2 sm:grid-cols-3">
+          <div role="radiogroup" aria-label={tx("Wie schrijft dit artikel?")} className="grid gap-2 sm:grid-cols-3">
             <button
               type="button"
               role="radio"
@@ -504,9 +555,9 @@ export default function OrderForm({
               }}
               className={tileClass(selfDeliver)}
             >
-              <span className="text-sm font-medium text-ink">Zelf aanleveren</span>
-              <span className="block text-xs text-inkSoft mt-0.5">Tekst typen of een Google Doc-link.</span>
-              <span className="mt-1.5 block text-xs font-semibold text-brand">Inbegrepen</span>
+              <span className="text-sm font-medium text-ink">{tx("Zelf aanleveren")}</span>
+              <span className="block text-xs text-inkSoft mt-0.5">{tx("Tekst typen of een Google Doc-link.")}</span>
+              <span className="mt-1.5 block text-xs font-semibold text-brand">{tx("Inbegrepen")}</span>
             </button>
             <button
               type="button"
@@ -516,10 +567,10 @@ export default function OrderForm({
               onClick={() => set("writeForMe", true)}
               className={tileClass(draft.writeForMe)}
             >
-              <span className="text-sm font-medium text-ink">Laat ons schrijven</span>
-              <span className="block text-xs text-inkSoft mt-0.5">Jij geeft je links, wij schrijven het.</span>
+              <span className="text-sm font-medium text-ink">{tx("Laat ons schrijven")}</span>
+              <span className="block text-xs text-inkSoft mt-0.5">{tx("Jij geeft je links, wij schrijven het.")}</span>
               <span className="mt-1.5 block text-xs font-semibold text-ink">
-                {paid && draft.writeForMe ? "Gekozen" : writingPriceLabel}
+                {paid && draft.writeForMe ? tx("Gekozen") : writingPriceLabel}
               </span>
             </button>
             {/* "Later aanleveren" — not for a paid item (it already needs content). */}
@@ -534,9 +585,9 @@ export default function OrderForm({
                 }}
                 className={tileClass(later)}
               >
-                <span className="text-sm font-medium text-ink">Later aanleveren</span>
-                <span className="block text-xs text-inkSoft mt-0.5">Nu afrekenen, later invullen.</span>
-                <span className="mt-1.5 block text-xs font-semibold text-brand">Inbegrepen</span>
+                <span className="text-sm font-medium text-ink">{tx("Later aanleveren")}</span>
+                <span className="block text-xs text-inkSoft mt-0.5">{tx("Nu afrekenen, later invullen.")}</span>
+                <span className="mt-1.5 block text-xs font-semibold text-brand">{tx("Inbegrepen")}</span>
               </button>
             )}
           </div>
@@ -559,7 +610,7 @@ export default function OrderForm({
                   draft.articleMode === mode ? "bg-surface text-ink font-medium shadow-sm" : "text-inkSoft hover:text-ink"
                 }`}
               >
-                {label}
+                {tx(label)}
               </button>
             ))}
           </div>
@@ -568,7 +619,7 @@ export default function OrderForm({
         {!draft.writeForMe && draft.articleMode === "googledoc" && (
           <div>
             <label className="block text-sm text-ink mb-1" htmlFor="articleDocUrl">
-              Google Doc-link
+              {tx("Google Doc-link")}
             </label>
             <div className="flex gap-2">
               <input
@@ -589,12 +640,11 @@ export default function OrderForm({
                 disabled={fetchingDoc || !draft.articleDocUrl.trim()}
                 className="btn-pay shrink-0 rounded-md px-4 py-2 text-sm font-semibold transition disabled:opacity-50"
               >
-                {fetchingDoc ? "Ophalen…" : "Ophalen"}
+                {fetchingDoc ? tx("Ophalen…") : tx("Ophalen")}
               </button>
             </div>
             <p className="mt-2 text-xs text-inkSoft">
-              Plak je Google Doc-link en klik op <span className="font-medium text-ink">Ophalen</span> — wij vullen titel en
-              tekst automatisch voor je in. Zet je Doc wel op &ldquo;iedereen met de link kan bekijken&rdquo;.
+              {tx("Plak je Google Doc-link en klik op Ophalen — wij vullen titel en tekst automatisch voor je in. Zet je Doc wel op “iedereen met de link kan bekijken”.")}
             </p>
             <label className="mt-2 flex items-start gap-2 text-sm text-ink">
               <input
@@ -604,8 +654,7 @@ export default function OrderForm({
                 className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--btn-pay-bg)]"
               />
               <span>
-                Ik bevestig dat dit document gedeeld is met &ldquo;iedereen met de link kan bekijken&rdquo;, zodat wij het
-                kunnen openen.
+                {tx("Ik bevestig dat dit document gedeeld is met “iedereen met de link kan bekijken”, zodat wij het kunnen openen.")}
               </span>
             </label>
           </div>
@@ -613,9 +662,7 @@ export default function OrderForm({
 
         {!draft.writeForMe && draft.articleMode === "later" && (
           <p className="rounded-lg border border-line bg-gray-50 px-4 py-3 text-sm text-inkSoft">
-            Je rekent nu af en levert het artikel later aan. Je vindt deze link daarna onder{" "}
-            <span className="font-medium text-ink">Mijn orders</span> met de knop{" "}
-            <span className="font-medium text-ink">Nu invullen</span>.
+            {tx("Je rekent nu af en levert het artikel later aan. Je vindt deze link daarna onder Mijn orders met de knop Nu invullen.")}
           </p>
         )}
 
@@ -624,17 +671,17 @@ export default function OrderForm({
             {draft.briefLinks.map((link, i) => (
               <fieldset key={i}>
                 <legend className="text-sm text-ink mb-1">
-                  Link {i + 1} {i > 0 && <span className="text-inkSoft">(optioneel)</span>}
+                  Link {i + 1} {i > 0 && <span className="text-inkSoft">{tx("(optioneel)")}</span>}
                 </legend>
                 <div className="grid gap-2 sm:grid-cols-2">
                   <input
-                    aria-label={`Ankertekst link ${i + 1}`}
+                    aria-label={tx("Ankertekst link {n}", { n: i + 1 })}
                     required={i === 0 || Boolean(link.url.trim())}
                     maxLength={120}
                     autoCapitalize="none"
                     autoCorrect="off"
                     spellCheck={false}
-                    placeholder="Ankertekst, bijv. duurzame tuinmeubelen"
+                    placeholder={tx("Ankertekst, bijv. duurzame tuinmeubelen")}
                     value={link.anchor}
                     onChange={(e) => setLink(i, "anchor", e.target.value)}
                     className={inputClass}
@@ -647,7 +694,7 @@ export default function OrderForm({
                     autoCorrect="off"
                     spellCheck={false}
                     required={i === 0 || Boolean(link.anchor.trim())}
-                    placeholder="https://jouwsite.nl/pagina"
+                    placeholder={tx("https://jouwsite.nl/pagina")}
                     value={link.url}
                     onChange={(e) => setLink(i, "url", e.target.value)}
                     onBlur={(e) => setLink(i, "url", normalizeLinkUrl(e.target.value))}
@@ -657,8 +704,9 @@ export default function OrderForm({
               </fieldset>
             ))}
             <p className="text-xs text-inkSoft">
-              Wij schrijven een passend artikel met {draft.briefLinks[1].anchor.trim() ? "deze links" : "deze link"}, kiezen
-              er een afbeelding bij en zetten het online. Je hoeft verder niets te doen.
+              {tx(draft.briefLinks[1].anchor.trim()
+                ? "Wij schrijven een passend artikel met deze links, kiezen er een afbeelding bij en zetten het online. Je hoeft verder niets te doen."
+                : "Wij schrijven een passend artikel met deze link, kiezen er een afbeelding bij en zetten het online. Je hoeft verder niets te doen.")}
             </p>
           </div>
         )}
@@ -674,7 +722,7 @@ export default function OrderForm({
           )}
           <div>
             <label className="block text-sm text-ink mb-1" htmlFor="articleTitle">
-              Titel
+              {tx("Titel")}
             </label>
             <input
               id="articleTitle"
@@ -683,7 +731,7 @@ export default function OrderForm({
               // unfocusable field — nothing checks out and "vul Titel in" pops up.
               required={!draft.writeForMe && draft.articleMode === "text"}
               maxLength={TITLE_MAX_LENGTH}
-              placeholder="Waar gaat het artikel over?"
+              placeholder={tx("Waar gaat het artikel over?")}
               value={draft.articleTitle}
               onChange={(e) => set("articleTitle", e.target.value)}
               className={inputClass}
@@ -691,11 +739,11 @@ export default function OrderForm({
             <div className="flex items-start justify-between gap-3 mt-1 text-xs text-inkSoft">
               {blogUrlTemplate ? (
                 <p className="break-all">
-                  Je blog-URL na plaatsing:{" "}
+                  {tx("Je blog-URL na plaatsing:")}{" "}
                   {previewUrl ? (
                     <span className="text-ink">{previewUrl}</span>
                   ) : (
-                    <span className="italic">vul een titel in om de URL te zien</span>
+                    <span className="italic">{tx("vul een titel in om de URL te zien")}</span>
                   )}
                 </p>
               ) : (
@@ -708,7 +756,7 @@ export default function OrderForm({
           </div>
 
           <div>
-            <label className="block text-sm text-ink mb-1">Tekst</label>
+            <label className="block text-sm text-ink mb-1">{tx("Tekst")}</label>
             <RichTextEditor
               value={draft.articleBody}
               onChange={(value) => set("articleBody", value)}
@@ -717,7 +765,7 @@ export default function OrderForm({
 
           <div className={showUpload || showSearch || existingImageKey ? "" : "hidden"}>
             <span className="block text-sm text-ink mb-1">
-              Afbeelding <span className="text-inkSoft font-normal">(optioneel)</span>
+              {tx("Afbeelding")} <span className="text-inkSoft font-normal">{tx("(optioneel)")}</span>
             </span>
             <ArticleImageField
               value={existingImageKey}
@@ -745,9 +793,9 @@ export default function OrderForm({
             inputClass={inputClass}
             directNote={
               draft.writeForMe
-                ? "Gaat online zodra wij het artikel hebben geschreven en gecontroleerd."
+                ? tx("Gaat online zodra wij het artikel hebben geschreven en gecontroleerd.")
                 : paid
-                  ? "Gaat online zodra je het verstuurt en wij het hebben gecontroleerd."
+                  ? tx("Gaat online zodra je het verstuurt en wij het hebben gecontroleerd.")
                   : undefined
             }
             // Paid: the period was part of the price.

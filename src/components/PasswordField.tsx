@@ -4,6 +4,7 @@ import { useId, useState, type InputHTMLAttributes } from "react";
 import { Check, Circle, Eye, EyeOff } from "lucide-react";
 import { PASSWORD_RULES } from "@/lib/validations/auth";
 import { inputClass } from "@/app/(customer)/dashboard/account/ui";
+import { useAppLocale } from "./AppLocale";
 
 // A password field with an eye to show what's typed.
 //
@@ -18,6 +19,7 @@ export function PasswordField({
   ...input
 }: { label: string; children?: React.ReactNode } & InputHTMLAttributes<HTMLInputElement>) {
   const [visible, setVisible] = useState(false);
+  const en = useAppLocale() === "en";
   const autoId = useId();
   const id = input.id ?? autoId;
   return (
@@ -38,7 +40,7 @@ export function PasswordField({
           // pointer-events on the icon let the button itself be the target.
           onMouseDown={(e) => e.preventDefault()}
           style={{ touchAction: "manipulation" }}
-          aria-label={visible ? "Wachtwoord verbergen" : "Wachtwoord tonen"}
+          aria-label={visible ? (en ? "Hide password" : "Wachtwoord verbergen") : en ? "Show password" : "Wachtwoord tonen"}
           className="absolute inset-y-0 right-0 z-20 flex w-11 items-center justify-center text-inkSoft hover:text-ink"
         >
           {visible ? (
@@ -55,14 +57,15 @@ export function PasswordField({
 
 // Under a new password: each requirement turns green once it's met.
 export function PasswordRules({ value }: { value: string }) {
+  const en = useAppLocale() === "en";
   return (
-    <ul className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-xs" aria-label="Eisen aan je wachtwoord">
+    <ul className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-xs" aria-label={en ? "Password requirements" : "Eisen aan je wachtwoord"}>
       {PASSWORD_RULES.map((r) => {
         const met = r.test(value);
         return (
           <li key={r.label} className={`flex items-center gap-1.5 ${met ? "text-emerald-700" : "text-inkSoft"}`}>
             {met ? <Check size={13} strokeWidth={3} /> : <Circle size={11} />}
-            {r.label}
+            {en ? r.labelEn : r.label}
           </li>
         );
       })}

@@ -53,7 +53,7 @@ describe("English defaults", () => {
     expect(englishHref("/contact")).toBe("/en/contact");
     expect(englishHref("/prijzen")).toBe("/en/pricing");
     expect(englishHref("/")).toBe("/en");
-    expect(englishHref("/register")).toBe("/register");
+    expect(englishHref("/register")).toBe("/register?lang=en");
     expect(englishHref("/blog")).toBe("/blog");
     const hero = EN_PAGES.home.blocks.hero as unknown as { button2: { href: string } };
     expect(hero.button2.href).toBe("/en/contact");

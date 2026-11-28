@@ -33,7 +33,11 @@ export function reportInvalidInDutch(e: React.FormEvent<HTMLFormElement>, show: 
   setTimeout(() => delete form.dataset.invalidReported, 0);
   const field = e.target as HTMLInputElement;
   field.focus();
-  show(`Niet opgeslagen: ${dutchInvalidMessage(field)}`);
+  show(
+    document.documentElement.lang === "en"
+      ? `Not saved: ${field.validationMessage || "please check this field."}`
+      : `Niet opgeslagen: ${dutchInvalidMessage(field)}`
+  );
 }
 
 // The one error message sits at the top of the form; after a click on the

@@ -14,6 +14,7 @@ import TableRow from "@tiptap/extension-table-row";
 import TableHeader from "@tiptap/extension-table-header";
 import TableCell from "@tiptap/extension-table-cell";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useTx } from "@/components/AppLocale";
 import {
   Bold,
   Italic,
@@ -68,6 +69,39 @@ export function normalizeLinkUrl(input: string): string {
   return /^[a-z][a-z0-9+.-]*:/i.test(url) ? url : `https://${url.replace(/^\/+/, "")}`;
 }
 
+
+// Engels voor klanten met Engels als taal; de admin blijft Nederlands.
+const EN: Record<string, string> = {
+  "Ongedaan maken": "Undo",
+  "Opnieuw": "Redo",
+  "Tekststijl": "Text style",
+  "Vet": "Bold",
+  "Cursief": "Italic",
+  "Onderstrepen": "Underline",
+  "Doorhalen": "Strikethrough",
+  "Opmaak wissen": "Clear formatting",
+  "Opsomming": "Bullet list",
+  "Genummerde lijst": "Numbered list",
+  "Citaat": "Quote",
+  "Links uitlijnen": "Align left",
+  "Centreren": "Centre",
+  "Rechts uitlijnen": "Align right",
+  "Tekstkleur": "Text colour",
+  "Markeren": "Highlight",
+  "Horizontale lijn": "Horizontal line",
+  "Tabel invoegen": "Insert table",
+  "Link invoegen": "Insert link",
+  "Link verwijderen": "Remove link",
+  "Paragraaf": "Paragraph",
+  "Kop 2": "Heading 2",
+  "Kop 3": "Heading 3",
+  "Tekstkleur:": "Text colour:",
+  "Markeren:": "Highlight:",
+  "Toepassen": "Apply",
+  "Annuleren": "Cancel",
+  "www.voorbeeld.nl": "www.example.com",
+};
+
 export default function RichTextEditor({
   value,
   onChange,
@@ -77,6 +111,7 @@ export default function RichTextEditor({
   onChange: (html: string) => void;
   placeholder?: string;
 }) {
+  const tx = useTx(EN);
   const [linkPromptOpen, setLinkPromptOpen] = useState(false);
   const [linkUrl, setLinkUrl] = useState("");
   const linkInputRef = useRef<HTMLInputElement>(null);
@@ -218,7 +253,7 @@ export default function RichTextEditor({
           onClick={() => editor.chain().focus().undo().run()}
           disabled={!editor.can().undo()}
           className={`${barBtn(false)} disabled:opacity-40`}
-          aria-label="Ongedaan maken" title="Ongedaan maken"
+          aria-label={tx("Ongedaan maken")} title={tx("Ongedaan maken")}
         >
           <Undo2 size={15} />
         </button>
@@ -227,7 +262,7 @@ export default function RichTextEditor({
           onClick={() => editor.chain().focus().redo().run()}
           disabled={!editor.can().redo()}
           className={`${barBtn(false)} disabled:opacity-40`}
-          aria-label="Opnieuw" title="Opnieuw"
+          aria-label={tx("Opnieuw")} title={tx("Opnieuw")}
         >
           <Redo2 size={15} />
         </button>
@@ -235,19 +270,19 @@ export default function RichTextEditor({
         <select
           value={blockType}
           onChange={(e) => setBlockType(e.target.value as BlockType)}
-          aria-label="Tekststijl" title="Tekststijl"
+          aria-label={tx("Tekststijl")} title={tx("Tekststijl")}
           className="text-sm text-ink bg-surface border border-line rounded-md px-1.5 py-1 focus:outline-none focus:ring-2 focus:ring-brand"
         >
-          <option value="p">Paragraaf</option>
-          <option value="h2">Kop 2</option>
-          <option value="h3">Kop 3</option>
+          <option value="p">{tx("Paragraaf")}</option>
+          <option value="h2">{tx("Kop 2")}</option>
+          <option value="h3">{tx("Kop 3")}</option>
         </select>
         <div className="w-px h-4 bg-line mx-1" />
         <button
           type="button"
           onClick={() => editor.chain().focus().toggleBold().run()}
           className={barBtn(editor.isActive("bold"))}
-          aria-label="Vet" title="Vet"
+          aria-label={tx("Vet")} title={tx("Vet")}
         >
           <Bold size={15} />
         </button>
@@ -255,7 +290,7 @@ export default function RichTextEditor({
           type="button"
           onClick={() => editor.chain().focus().toggleItalic().run()}
           className={barBtn(editor.isActive("italic"))}
-          aria-label="Cursief" title="Cursief"
+          aria-label={tx("Cursief")} title={tx("Cursief")}
         >
           <Italic size={15} />
         </button>
@@ -263,7 +298,7 @@ export default function RichTextEditor({
           type="button"
           onClick={() => editor.chain().focus().toggleUnderline().run()}
           className={barBtn(editor.isActive("underline"))}
-          aria-label="Onderstrepen" title="Onderstrepen"
+          aria-label={tx("Onderstrepen")} title={tx("Onderstrepen")}
         >
           <UnderlineIcon size={15} />
         </button>
@@ -271,7 +306,7 @@ export default function RichTextEditor({
           type="button"
           onClick={() => editor.chain().focus().toggleStrike().run()}
           className={barBtn(editor.isActive("strike"))}
-          aria-label="Doorhalen" title="Doorhalen"
+          aria-label={tx("Doorhalen")} title={tx("Doorhalen")}
         >
           <Strikethrough size={15} />
         </button>
@@ -279,7 +314,7 @@ export default function RichTextEditor({
           type="button"
           onClick={() => editor.chain().focus().unsetAllMarks().clearNodes().run()}
           className={barBtn(false)}
-          aria-label="Opmaak wissen" title="Opmaak wissen"
+          aria-label={tx("Opmaak wissen")} title={tx("Opmaak wissen")}
         >
           <RemoveFormatting size={15} />
         </button>
@@ -288,7 +323,7 @@ export default function RichTextEditor({
           type="button"
           onClick={() => editor.chain().focus().toggleBulletList().run()}
           className={barBtn(editor.isActive("bulletList"))}
-          aria-label="Opsomming" title="Opsomming"
+          aria-label={tx("Opsomming")} title={tx("Opsomming")}
         >
           <List size={15} />
         </button>
@@ -296,7 +331,7 @@ export default function RichTextEditor({
           type="button"
           onClick={() => editor.chain().focus().toggleOrderedList().run()}
           className={barBtn(editor.isActive("orderedList"))}
-          aria-label="Genummerde lijst" title="Genummerde lijst"
+          aria-label={tx("Genummerde lijst")} title={tx("Genummerde lijst")}
         >
           <ListOrdered size={15} />
         </button>
@@ -304,7 +339,7 @@ export default function RichTextEditor({
           type="button"
           onClick={() => editor.chain().focus().toggleBlockquote().run()}
           className={barBtn(editor.isActive("blockquote"))}
-          aria-label="Citaat" title="Citaat"
+          aria-label={tx("Citaat")} title={tx("Citaat")}
         >
           <Quote size={15} />
         </button>
@@ -313,7 +348,7 @@ export default function RichTextEditor({
           type="button"
           onClick={() => editor.chain().focus().setTextAlign("left").run()}
           className={barBtn(editor.isActive({ textAlign: "left" }))}
-          aria-label="Links uitlijnen" title="Links uitlijnen"
+          aria-label={tx("Links uitlijnen")} title={tx("Links uitlijnen")}
         >
           <AlignLeft size={15} />
         </button>
@@ -321,7 +356,7 @@ export default function RichTextEditor({
           type="button"
           onClick={() => editor.chain().focus().setTextAlign("center").run()}
           className={barBtn(editor.isActive({ textAlign: "center" }))}
-          aria-label="Centreren" title="Centreren"
+          aria-label={tx("Centreren")} title={tx("Centreren")}
         >
           <AlignCenter size={15} />
         </button>
@@ -329,7 +364,7 @@ export default function RichTextEditor({
           type="button"
           onClick={() => editor.chain().focus().setTextAlign("right").run()}
           className={barBtn(editor.isActive({ textAlign: "right" }))}
-          aria-label="Rechts uitlijnen" title="Rechts uitlijnen"
+          aria-label={tx("Rechts uitlijnen")} title={tx("Rechts uitlijnen")}
         >
           <AlignRight size={15} />
         </button>
@@ -343,13 +378,13 @@ export default function RichTextEditor({
               setColorPickerOpen((open) => !open);
             }}
             className={barBtn(colorPickerOpen)}
-            aria-label="Tekstkleur" title="Tekstkleur"
+            aria-label={tx("Tekstkleur")} title={tx("Tekstkleur")}
           >
             <Palette size={15} />
           </button>
           {colorPickerOpen && (
             <div className={`${POPOVER_WIDE} flex flex-wrap items-center gap-2`}>
-              <span className="text-xs text-inkSoft">Tekstkleur:</span>
+              <span className="text-xs text-inkSoft">{tx("Tekstkleur:")}</span>
               {TEXT_COLORS.map((c) => (
                 <button
                   key={c.value}
@@ -385,13 +420,13 @@ export default function RichTextEditor({
               setHighlightPickerOpen((open) => !open);
             }}
             className={barBtn(highlightPickerOpen)}
-            aria-label="Markeren" title="Markeren"
+            aria-label={tx("Markeren")} title={tx("Markeren")}
           >
             <Highlighter size={15} />
           </button>
           {highlightPickerOpen && (
             <div className={`${POPOVER_WIDE} flex flex-wrap items-center gap-2`}>
-              <span className="text-xs text-inkSoft">Markeren:</span>
+              <span className="text-xs text-inkSoft">{tx("Markeren:")}</span>
               {HIGHLIGHT_COLORS.map((c) => (
                 <button
                   key={c.value}
@@ -422,7 +457,7 @@ export default function RichTextEditor({
           type="button"
           onClick={() => editor.chain().focus().setHorizontalRule().run()}
           className={barBtn(false)}
-          aria-label="Horizontale lijn" title="Horizontale lijn"
+          aria-label={tx("Horizontale lijn")} title={tx("Horizontale lijn")}
         >
           <SeparatorHorizontal size={15} />
         </button>
@@ -440,7 +475,7 @@ export default function RichTextEditor({
               setTablePickerOpen((open) => !open);
             }}
             className={barBtn(tablePickerOpen)}
-            aria-label="Tabel invoegen" title="Tabel invoegen"
+            aria-label={tx("Tabel invoegen")} title={tx("Tabel invoegen")}
           >
             <TableIcon size={15} />
           </button>
@@ -481,7 +516,7 @@ export default function RichTextEditor({
         </div>
         <div className="w-px h-4 bg-line mx-1" />
         <div>
-          <button type="button" onClick={openLinkPrompt} className={barBtn(editor.isActive("link"))} aria-label="Link invoegen" title="Link invoegen">
+          <button type="button" onClick={openLinkPrompt} className={barBtn(editor.isActive("link"))} aria-label={tx("Link invoegen")} title={tx("Link invoegen")}>
             <LinkIcon size={15} />
           </button>
           <div
@@ -494,7 +529,7 @@ export default function RichTextEditor({
               // silently blocks that whole form from saving.
               type="text"
               inputMode="url"
-              placeholder="www.voorbeeld.nl"
+              placeholder={tx("www.voorbeeld.nl")}
               value={linkUrl}
               onChange={(e) => setLinkUrl(e.target.value)}
               onKeyDown={(e) => {
@@ -511,7 +546,7 @@ export default function RichTextEditor({
               className="flex-1 border border-line rounded-md px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-brand"
             />
             <button type="button" onClick={applyLink} className="text-sm text-brand font-medium px-2 py-1 hover:underline">
-              Toepassen
+              {tx("Toepassen")}
             </button>
             <button
               type="button"
@@ -521,7 +556,7 @@ export default function RichTextEditor({
               }}
               className="text-sm text-inkSoft px-2 py-1 hover:underline"
             >
-              Annuleren
+              {tx("Annuleren")}
             </button>
           </div>
         </div>
@@ -530,7 +565,7 @@ export default function RichTextEditor({
             type="button"
             onClick={() => editor.chain().focus().unsetLink().run()}
             className={barBtn(false)}
-            aria-label="Link verwijderen" title="Link verwijderen"
+            aria-label={tx("Link verwijderen")} title={tx("Link verwijderen")}
           >
             <Unlink size={15} />
           </button>

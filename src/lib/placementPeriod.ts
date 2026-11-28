@@ -44,7 +44,8 @@ export function addYears(date: Date, years: number): Date {
   return d;
 }
 
-export function durationLabel(years: number): string {
+export function durationLabel(years: number, locale: "nl" | "en" = "nl"): string {
+  if (locale === "en") return years === 1 ? "1 year" : `${years} years`;
   return years === 1 ? "1 jaar" : `${years} jaar`;
 }
 

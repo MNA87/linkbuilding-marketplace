@@ -6,8 +6,11 @@ import { ChevronRight, Folder } from "lucide-react";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import NewProjectForm from "./NewProjectForm";
+import { getAppLocale } from "@/lib/i18n/appLocale";
 
-export const metadata: Metadata = { title: "Projecten" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getAppLocale()) === "en" ? "Projects" : "Projecten" };
+}
 
 export default async function CustomerProjectsPage() {
   const session = await getServerSession(authOptions);
@@ -31,11 +34,12 @@ export default async function CustomerProjectsPage() {
     }),
   ]);
   const countByProject = new Map(counts.map((c) => [c.projectId, c._count._all]));
+  const en = (await getAppLocale()) === "en";
 
   return (
     <div className="max-w-2xl">
-      <h1 className="font-serif text-2xl text-ink mb-1">Projecten</h1>
-      <p className="text-sm text-inkSoft mb-6">{projects.length} project(en)</p>
+      <h1 className="font-serif text-2xl text-ink mb-1">{en ? "Projects" : "Projecten"}</h1>
+      <p className="text-sm text-inkSoft mb-6">{projects.length} {en ? (projects.length === 1 ? "project" : "projects") : "project(en)"}</p>
 
       <div className="space-y-2 mb-6">
         {projects.map((p) => {
@@ -51,7 +55,7 @@ export default async function CustomerProjectsPage() {
                 <div className="font-medium text-ink">{p.name}</div>
                 {p.targetWebsite && <div className="text-sm text-inkSoft">{p.targetWebsite}</div>}
                 {p.notes && <div className="mt-1 text-sm text-inkSoft">{p.notes}</div>}
-                <div className="mt-2 text-xs text-inkSoft">{n} {n === 1 ? "plaatsing" : "plaatsingen"}</div>
+                <div className="mt-2 text-xs text-inkSoft">{n} {en ? (n === 1 ? "placement" : "placements") : n === 1 ? "plaatsing" : "plaatsingen"}</div>
               </div>
               <ChevronRight size={18} className="shrink-0 text-inkSoft transition-colors group-hover:text-[var(--btn-pay-bg)]" />
             </Link>
@@ -59,13 +63,13 @@ export default async function CustomerProjectsPage() {
         })}
         {projects.length === 0 && (
           <div className="bg-surface border border-line rounded-lg p-8 text-center text-inkSoft text-sm">
-            Nog geen projecten.
+            {en ? "No projects yet." : "Nog geen projecten."}
           </div>
         )}
       </div>
 
       <div className="bg-surface border border-line rounded-lg p-6">
-        <h2 className="font-medium text-ink mb-3">Nieuw project</h2>
+        <h2 className="font-medium text-ink mb-3">{en ? "New project" : "Nieuw project"}</h2>
         <NewProjectForm />
       </div>
     </div>

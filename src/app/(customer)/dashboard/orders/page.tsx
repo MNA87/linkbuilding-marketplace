@@ -22,11 +22,36 @@ import OrdersControls from "./OrdersControls";
 import OrdersList, { type OrderRow } from "./OrdersList";
 import Pagination from "@/components/Pagination";
 import { currentPage } from "@/lib/pagination";
+import { getAppLocale } from "@/lib/i18n/appLocale";
+import { INTL_LOCALE } from "@/lib/i18n/format";
+import { makeTx } from "@/lib/i18n/tx";
 
-export const metadata: Metadata = { title: "Mijn orders" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getAppLocale()) === "en" ? "My orders" : "Mijn orders" };
+}
 
-const orderDay = (d: Date) =>
-  `${d.toLocaleDateString("nl-NL", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Amsterdam" })} · ${d.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Amsterdam" })}`;
+const EN: Record<string, string> = {
+  "Mijn orders": "My orders",
+  "Geen project": "No project",
+  Meerdere: "Multiple",
+  Lopend: "Ongoing",
+  Live: "Live",
+  Alle: "All",
+  "Filter op status": "Filter by status",
+  "Gefilterd op": "Filtered by",
+  "{n} order": "{n} order",
+  "{n} orders": "{n} orders",
+  "{n} plaatsing": "{n} placement",
+  "{n} plaatsingen": "{n} placements",
+  totaal: "total",
+  "Bekijk project": "View project",
+  "Je hebt nog geen links besteld.": "You have not ordered any links yet.",
+  "Bekijk het aanbod": "Browse the offer",
+  "Geen orders gevonden met deze filters.": "No orders found with these filters.",
+};
+
+const orderDay = (d: Date, loc: string) =>
+  `${d.toLocaleDateString(loc, { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Amsterdam" })} · ${d.toLocaleTimeString(loc, { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Amsterdam" })}`;
 
 type Params = { tab?: string; q?: string; soort?: string; sort?: string; pagina?: string; project?: string };
 
@@ -37,6 +62,11 @@ export default async function CustomerOrdersPage({ searchParams }: { searchParam
   const session = await getServerSession(authOptions);
   if (!session || session.user.role !== "customer") redirect("/login");
   const params = await searchParams;
+  const locale = await getAppLocale();
+  const tx = makeTx(locale, EN);
+  const loc = INTL_LOCALE[locale];
+  // Bedrag zonder valutateken: "1.234,50" of "1,234.50".
+  const money = (n: number) => (locale === "en" ? n.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : n.toFixed(2).replace(".", ","));
   const sort = parseOrderSort(params.sort);
   const type = params.soort === "blog" ? "BLOG_POST" : params.soort === "homepage" ? "HOMEPAGE_LINK" : undefined;
 
@@ -109,10 +139,11 @@ export default async function CustomerOrdersPage({ searchParams }: { searchParam
                 periodic: item.periodic,
                 needsContent: isAwaitingContent(item, order.status, item.websiteProduct.product.type),
               },
-              now
+              now,
+              locale
             ),
           }));
-        const summary = orderStatus(links.map((l) => l.status.stage));
+        const summary = orderStatus(links.map((l) => l.status.stage), locale);
         const anchors = links.flatMap(({ item }) =>
           item.writeForMe ? parseBriefLinks(item.briefLinks).map((l) => l.anchor) : item.anchorText ? [item.anchorText] : []
         );
@@ -145,7 +176,7 @@ export default async function CustomerOrdersPage({ searchParams }: { searchParam
   // Totaal van de plaatsingen in het gekozen project (over de getoonde rijen).
   const projActive = projectFilter
     ? projectFilter === "none"
-      ? { name: "Geen project" }
+      ? { name: tx("Geen project") }
       : projectMeta.get(projectFilter)
     : undefined;
   let projCount = 0;
@@ -196,14 +227,14 @@ export default async function CustomerOrdersPage({ searchParams }: { searchParam
     const projectNames = Array.from(
       new Set(order.items.filter((i) => !i.renewsOrderItemId && i.project).map((i) => i.project!.name))
     );
-    const project = projectNames.length === 0 ? "—" : projectNames.length === 1 ? projectNames[0] : "Meerdere";
+    const project = projectNames.length === 0 ? "—" : projectNames.length === 1 ? projectNames[0] : tx("Meerdere");
     const active = order.items.filter((i) => !i.renewsOrderItemId);
     const liveUrl = active.map((i) => i.placement).find((p) => p && p.liveUrl && p.status !== "expired")?.liveUrl ?? null;
     const nextPublish = active
       .map((i) => i.publishAt)
       .filter((d): d is Date => d != null && d > now)
       .sort((a, b) => a.getTime() - b.getTime())[0];
-    const fullDay = (d: Date) => d.toLocaleDateString("nl-NL", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Amsterdam" });
+    const fullDay = (d: Date) => d.toLocaleDateString(loc, { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Amsterdam" });
     const plannedLabel = summary.stage === "ingepland" && nextPublish ? fullDay(nextPublish) : null;
     return {
       id: order.id,
@@ -215,8 +246,8 @@ export default async function CustomerOrdersPage({ searchParams }: { searchParam
       project,
       stage: summary.stage,
       stageLabel: summary.label,
-      dateLabel: orderDay(orderedAt),
-      amountLabel: amount.toFixed(2).replace(".", ","),
+      dateLabel: orderDay(orderedAt, loc),
+      amountLabel: money(amount),
       unread: unreadByOrder.get(order.id) ?? 0,
       liveUrl,
       plannedLabel,
@@ -226,7 +257,7 @@ export default async function CustomerOrdersPage({ searchParams }: { searchParam
 
   return (
     <div className="max-w-6xl">
-      <h1 className="font-serif text-2xl sm:text-3xl text-ink">Mijn orders</h1>
+      <h1 className="font-serif text-2xl sm:text-3xl text-ink">{tx("Mijn orders")}</h1>
 
       {/* Rustige filterregel: zoeken + project-dropdown + "Filters" (soort/sorteren). */}
       <OrdersControls projects={projectList} noneCount={noneCount} projectValue={projectFilter ?? ""} />
@@ -234,7 +265,7 @@ export default async function CustomerOrdersPage({ searchParams }: { searchParam
       {/* Status-tabs sluiten aan op de zoek-/projectbalk erboven:
           zelfde hoogte (h-10) en afronding, strak ertegenaan, één regel. */}
       <div className="mt-2.5 flex items-center">
-        <div className="flex h-10 min-w-0 flex-1 items-center overflow-x-auto rounded-lg border border-line bg-surface p-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-none" role="tablist" aria-label="Filter op status">
+        <div className="flex h-10 min-w-0 flex-1 items-center overflow-x-auto rounded-lg border border-line bg-surface p-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-none" role="tablist" aria-label={tx("Filter op status")}>
           {STATUS_GROUPS.map((g) => {
             const active = g.key === tab;
             return (
@@ -245,7 +276,7 @@ export default async function CustomerOrdersPage({ searchParams }: { searchParam
                   active ? "bg-[var(--pay-soft)] font-semibold text-[var(--btn-pay-bg)]" : "text-ink/70 hover:text-ink"
                 }`}
               >
-                {g.label}
+                {tx(g.label)}
                 <span className={`tabular-nums text-xs ${active ? "text-[var(--btn-pay-bg)]" : "text-inkSoft"}`}>{counts[g.key]}</span>
               </Link>
             );
@@ -256,19 +287,19 @@ export default async function CustomerOrdersPage({ searchParams }: { searchParam
       {projActive && (
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-[var(--pay-soft)] px-4 py-2.5 text-sm">
           <span className="text-ink">
-            Gefilterd op <span className="font-semibold text-[var(--btn-pay-bg)]">{projActive.name}</span>
+            {tx("Gefilterd op")} <span className="font-semibold text-[var(--btn-pay-bg)]">{projActive.name}</span>
             <span className="text-inkSoft">
-              {" "}· {rows.length} {rows.length === 1 ? "order" : "orders"} · {projCount} {projCount === 1 ? "plaatsing" : "plaatsingen"}
+              {" "}· {tx(rows.length === 1 ? "{n} order" : "{n} orders", { n: rows.length })} · {tx(projCount === 1 ? "{n} plaatsing" : "{n} plaatsingen", { n: projCount })}
             </span>
           </span>
           <span className="inline-flex items-center gap-4">
             <span className="inline-flex items-baseline gap-2">
-              <span className="text-xs text-inkSoft">totaal</span>
-              <span className="font-serif text-lg font-extrabold tabular-nums text-ink">€{projTotal.toFixed(2).replace(".", ",")}</span>
+              <span className="text-xs text-inkSoft">{tx("totaal")}</span>
+              <span className="font-serif text-lg font-extrabold tabular-nums text-ink">€{money(projTotal)}</span>
             </span>
             {projectFilter && projectFilter !== "none" && (
               <Link href={`/dashboard/projects/${projectFilter}`} className="whitespace-nowrap text-sm font-semibold text-[var(--btn-pay-bg)] hover:underline">
-                Bekijk project &rarr;
+                {tx("Bekijk project")} &rarr;
               </Link>
             )}
           </span>
@@ -277,24 +308,24 @@ export default async function CustomerOrdersPage({ searchParams }: { searchParam
 
       {/* Eén klikbare lijst — de hele kaart opent de order. */}
       {shown.length > 0 ? (
-        <OrdersList rows={listRows} />
+        <OrdersList rows={listRows} locale={locale} />
       ) : (
         <div className="mt-4 rounded-xl border border-line bg-surface px-5 py-10 text-center text-sm text-inkSoft">
           {orders.length === 0 && !params.q && !type ? (
             <>
-              Je hebt nog geen links besteld.{" "}
-              <Link href="/marketplace?type=BLOG_POST" className="text-brand hover:underline">
-                Bekijk het aanbod
+              {tx("Je hebt nog geen links besteld.")}{" "}
+              <Link href="/dashboard/marketplace" className="text-brand hover:underline">
+                {tx("Bekijk het aanbod")}
               </Link>
               .
             </>
           ) : (
-            "Geen orders gevonden met deze filters."
+            tx("Geen orders gevonden met deze filters.")
           )}
         </div>
       )}
 
-      <Pagination page={page} perPage={ORDERS_PER_PAGE} total={matching.length} noun="orders" href={pageHref} />
+      <Pagination page={page} perPage={ORDERS_PER_PAGE} total={matching.length} noun="orders" locale={locale} href={pageHref} />
     </div>
   );
 }

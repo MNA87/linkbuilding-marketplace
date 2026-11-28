@@ -1,5 +1,7 @@
 "use client";
 
+import type { Locale } from "@/lib/i18n/locale";
+import { translateMessage } from "@/lib/i18n/messages";
 import { useState } from "react";
 import { Check, Mail } from "lucide-react";
 import { REFERRAL_SOURCES, registerSchema } from "@/lib/validations/auth";
@@ -63,7 +65,76 @@ function Checkbox({
   );
 }
 
-export default function RegisterForm() {
+const T = {
+  nl: {
+    checkMail: "Check je e-mail",
+    sentLink: "We hebben een link gestuurd naar",
+    clickIt: "Klik erop om verder te gaan.",
+    nothing: "Niets ontvangen? Kijk in je spam, of",
+    resend: "stuur de link opnieuw",
+    title: "Account aanmaken",
+    firstName: "Voornaam",
+    lastName: "Achternaam",
+    email: "E-mailadres",
+    emailPh: "naam@bedrijf.nl",
+    password: "Wachtwoord",
+    confirm: "Bevestig wachtwoord",
+    company: "Bedrijfsnaam",
+    phone: "Telefoonnummer",
+    phonePh: "06 12345678",
+    country: "Land",
+    heardFrom: "Waar ken je ons van?",
+    choose: "Kies een optie",
+    agree: "Ik ga akkoord met de",
+    terms: "voorwaarden",
+    and: "en het",
+    privacy: "privacybeleid",
+    busy: "Bezig...",
+    haveAccount: "Heb je al een account?",
+    login: "Inloggen",
+  },
+  en: {
+    checkMail: "Check your email",
+    sentLink: "We have sent a link to",
+    clickIt: "Click it to continue.",
+    nothing: "Nothing received? Check your spam folder, or",
+    resend: "send the link again",
+    title: "Create an account",
+    firstName: "First name",
+    lastName: "Last name",
+    email: "Email address",
+    emailPh: "name@company.com",
+    password: "Password",
+    confirm: "Confirm password",
+    company: "Company name",
+    phone: "Phone number",
+    phonePh: "+44 20 1234 5678",
+    country: "Country",
+    heardFrom: "Where did you hear about us?",
+    choose: "Choose an option",
+    agree: "I agree to the",
+    terms: "terms and conditions",
+    and: "and the",
+    privacy: "privacy policy",
+    busy: "Please wait...",
+    haveAccount: "Already have an account?",
+    login: "Log in",
+  },
+};
+
+// Hoe een nieuwe klant ons vond: de opgeslagen waarde blijft Nederlands.
+const REFERRAL_EN: Record<string, string> = { "Via een bekende": "Through someone I know", Anders: "Other" };
+const RESENT_EN: Record<string, string> = {
+  "Als dit adres nog bevestigd moet worden, hebben we een nieuwe link gestuurd.":
+    "If this address still needs confirming, we have sent a new link.",
+};
+
+export default function RegisterForm({ locale = "nl" }: { locale?: Locale }) {
+  const t = T[locale];
+  const en = locale === "en";
+  const say = (m: string) => (en ? RESENT_EN[m] ?? translateMessage(m, locale) : m);
+  const countryName = (code: string, nl: string) =>
+    en ? (new Intl.DisplayNames(["en"], { type: "region" }).of(code) ?? nl) : nl;
   // Publisher self-registration is off for now — the platform only sells the
   // operator's own sites, so every signup is a customer.
   const accountType = "customer" as const;
@@ -97,7 +168,7 @@ export default function RegisterForm() {
     const input = { accountType, ...values, acceptedTerms };
     const parsed = registerSchema.safeParse(input);
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? "Ongeldige invoer");
+      setError(say(parsed.error.issues[0]?.message ?? "Ongeldige invoer"));
       return;
     }
 
@@ -105,16 +176,17 @@ export default function RegisterForm() {
     try {
       const formData = new FormData();
       for (const [key, value] of Object.entries(input)) formData.set(key, String(value));
+      formData.set("locale", locale);
       const result = await registerAction({ error: null, success: false }, formData);
       if (!result.success) {
-        setError(result.error ?? "Er ging iets mis, probeer het opnieuw.");
+        setError(say(result.error ?? "Er ging iets mis, probeer het opnieuw."));
         return;
       }
       // No auto-login — the account can't be used until the verification
       // link in the email is clicked.
       setRegisteredEmail(parsed.data.email);
     } catch {
-      setError("Er ging iets mis. Probeer het opnieuw.");
+      setError(say("Er ging iets mis. Probeer het opnieuw."));
     } finally {
       setLoading(false);
     }
@@ -126,26 +198,26 @@ export default function RegisterForm() {
         <span className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[var(--pay-soft)] text-[var(--btn-pay-bg)]">
           <Mail size={28} />
         </span>
-        <h1 className="font-serif text-[28px] tracking-tight text-ink">Check je e-mail</h1>
+        <h1 className="font-serif text-[28px] tracking-tight text-ink">{t.checkMail}</h1>
         <p className="mt-2 text-sm leading-relaxed text-ink/80">
-          We hebben een link gestuurd naar <strong className="font-semibold">{registeredEmail}</strong>.
+          {t.sentLink} <strong className="font-semibold">{registeredEmail}</strong>.
           <br />
-          Klik erop om verder te gaan.
+          {t.clickIt}
         </p>
         <p className="mt-5 text-[13px] text-inkSoft">
           {resent ?? (
             <>
-              Niets ontvangen? Kijk in je spam, of{" "}
+              {t.nothing}{" "}
               <button
                 type="button"
                 onClick={async () =>
                   setResent(
-                    (await resendVerificationAction(registeredEmail).catch(() => null))?.message ?? "Er ging iets mis."
+                    say((await resendVerificationAction(registeredEmail).catch(() => null))?.message ?? "Er ging iets mis.")
                   )
                 }
                 className="font-semibold text-[var(--btn-pay-bg)] hover:underline"
               >
-                stuur de link opnieuw
+                {t.resend}
               </button>
               .
             </>
@@ -157,7 +229,7 @@ export default function RegisterForm() {
 
   return (
     <form onSubmit={handleSubmit} noValidate>
-      <h1 className="mb-6 font-serif text-[30px] tracking-tight text-ink">Account aanmaken</h1>
+      <h1 className="mb-6 font-serif text-[30px] tracking-tight text-ink">{t.title}</h1>
 
       <div className="space-y-4">
         {error && (
@@ -166,62 +238,62 @@ export default function RegisterForm() {
           </div>
         )}
         <div className="grid grid-cols-2 gap-4">
-          <Field label="Voornaam" required autoComplete="given-name" {...bind("firstName")} />
-          <Field label="Achternaam" required autoComplete="family-name" {...bind("lastName")} />
+          <Field label={t.firstName} required autoComplete="given-name" {...bind("firstName")} />
+          <Field label={t.lastName} required autoComplete="family-name" {...bind("lastName")} />
         </div>
         <Field
-          label="E-mailadres"
+          label={t.email}
           type="email"
           required
           autoComplete="email"
-          placeholder="naam@bedrijf.nl"
+          placeholder={t.emailPh}
           {...bind("email")}
         />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <PasswordField label="Wachtwoord" required autoComplete="new-password" {...bind("password")} />
+          <PasswordField label={t.password} required autoComplete="new-password" {...bind("password")} />
           <PasswordField
-            label="Bevestig wachtwoord"
+            label={t.confirm}
             required
             autoComplete="new-password"
             {...bind("confirmPassword")}
           />
         </div>
         {values.password && <PasswordRules value={values.password} />}
-        <Field label="Bedrijfsnaam" required autoComplete="organization" {...bind("companyName")} />
+        <Field label={t.company} required autoComplete="organization" {...bind("companyName")} />
         <Field
-          label="Telefoonnummer"
+          label={t.phone}
           type="tel"
           required
           autoComplete="tel"
-          placeholder="06 12345678"
+          placeholder={t.phonePh}
           {...bind("phone")}
         />
-        <Select label="Land" required {...bind("country")}>
+        <Select label={t.country} required {...bind("country")}>
           {COUNTRIES.map((c) => (
             <option key={c.code} value={c.code}>
-              {c.name}
+              {countryName(c.code, c.name)}
             </option>
           ))}
         </Select>
-        <Select label="Waar ken je ons van?" required {...bind("referralSource")}>
+        <Select label={t.heardFrom} required {...bind("referralSource")}>
           <option value="" disabled>
-            Kies een optie
+            {t.choose}
           </option>
           {REFERRAL_SOURCES.map((r) => (
             <option key={r} value={r}>
-              {r}
+              {en ? REFERRAL_EN[r] ?? r : r}
             </option>
           ))}
         </Select>
 
         <Checkbox checked={acceptedTerms} onChange={setAcceptedTerms}>
-          Ik ga akkoord met de{" "}
-          <a href="/voorwaarden" target="_blank" className="text-[var(--btn-pay-bg)] underline underline-offset-2">
-            voorwaarden
+          {t.agree}{" "}
+          <a href={en ? "/en/terms" : "/voorwaarden"} target="_blank" rel="noreferrer" className="text-[var(--btn-pay-bg)] underline underline-offset-2">
+            {t.terms}
           </a>{" "}
-          en het{" "}
-          <a href="/privacy" target="_blank" className="text-[var(--btn-pay-bg)] underline underline-offset-2">
-            privacybeleid
+          {t.and}{" "}
+          <a href={en ? "/en/privacy" : "/privacy"} target="_blank" rel="noreferrer" className="text-[var(--btn-pay-bg)] underline underline-offset-2">
+            {t.privacy}
           </a>
         </Checkbox>
 
@@ -230,12 +302,12 @@ export default function RegisterForm() {
           disabled={loading}
           className="btn-pay w-full rounded-lg py-3 text-[15px] font-semibold transition disabled:opacity-60"
         >
-          {loading ? "Bezig..." : "Account aanmaken"}
+          {loading ? t.busy : t.title}
         </button>
         <p className="text-center text-sm text-inkSoft">
-          Heb je al een account?{" "}
-          <a href="/login" className="font-semibold text-[var(--btn-pay-bg)] hover:underline">
-            Inloggen
+          {t.haveAccount}{" "}
+          <a href={en ? "/login?lang=en" : "/login"} className="font-semibold text-[var(--btn-pay-bg)] hover:underline">
+            {t.login}
           </a>
         </p>
       </div>

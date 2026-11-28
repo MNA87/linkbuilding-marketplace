@@ -85,6 +85,8 @@ export async function registerAction(_prev: RegisterState, formData: FormData): 
           name,
           phone,
           referralSource,
+          // Wie zich via publito.nl/en aanmeldt, krijgt platform en mails in het Engels.
+          locale: formData.get("locale") === "en" ? "en" : "nl",
           // The voorwaarden ticked when registering: which version, and when.
           termsVersion: TERMS_VERSION,
           termsAcceptedAt: new Date(),

@@ -41,22 +41,36 @@ export function vatTreatment(company: {
 }
 
 // The line on the invoice when no Dutch VAT is charged.
-export function vatNoteText(note: VatNote | null | undefined): string | null {
-  if (note === "reverse") return "BTW verlegd (art. 196 Btw-richtlijn) — de afnemer voldoet de btw.";
-  if (note === "outside_eu") return "Btw niet van toepassing — dienst aan een ondernemer buiten de EU.";
+// In het Engels voor Engelstalige klanten op het scherm; de factuur zelf blijft
+// Nederlands.
+export function vatNoteText(note: VatNote | null | undefined, locale: "nl" | "en" = "nl"): string | null {
+  const en = locale === "en";
+  if (note === "reverse")
+    return en ? "VAT reverse-charged (art. 196 VAT Directive) — the customer accounts for the VAT." : "BTW verlegd (art. 196 Btw-richtlijn) — de afnemer voldoet de btw.";
+  if (note === "outside_eu")
+    return en ? "VAT not applicable — service to a business outside the EU." : "Btw niet van toepassing — dienst aan een ondernemer buiten de EU.";
   return null;
 }
 
 // What the customer sees about their VAT number.
-export function vatStatusText(status: string): { ok: boolean; text: string } | null {
+export function vatStatusText(status: string, locale: "nl" | "en" = "nl"): { ok: boolean; text: string } | null {
+  const en = locale === "en";
   if (isVatAccepted(status))
-    return { ok: true, text: "Btw-nummer gecontroleerd: btw verlegd, je betaalt geen Nederlandse btw." };
+    return {
+      ok: true,
+      text: en ? "VAT number verified: VAT reverse-charged, you pay no Dutch VAT." : "Btw-nummer gecontroleerd: btw verlegd, je betaalt geen Nederlandse btw.",
+    };
   if (status === "unreachable")
     return {
       ok: false,
-      text: "De EU-controle (VIES) is even niet bereikbaar. We proberen het automatisch opnieuw; lukt het, dan betaal je geen Nederlandse btw. Nu afrekenen kan ook, met 21% btw.",
+      text: en
+        ? "The EU check (VIES) is temporarily unavailable. We will retry automatically; if it succeeds, you pay no Dutch VAT. You can also check out now, with 21% VAT."
+        : "De EU-controle (VIES) is even niet bereikbaar. We proberen het automatisch opnieuw; lukt het, dan betaal je geen Nederlandse btw. Nu afrekenen kan ook, met 21% btw.",
     };
   if (status === "invalid")
-    return { ok: false, text: "Dit btw-nummer is volgens de EU (VIES) niet geldig. Je betaalt 21% btw." };
+    return {
+      ok: false,
+      text: en ? "According to the EU (VIES), this VAT number is not valid. You pay 21% VAT." : "Dit btw-nummer is volgens de EU (VIES) niet geldig. Je betaalt 21% btw.",
+    };
   return null;
 }

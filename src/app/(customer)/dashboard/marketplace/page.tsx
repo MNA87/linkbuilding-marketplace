@@ -7,6 +7,7 @@ import { computePriceForWebsiteProduct } from "@/lib/pricing";
 import { customerTerms, writingFeeFor, refreshCartWritingFees } from "@/lib/customerPricing";
 import { vatTreatment, vatNoteText } from "@/lib/vatRules";
 import { scheduleBounds } from "@/lib/placementPeriod";
+import { getAppLocale } from "@/lib/i18n/appLocale";
 import BulkOrder, { type BulkSite, type BulkProject, type BulkCartItem } from "./BulkOrder";
 
 export const metadata: Metadata = { title: "Marketplace" };
@@ -23,6 +24,21 @@ export default async function BulkOrderPage({
   const session = await getServerSession(authOptions);
   if (!session || session.user.role !== "customer" || !session.user.companyId) redirect("/login");
   const { prijzen, soort } = await searchParams;
+  const locale = await getAppLocale();
+  // Land en taal staan in het Nederlands in de database; in het Engels tonen we
+  // de naam bij de code (NL → Netherlands, nl → Dutch).
+  const countryNames = locale === "en" ? new Intl.DisplayNames(["en-GB"], { type: "region" }) : null;
+  const languageNames = locale === "en" ? new Intl.DisplayNames(["en-GB"], { type: "language" }) : null;
+  const nameOf = (names: Intl.DisplayNames | null, code: string | undefined, fallback: string | undefined) => {
+    if (names && code) {
+      try {
+        return names.of(code) ?? fallback ?? "—";
+      } catch {
+        // Onbekende code: de Nederlandse naam.
+      }
+    }
+    return fallback ?? "—";
+  };
 
   const company = await prisma.company.findUnique({
     where: { id: session.user.companyId },
@@ -52,7 +68,7 @@ export default async function BulkOrderPage({
         category: { select: { id: true, name: true } },
         niches: { orderBy: { name: "asc" }, select: { id: true, name: true } },
         country: { select: { name: true, code: true } },
-        language: { select: { name: true } },
+        language: { select: { name: true, code: true } },
         metrics: {
           orderBy: { fetchedAt: "desc" },
           take: 1,
@@ -136,9 +152,9 @@ export default async function BulkOrderPage({
         domain: w.domain,
         niche: w.category?.name ?? "—",
         niches,
-        country: w.country?.name ?? "—",
+        country: nameOf(countryNames, w.country?.code, w.country?.name),
         countryCode: w.country?.code ?? "",
-        language: w.language?.name ?? "—",
+        language: nameOf(languageNames, w.language?.code, w.language?.name),
         description: w.description ?? null,
         exampleUrl: w.exampleUrl ?? null,
         sponsored: w.sponsored,
@@ -166,9 +182,13 @@ export default async function BulkOrderPage({
   const terms = await customerTerms(session.user.companyId);
   const discountBanner =
     terms.discountPercent && terms.discountPercent.gt(0)
-      ? `Je hebt ${terms.discountPercent.toNumber()}% korting op onze sites — al verrekend in de prijzen.`
+      ? locale === "en"
+        ? `You have ${terms.discountPercent.toNumber()}% discount on our sites — already included in the prices.`
+        : `Je hebt ${terms.discountPercent.toNumber()}% korting op onze sites — al verrekend in de prijzen.`
       : terms.fixed.size > 0
-        ? "Jouw afgesproken tarieven zijn al verrekend in de prijzen."
+        ? locale === "en"
+          ? "Your agreed rates are already included in the prices."
+          : "Jouw afgesproken tarieven zijn al verrekend in de prijzen."
         : null;
 
   // "Laat ons schrijven" costs this on top of the placement (0 when writing is
@@ -179,7 +199,7 @@ export default async function BulkOrderPage({
   // "btw verlegd"/buiten-EU-notitie).
   const vat = vatTreatment(company);
   const vatRate = vat.rate;
-  const vatNote = vatNoteText(vat.note);
+  const vatNote = vatNoteText(vat.note, locale);
 
   const projectList: BulkProject[] = projects.map((p) => ({ id: p.id, name: p.name }));
 

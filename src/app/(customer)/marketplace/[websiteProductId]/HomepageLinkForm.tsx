@@ -7,6 +7,7 @@ import FormActions, { goesToCart } from "./FormActions";
 import PlacementOptions from "./PlacementOptions";
 import { reportInvalidInDutch, showErrorBox } from "@/lib/formValidation";
 import { DEFAULT_DURATION_YEARS, durationLabel, sanitizePlacementChoice } from "@/lib/placementPeriod";
+import { useAppLocale, useSay, useTx } from "@/components/AppLocale";
 
 type Draft = {
   wpCategoryId: string;
@@ -29,6 +30,19 @@ const EMPTY_DRAFT: Draft = {
 function draftKey(key: string): string {
   return `nugevonden-homepage-link-draft-${key}`;
 }
+
+const EN: Record<string, string> = {
+  "Een homepage-link is een vermelding op de startpagina van deze site — geen artikel, gewoon een linkje met ankertekst onder een categorie. Wij controleren hem en zetten hem daarna online.":
+    "A homepage link is a mention on the front page of this site — not an article, just a link with anchor text under a category. We check it and then put it online.",
+  Categorie: "Category",
+  "Kies een categorie...": "Choose a category...",
+  "Ankertekst (de tekst van de link)": "Anchor text (the text of the link)",
+  "Doel-URL": "Target URL",
+  "Type link": "Link type",
+  "Gaat online zodra je hem verstuurt en wij hem hebben gecontroleerd.": "Goes online as soon as you send it and we have checked it.",
+  Periode: "Period",
+  betaald: "paid",
+};
 
 export default function HomepageLinkForm({
   websiteProductId,
@@ -73,6 +87,9 @@ export default function HomepageLinkForm({
   paid?: boolean;
 }) {
   const router = useRouter();
+  const tx = useTx(EN);
+  const say = useSay();
+  const locale = useAppLocale();
   const editing = Boolean(orderItemId);
   const storageKey = orderItemId ?? websiteProductId;
   const [draft, setDraft] = useState<Draft>({ ...EMPTY_DRAFT, ...initialDraft });
@@ -140,7 +157,7 @@ export default function HomepageLinkForm({
         ? await updateHomepageLinkContentAction({ orderItemId, topicId, ...draft })
         : await addHomepageLinkAction({ websiteProductId, topicId, ...draft });
       if (!result.success) {
-        setError(result.error ?? "Er ging iets mis.");
+        setError(say(result.error ?? "Er ging iets mis."));
         setLoading(false);
         return;
       }
@@ -164,7 +181,7 @@ export default function HomepageLinkForm({
         router.refresh();
       }
     } catch {
-      setError("Er ging iets mis. Probeer het opnieuw.");
+      setError(say("Er ging iets mis. Probeer het opnieuw."));
       setLoading(false);
     }
   }
@@ -201,7 +218,7 @@ export default function HomepageLinkForm({
             )}
           </div>
           <span className="shrink-0 text-xl font-semibold text-ink tabular-nums">
-            € {(effYearly * (periodic ? draft.durationYears : 1)).toLocaleString("nl-NL")}
+            € {(effYearly * (periodic ? draft.durationYears : 1)).toLocaleString(locale === "en" ? "en-GB" : "nl-NL")}
           </span>
         </div>
 
@@ -229,14 +246,13 @@ export default function HomepageLinkForm({
         )}
 
         <p className="text-sm text-inkSoft">
-          Een homepage-link is een vermelding op de startpagina van deze site — geen artikel, gewoon een linkje met
-          ankertekst onder een categorie. Wij controleren hem en zetten hem daarna online.
+          {tx("Een homepage-link is een vermelding op de startpagina van deze site — geen artikel, gewoon een linkje met ankertekst onder een categorie. Wij controleren hem en zetten hem daarna online.")}
         </p>
 
         {wpCategories.length > 0 && (
           <div>
             <label className="block text-sm text-ink mb-1" htmlFor="wpCategoryId">
-              Categorie
+              {tx("Categorie")}
             </label>
             <select
               id="wpCategoryId"
@@ -246,7 +262,7 @@ export default function HomepageLinkForm({
               className={inputClass}
             >
               <option value="" disabled>
-                Kies een categorie...
+                {tx("Kies een categorie...")}
               </option>
               {wpCategories.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -259,7 +275,7 @@ export default function HomepageLinkForm({
 
         <div>
           <label className="block text-sm text-ink mb-1" htmlFor="anchorText">
-            Ankertekst (de tekst van de link)
+            {tx("Ankertekst (de tekst van de link)")}
           </label>
           <input
             id="anchorText"
@@ -276,7 +292,7 @@ export default function HomepageLinkForm({
 
         <div>
           <label className="block text-sm text-ink mb-1" htmlFor="targetUrl">
-            Doel-URL
+            {tx("Doel-URL")}
           </label>
           <input
             id="targetUrl"
@@ -294,7 +310,7 @@ export default function HomepageLinkForm({
         </div>
 
         <div>
-          <label className="block text-sm text-ink mb-1">Type link</label>
+          <label className="block text-sm text-ink mb-1">{tx("Type link")}</label>
           <div className="flex gap-4 text-sm">
             <label className="flex items-center gap-1.5">
               <input
@@ -328,14 +344,14 @@ export default function HomepageLinkForm({
           scheduleMin={scheduleMin}
           scheduleMax={scheduleMax}
           inputClass={inputClass}
-          directNote={paid ? "Gaat online zodra je hem verstuurt en wij hem hebben gecontroleerd." : undefined}
+          directNote={paid ? tx("Gaat online zodra je hem verstuurt en wij hem hebben gecontroleerd.") : undefined}
           // Paid: the period was part of the price.
           showPeriod={periodic && !paid}
         />
         {paid && periodic && (
           <p className="mt-5 pt-4 border-t border-line flex justify-between text-sm text-ink">
-            <span>Periode</span>
-            <span>{durationLabel(draft.durationYears)} · betaald</span>
+            <span>{tx("Periode")}</span>
+            <span>{durationLabel(draft.durationYears, locale)} · {tx("betaald")}</span>
           </p>
         )}
       </div>

@@ -4,6 +4,17 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Send } from "lucide-react";
 import { MESSAGE_MAX_LENGTH } from "@/lib/orderMessages";
+import { useSay, useTx } from "@/components/AppLocale";
+
+// Engels voor klanten met Engels als taal; de admin heeft geen taal-provider en
+// blijft Nederlands.
+const EN: Record<string, string> = {
+  "Versturen mislukt. Probeer het opnieuw.": "Sending failed. Please try again.",
+  Bericht: "Message",
+  "Enter om te versturen · Shift + Enter voor een nieuwe regel": "Enter to send · Shift + Enter for a new line",
+  "Versturen...": "Sending...",
+  Versturen: "Send",
+};
 
 export type ThreadMessage = { id: string; mine: boolean; author: string; time: string; body: string };
 
@@ -32,6 +43,8 @@ export default function MessageThread({
   markReadAction: (orderId: string) => Promise<void>;
 }) {
   const router = useRouter();
+  const tx = useTx(EN);
+  const say = useSay();
   const [body, setBody] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -51,7 +64,7 @@ export default function MessageThread({
     const result = await sendAction(orderId, body).catch(() => null);
     setSending(false);
     if (!result?.success) {
-      setError(result?.error ?? "Versturen mislukt. Probeer het opnieuw.");
+      setError(say(result?.error ?? tx("Versturen mislukt. Probeer het opnieuw.")));
       return;
     }
     setBody("");
@@ -94,10 +107,10 @@ export default function MessageThread({
           placeholder={placeholder}
           maxLength={MESSAGE_MAX_LENGTH}
           rows={3}
-          aria-label="Bericht"
+          aria-label={tx("Bericht")}
           className="w-full resize-y rounded-lg border border-line px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand"
         />
-        <p className="mt-0.5 text-[11px] text-inkSoft">Enter om te versturen · Shift + Enter voor een nieuwe regel</p>
+        <p className="mt-0.5 text-[11px] text-inkSoft">{tx("Enter om te versturen · Shift + Enter voor een nieuwe regel")}</p>
         {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
         <div className="mt-2 flex items-center gap-3">
           <p className="text-xs text-inkSoft">{note}</p>
@@ -107,7 +120,7 @@ export default function MessageThread({
             className="btn-pay ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-md px-3.5 py-2 text-sm font-medium disabled:opacity-60"
           >
             <Send size={14} />
-            {sending ? "Versturen..." : "Versturen"}
+            {sending ? tx("Versturen...") : tx("Versturen")}
           </button>
         </div>
       </form>

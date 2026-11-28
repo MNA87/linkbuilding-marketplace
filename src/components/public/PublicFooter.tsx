@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import logo from "@/app/(public)/_assets/publito-logo.webp";
-import { PUBLIC_LINKS } from "@/lib/publicSite";
 import { PUBLIC_ROUTES, type Locale } from "@/lib/i18n/locale";
 import { publicDict } from "@/lib/i18n/publicDict";
 import { getSiteSettings } from "@/lib/cms/content";
@@ -20,7 +19,7 @@ export default async function PublicFooter({ locale = "nl" }: { locale?: Locale 
           <p className="font-display text-[26px] leading-[1.1] tracking-[-.035em] text-pub-ink sm:text-[34px]">
             {t.footer.bandText} <span className="text-pub-green">{t.footer.bandAccent}</span>
           </p>
-          <ButtonLink href={PUBLIC_LINKS.register} className="shrink-0 self-start sm:self-auto">
+          <ButtonLink href={t.registerHref} className="shrink-0 self-start sm:self-auto">
             {t.toPlatform}
           </ButtonLink>
         </div>

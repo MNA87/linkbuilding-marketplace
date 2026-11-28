@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import OrderPanel from "./OrderPanel";
+import { getAppLocale } from "@/lib/i18n/appLocale";
 
 export async function generateMetadata({
   params,
@@ -12,7 +13,8 @@ export async function generateMetadata({
     where: { id: websiteProductId },
     select: { website: { select: { domain: true } } },
   });
-  return { title: websiteProduct ? `Bestellen: ${websiteProduct.website.domain}` : "Bestellen" };
+  const label = (await getAppLocale()) === "en" ? "Order" : "Bestellen";
+  return { title: websiteProduct ? `${label}: ${websiteProduct.website.domain}` : label };
 }
 
 // The full-page order screen. The same screen also opens as a popup over the

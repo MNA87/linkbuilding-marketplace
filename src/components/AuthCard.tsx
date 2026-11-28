@@ -8,7 +8,7 @@ export default function AuthCard({ children, wide = false }: { children: ReactNo
   return (
     <div className="flex min-h-screen flex-col items-center bg-brandSoft/40 px-4 py-10 sm:py-14">
       <Link href="/" className="mb-6 font-serif text-[22px] text-ink">
-        Nugevonden
+        Publito
       </Link>
       <main
         className={`w-full ${wide ? "max-w-[560px]" : "max-w-[460px]"} rounded-3xl bg-surface px-6 py-8 shadow-sm sm:px-10 sm:py-10`}

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Plus, Check, ShoppingCart } from "lucide-react";
 import { addEmptyToCartAction } from "./actions";
+import { useAppLocale } from "@/components/AppLocale";
 
 // The cart button on the marketplace list. A click drops the site straight in
 // the cart (so the count goes up and the top-bar cart lights up right away) and
@@ -29,6 +30,7 @@ export default function AddToCartButton({
   const searchParams = useSearchParams();
   const [busy, setBusy] = useState(false);
   const added = inCart > 0;
+  const en = useAppLocale() === "en";
 
   // Create the (empty) cart item, then open its popup via the URL — keeping the
   // active filters/page so a refresh re-opens the same popup.
@@ -63,7 +65,9 @@ export default function AddToCartButton({
         onClick={addAndOpen}
         disabled={busy}
         aria-label={
-          added ? `${inCart}× in winkelmandje — nog een toevoegen` : "Voeg toe aan winkelmandje"
+          added
+            ? en ? `${inCart}× in cart — add another` : `${inCart}× in winkelmandje — nog een toevoegen`
+            : en ? "Add to cart" : "Voeg toe aan winkelmandje"
         }
         // Fixed min-width so every row's button is equally wide and the column
         // stays aligned. Added → white outline + green check; otherwise a filled

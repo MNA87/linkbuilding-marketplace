@@ -19,6 +19,7 @@ import {
 import { itemNeedsContent, parseBriefLinks } from "@/lib/writingService";
 import { isAwaitingContent } from "@/lib/awaitingContent";
 import { CircleCheck } from "lucide-react";
+import { getAppLocale } from "@/lib/i18n/appLocale";
 
 // The order / fill-in screen for one website product. Shared by the full page
 // (/marketplace/[id]) and by the popup that intercepts that same route, so the
@@ -41,6 +42,7 @@ export default async function OrderPanel({
 }) {
   const session = await getServerSession(authOptions);
   if (!session || session.user.role !== "customer") redirect("/login");
+  const en = (await getAppLocale()) === "en";
 
   const websiteProduct = await prisma.websiteProduct.findUnique({
     where: { id: websiteProductId },
@@ -128,7 +130,7 @@ export default async function OrderPanel({
   // popup can prefill the niche (from the marketplace filter) and re-price it
   // when the customer changes it. Always includes Algemeen (no topic).
   const allTopics = await prisma.topic.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }] });
-  const nicheCandidates = [{ id: "", name: "Algemeen" }, ...allTopics.map((t) => ({ id: t.id, name: t.name }))];
+  const nicheCandidates = [{ id: "", name: en ? "General" : "Algemeen" }, ...allTopics.map((t) => ({ id: t.id, name: t.name }))];
   const nicheOptions: { id: string; name: string; yearly: number }[] = [];
   for (const c of nicheCandidates) {
     try {
@@ -193,7 +195,7 @@ export default async function OrderPanel({
       {sequence && sequence.total > 1 && (
         <p className="mb-4">
           <span className="rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-xs text-amber-800">
-            {paid ? "Link" : "Item"} {sequence.step} van {sequence.total}
+            {paid ? "Link" : "Item"} {sequence.step} {en ? "of" : "van"} {sequence.total}
           </span>
         </p>
       )}
@@ -202,17 +204,18 @@ export default async function OrderPanel({
           <CircleCheck size={18} className="mt-px shrink-0 text-emerald-600" />
           <div>
             <strong className="font-semibold">
-              Betaald
+              {en ? "Paid" : "Betaald"}
               {orderItemWithOrder!.order.paidAt &&
-                ` op ${orderItemWithOrder!.order.paidAt.toLocaleDateString("nl-NL", {
+                ` ${en ? "on" : "op"} ${orderItemWithOrder!.order.paidAt.toLocaleDateString(en ? "en-GB" : "nl-NL", {
                   day: "numeric",
                   month: "long",
                   timeZone: "Europe/Amsterdam",
                 })}`}
               {" · "}Order #{orderItemWithOrder!.order.orderNumber}.
             </strong>{" "}
-            Vul hieronder je {websiteProduct.product.type === "HOMEPAGE_LINK" ? "link" : "artikel"} in. Zodra je het
-            verstuurt, gaan we ermee aan de slag.
+            {en
+              ? `Fill in your ${websiteProduct.product.type === "HOMEPAGE_LINK" ? "link" : "article"} below. As soon as you send it, we will get to work on it.`
+              : `Vul hieronder je ${websiteProduct.product.type === "HOMEPAGE_LINK" ? "link" : "artikel"} in. Zodra je het verstuurt, gaan we ermee aan de slag.`}
           </div>
         </div>
       )}

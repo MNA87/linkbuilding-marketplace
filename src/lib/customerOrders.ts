@@ -1,6 +1,7 @@
 import type { OrderStatus } from "@prisma/client";
 import { AlertTriangle, Ban, Calendar, CheckCircle2, Clock, Hourglass, XCircle, type LucideIcon } from "lucide-react";
 import { REMINDER_DAYS_BEFORE } from "@/lib/placementPeriod";
+import type { Locale } from "@/lib/i18n/locale";
 
 // "Mijn orders" lists every bought link (one row per order item) and puts
 // each in one stage of its life: waiting for the customer's content (paid
@@ -134,45 +135,105 @@ export const nlDate = (d: Date) => d.toLocaleDateString("nl-NL", { timeZone: "Eu
 export const nlDateTime = (d: Date) =>
   `${nlDate(d)} om ${d.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Amsterdam" })}`;
 
-export function linkStatus(item: LinkStatusInput, now = new Date()): LinkStatus {
+// Engelse teksten voor klanten met Engels als taal; Nederlands is de standaard
+// (de admin en de tests gebruiken die).
+const STATUS_T = {
+  nl: {
+    cancelled: "Geannuleerd",
+    refund: "Annulering aangevraagd",
+    reviewing: "Wordt beoordeeld",
+    waiting: "Wacht op jouw inhoud",
+    toFill: "Nog in te vullen",
+    expired: "Verlopen",
+    expiredOn: (d: string) => `Verlopen op ${d}`,
+    takenOffline: "Offline gehaald",
+    live: "Live",
+    onlineSince: (d: string) => `Online sinds ${d}`,
+    online: "Online",
+    expiring: "Verloopt binnenkort",
+    runsUntil: (d: string) => `Loopt tot ${d}`,
+    planned: "Ingepland",
+    onlineOn: (d: string) => `Online op ${d}`,
+    publishing: "Wordt gepubliceerd",
+    fewMinutes: "Binnen een paar minuten online",
+    inProgress: "In behandeling",
+    beingPlaced: "Wordt geplaatst",
+    beingWritten: "Wordt geschreven",
+    beingChecked: "Wordt gecontroleerd",
+    checkedOnline: (d: string) => `Wordt gecontroleerd · online op ${d}`,
+    partlyLive: (n: number, total: number) => `Deels live · ${n} van ${total}`,
+  },
+  en: {
+    cancelled: "Cancelled",
+    refund: "Cancellation requested",
+    reviewing: "Being reviewed",
+    waiting: "Waiting for your content",
+    toFill: "Still to fill in",
+    expired: "Expired",
+    expiredOn: (d: string) => `Expired on ${d}`,
+    takenOffline: "Taken offline",
+    live: "Live",
+    onlineSince: (d: string) => `Online since ${d}`,
+    online: "Online",
+    expiring: "Expiring soon",
+    runsUntil: (d: string) => `Runs until ${d}`,
+    planned: "Scheduled",
+    onlineOn: (d: string) => `Online on ${d}`,
+    publishing: "Being published",
+    fewMinutes: "Online within a few minutes",
+    inProgress: "In progress",
+    beingPlaced: "Being placed",
+    beingWritten: "Being written",
+    beingChecked: "Being checked",
+    checkedOnline: (d: string) => `Being checked · online on ${d}`,
+    partlyLive: (n: number, total: number) => `Partly live · ${n} of ${total}`,
+  },
+};
+
+const dateIn = (d: Date, locale: Locale) =>
+  locale === "nl" ? nlDate(d) : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Amsterdam" });
+
+export function linkStatus(item: LinkStatusInput, now = new Date(), locale: Locale = "nl"): LinkStatus {
+  const t = STATUS_T[locale];
+  const day = (d: Date) => dateIn(d, locale);
   const p = item.placement;
   if (item.orderStatus === "CANCELLED" || item.orderStatus === "REJECTED") {
-    return { stage: "geannuleerd", label: "Geannuleerd", detail: "" };
+    return { stage: "geannuleerd", label: t.cancelled, detail: "" };
   }
   if (item.orderStatus === "REFUND_REQUESTED") {
-    return { stage: "geannuleerd", label: "Annulering aangevraagd", detail: "Wordt beoordeeld" };
+    return { stage: "geannuleerd", label: t.refund, detail: t.reviewing };
   }
   if (item.needsContent && !p) {
-    return { stage: "wacht", label: "Wacht op jouw inhoud", detail: "Nog in te vullen" };
+    return { stage: "wacht", label: t.waiting, detail: t.toFill };
   }
   if (p?.status === "expired") {
     const on = p.expiredAt ?? p.expiresAt;
-    return { stage: "verlopen", label: "Verlopen", detail: on ? `Verlopen op ${nlDate(on)}` : "Offline gehaald" };
+    return { stage: "verlopen", label: t.expired, detail: on ? t.expiredOn(day(on)) : t.takenOffline };
   }
   if (p?.status === "published") {
     if (!item.periodic || !p.expiresAt) {
-      return { stage: "live", label: "Live", detail: p.publishedAt ? `Online sinds ${nlDate(p.publishedAt)}` : "Online" };
+      return { stage: "live", label: t.live, detail: p.publishedAt ? t.onlineSince(day(p.publishedAt)) : t.online };
     }
     const soon = p.expiresAt.getTime() - now.getTime() <= REMINDER_DAYS_BEFORE * DAY_MS;
     return {
       stage: soon ? "verloopt" : "live",
-      label: soon ? "Verloopt binnenkort" : "Live",
-      detail: `Loopt tot ${nlDate(p.expiresAt)}`,
+      label: soon ? t.expiring : t.live,
+      detail: t.runsUntil(day(p.expiresAt)),
     };
   }
   const planned = item.publishAt && item.publishAt > now ? item.publishAt : null;
   if (item.readyToPublish && !p) {
     return planned
-      ? { stage: "ingepland", label: "Ingepland", detail: `Online op ${nlDate(planned)}` }
-      : { stage: "behandeling", label: "Wordt gepubliceerd", detail: "Binnen een paar minuten online" };
+      ? { stage: "ingepland", label: t.planned, detail: t.onlineOn(day(planned)) }
+      : { stage: "behandeling", label: t.publishing, detail: t.fewMinutes };
   }
   // A draft in WordPress (sites on an older plugin) is on its way too.
-  if (p) return { stage: "behandeling", label: "In behandeling", detail: "Wordt geplaatst" };
+  if (p) return { stage: "behandeling", label: t.inProgress, detail: t.beingPlaced };
   const writing = item.writeForMe && !item.articleBody;
   return {
     stage: "behandeling",
-    label: "In behandeling",
-    detail: writing ? "Wordt geschreven" : planned ? `Wordt gecontroleerd · online op ${nlDate(planned)}` : "Wordt gecontroleerd",
+    label: t.inProgress,
+    detail: writing ? t.beingWritten : planned ? t.checkedOnline(day(planned)) : t.beingChecked,
   };
 }
 
@@ -223,15 +284,16 @@ export function matchesSearch(row: { domain: string; orderNumber: number; anchor
 // One line for a whole order in Mijn orders: the stage all its links share,
 // "Deels live" while some are live and others still on their way, and
 // otherwise whatever needs attention first.
-export function orderStatus(stages: LinkStage[]): { stage: LinkStage; label: string } {
+export function orderStatus(stages: LinkStage[], locale: Locale = "nl"): { stage: LinkStage; label: string } {
+  const t = STATUS_T[locale];
   const labels: Record<LinkStage, string> = {
-    wacht: "Wacht op jouw inhoud",
-    behandeling: "In behandeling",
-    ingepland: "Ingepland",
-    live: "Live",
-    verloopt: "Verloopt binnenkort",
-    verlopen: "Verlopen",
-    geannuleerd: "Geannuleerd",
+    wacht: t.waiting,
+    behandeling: t.inProgress,
+    ingepland: t.planned,
+    live: t.live,
+    verloopt: t.expiring,
+    verlopen: t.expired,
+    geannuleerd: t.cancelled,
   };
   if (stages.length === 0) return { stage: "geannuleerd", label: labels.geannuleerd };
   if (stages.every((s) => s === stages[0])) return { stage: stages[0], label: labels[stages[0]] };
@@ -240,7 +302,7 @@ export function orderStatus(stages: LinkStage[]): { stage: LinkStage; label: str
   if (stages.includes("verloopt")) return { stage: "verloopt", label: labels.verloopt };
   const live = stages.filter((s) => s === "live").length;
   const onTheWay = stages.some((s) => s === "behandeling" || s === "ingepland");
-  if (live > 0 && onTheWay) return { stage: "live", label: `Deels live · ${live} van ${stages.length}` };
+  if (live > 0 && onTheWay) return { stage: "live", label: t.partlyLive(live, stages.length) };
   const first = STAGE_ORDER.find((s) => stages.includes(s))!;
   return { stage: first, label: labels[first] };
 }

@@ -2,8 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { signOut } from "next-auth/react";
+import { setLocaleAction } from "@/lib/i18n/actions";
+import type { Locale } from "@/lib/i18n/locale";
 import { MENU_COOKIE } from "@/lib/menuCookie";
 import {
   LogOut,
@@ -136,6 +138,76 @@ function WhatsAppIcon() {
   );
 }
 
+// Vaste teksten van de schil. Klanten zien ze in hun eigen taal (prop
+// `language`); admin en leverancier altijd in het Nederlands.
+const SHELL_T = {
+  nl: {
+    myAccount: "Mijn account",
+    myDetails: "Mijn gegevens",
+    whatsapp: "WhatsApp ons",
+    reachable: "Nu bereikbaar",
+    help: "Hulp nodig?",
+    mailUs: "Mail ons",
+    logout: "Uitloggen",
+    expandMenu: "Menu uitklappen",
+    collapseMenu: "Menu inklappen",
+    expand: "Uitklappen",
+    collapse: "Inklappen",
+    cart: "Winkelmandje",
+    openMenu: "Menu openen",
+    language: "Taal",
+  },
+  en: {
+    myAccount: "My account",
+    myDetails: "My details",
+    whatsapp: "WhatsApp us",
+    reachable: "Available now",
+    help: "Need help?",
+    mailUs: "Email us",
+    logout: "Log out",
+    expandMenu: "Expand menu",
+    collapseMenu: "Collapse menu",
+    expand: "Expand",
+    collapse: "Collapse",
+    cart: "Cart",
+    openMenu: "Open menu",
+    language: "Language",
+  },
+};
+
+// Taalkeuze NL/EN in het accountmenu (alleen voor klanten).
+function LanguageChoice({ current, label, onDone }: { current: Locale; label: string; onDone?: () => void }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const choose = async (l: Locale) => {
+    if (l === current || busy) return;
+    setBusy(true);
+    await setLocaleAction(l);
+    setBusy(false);
+    onDone?.();
+    router.refresh();
+  };
+  return (
+    <div className="px-4 py-2">
+      <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-inkSoft">{label}</div>
+      <div className="flex gap-1.5" role="group" aria-label={label}>
+        {(["nl", "en"] as Locale[]).map((l) => (
+          <button
+            key={l}
+            type="button"
+            disabled={busy}
+            aria-pressed={current === l}
+            onClick={() => choose(l)}
+            className={`flex-1 rounded-md border px-2 py-1.5 text-xs font-semibold ${current === l ? "border-brand bg-brandSoft text-ink" : "border-line text-inkSoft hover:text-ink"}`}
+          >
+            {l === "nl" ? "Nederlands" : "English"}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function RoleShell({
   children,
   navItems,
@@ -146,6 +218,7 @@ export default function RoleShell({
   whatsapp,
   initialCollapsed = false,
   logoUrl = "",
+  language,
 }: {
   children: React.ReactNode;
   navItems: NavItem[];
@@ -161,7 +234,10 @@ export default function RoleShell({
   initialCollapsed?: boolean;
   // Eigen logo (Admin → Instellingen → Kleuren). Leeg = tekst-wordmark.
   logoUrl?: string;
+  // Klanten: hun taal; toont ook de taalkeuze. Leeg = Nederlands, zonder keuze.
+  language?: Locale;
 }) {
+  const t = SHELL_T[language ?? "nl"];
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -205,12 +281,12 @@ export default function RoleShell({
         className={`h-16 shrink-0 border-b border-line flex items-center ${small ? "justify-center px-2" : "justify-between px-5"}`}
       >
         {small ? (
-          <Link href={homeHref} className="flex items-center justify-center font-serif text-xl text-ink" title="Nugevonden">
+          <Link href={homeHref} className="flex items-center justify-center font-serif text-xl text-ink" title="Publito">
             {logoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={logoUrl} alt="Logo" className="max-h-8 max-w-full object-contain" />
             ) : (
-              "N"
+              "P"
             )}
           </Link>
         ) : (
@@ -219,7 +295,7 @@ export default function RoleShell({
               // eslint-disable-next-line @next/next/no-img-element
               <img src={logoUrl} alt="Logo" className="max-h-9 max-w-[160px] object-contain" />
             ) : (
-              <div className="font-serif text-lg text-ink">Nugevonden</div>
+              <div className="font-serif text-lg text-ink">Publito</div>
             )}
             {roleLabel && <div className="text-xs text-inkSoft mt-0.5">{roleLabel}</div>}
           </Link>
@@ -243,7 +319,7 @@ export default function RoleShell({
           </span>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-semibold text-ink">{userName}</span>
-            <span className="block text-xs text-inkSoft">Mijn account</span>
+            <span className="block text-xs text-inkSoft">{t.myAccount}</span>
           </span>
           <ChevronRight size={16} className="text-gray-400" />
         </Link>
@@ -308,8 +384,8 @@ export default function RoleShell({
               className="flex items-center gap-3 rounded-lg bg-emerald-50 px-3 py-2.5 text-sm text-emerald-800 hover:bg-emerald-100"
             >
               <WhatsAppIcon />
-              <span className="flex-1">WhatsApp ons</span>
-              {whatsapp.reachable && <span className="text-xs text-emerald-700">Nu bereikbaar</span>}
+              <span className="flex-1">{t.whatsapp}</span>
+              {whatsapp.reachable && <span className="text-xs text-emerald-700">{t.reachable}</span>}
             </a>
           ) : (
             helpEmail && (
@@ -319,30 +395,35 @@ export default function RoleShell({
               >
                 <CircleHelp size={16} />
                 <span>
-                  Hulp nodig? <span className="text-brand">Mail ons</span>
+                  {t.help} <span className="text-brand">{t.mailUs}</span>
                 </span>
               </a>
             )
           )}
           {!accountHref && <div className="px-3 py-1.5 text-xs text-inkSoft truncate">{userName}</div>}
+          {language && (
+            <div className="-mx-1">
+              <LanguageChoice current={language} label={t.language} onDone={() => setMobileOpen(false)} />
+            </div>
+          )}
           <button
             onClick={() => signOut({ callbackUrl: "/login" })}
             className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm text-inkSoft hover:bg-brandSoft hover:text-ink transition-colors"
           >
             <LogOut size={16} />
-            Uitloggen
+            {t.logout}
           </button>
         </div>
         {/* Desktop only: fold the menu in to icons, or out again. */}
         <button
           onClick={toggleCollapsed}
-          aria-label={small ? "Menu uitklappen" : "Menu inklappen"}
+          aria-label={small ? t.expandMenu : t.collapseMenu}
           className={`group relative hidden md:flex w-full items-center rounded-md text-sm text-inkSoft hover:bg-brandSoft hover:text-ink transition-colors ${
             small ? "justify-center h-10" : "gap-3 px-3 py-2"
           }`}
         >
           {small ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={16} />}
-          {small ? <Tip text="Uitklappen" /> : "Inklappen"}
+          {small ? <Tip text={t.expand} /> : t.collapse}
         </button>
       </div>
     </>
@@ -357,7 +438,7 @@ export default function RoleShell({
             // eslint-disable-next-line @next/next/no-img-element
             <img src={logoUrl} alt="Logo" className="max-h-7 max-w-[140px] object-contain" />
           ) : (
-            "Nugevonden"
+            "Publito"
           )}
         </Link>
         <div className="flex items-center gap-4">
@@ -376,7 +457,7 @@ export default function RoleShell({
             <Link
               href={cartItem.href}
               className={`relative text-ink ${cartBump ? "cart-bump" : ""}`}
-              aria-label="Winkelmandje"
+              aria-label={t.cart}
             >
               <ShoppingCart size={22} />
               {!!cartItem.badge && (
@@ -386,7 +467,7 @@ export default function RoleShell({
               )}
             </Link>
           )}
-          <button onClick={() => setMobileOpen(true)} className="text-ink" aria-label="Menu openen">
+          <button onClick={() => setMobileOpen(true)} className="text-ink" aria-label={t.openMenu}>
             <Menu size={22} />
           </button>
         </div>
@@ -424,14 +505,14 @@ export default function RoleShell({
               className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-100"
             >
               <WhatsAppIcon />
-              {whatsapp.reachable ? "WhatsApp · Nu bereikbaar" : "WhatsApp"}
+              {whatsapp.reachable ? `WhatsApp · ${t.reachable}` : "WhatsApp"}
             </a>
           )}
           {cartItem && (
             <Link
               href={cartItem.href}
               className={`relative flex items-center text-ink hover:text-brand ${cartBump ? "cart-bump" : ""}`}
-              aria-label="Winkelmandje"
+              aria-label={t.cart}
             >
               <ShoppingCart size={24} />
               {!!cartItem.badge && (
@@ -465,7 +546,7 @@ export default function RoleShell({
                       className="flex items-center gap-3 px-4 py-2 text-sm text-inkSoft hover:bg-brandSoft hover:text-ink"
                     >
                       <User size={16} />
-                      Mijn gegevens
+                      {t.myDetails}
                     </Link>
                   )}
                   {helpEmail && (
@@ -474,7 +555,7 @@ export default function RoleShell({
                       className="flex items-center gap-3 px-4 py-2 text-sm text-inkSoft hover:bg-brandSoft hover:text-ink"
                     >
                       <CircleHelp size={16} />
-                      Hulp nodig? Mail ons
+                      {t.help} {t.mailUs}
                     </a>
                   )}
                   <button
@@ -482,8 +563,13 @@ export default function RoleShell({
                     className="w-full flex items-center gap-3 px-4 py-2 text-sm text-inkSoft hover:bg-brandSoft hover:text-ink"
                   >
                     <LogOut size={16} />
-                    Uitloggen
+                    {t.logout}
                   </button>
+                  {language && (
+                    <div className="mt-1 border-t border-line pt-1">
+                      <LanguageChoice current={language} label={t.language} onDone={() => setUserMenuOpen(false)} />
+                    </div>
+                  )}
                 </div>
               </>
             )}

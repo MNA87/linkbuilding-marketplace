@@ -10,6 +10,8 @@ type Link = { href: string; label: string };
 
 export type PublicDict = {
   nav: Link[];
+  loginHref: string;
+  registerHref: string;
   login: string;
   toPlatform: string;
   homeAria: string;
@@ -44,6 +46,8 @@ export type PublicDict = {
 };
 
 const nl: PublicDict = {
+  loginHref: PUBLIC_LINKS.login,
+  registerHref: PUBLIC_LINKS.register,
   nav: [
     { href: PUBLIC_LINKS.register, label: "Marktplaats" },
     { href: PUBLIC_ROUTES.outsource.nl, label: "Uitbesteden" },
@@ -112,9 +116,14 @@ const nl: PublicDict = {
 
 // De Engelse site heeft (nog) geen blog: die staat er dus niet in, zodat er
 // geen links naar Nederlandse pagina's tussen de Engelse staan.
+const EN_LOGIN = `${PUBLIC_LINKS.login}?lang=en`;
+const EN_REGISTER = `${PUBLIC_LINKS.register}?lang=en`;
+
 const en: PublicDict = {
+  loginHref: EN_LOGIN,
+  registerHref: EN_REGISTER,
   nav: [
-    { href: PUBLIC_LINKS.register, label: "Marketplace" },
+    { href: EN_REGISTER, label: "Marketplace" },
     { href: PUBLIC_ROUTES.outsource.en, label: "Outsourcing" },
     { href: PUBLIC_ROUTES.prices.en, label: "Pricing" },
     { href: PUBLIC_ROUTES.about.en, label: "About us" },
@@ -136,10 +145,10 @@ const en: PublicDict = {
       {
         title: "Platform",
         links: [
-          { href: PUBLIC_LINKS.register, label: "Marketplace" },
+          { href: EN_REGISTER, label: "Marketplace" },
           { href: PUBLIC_ROUTES.prices.en, label: "Pricing" },
           { href: PUBLIC_ROUTES.outsource.en, label: "Outsourcing" },
-          { href: PUBLIC_LINKS.login, label: "Log in" },
+          { href: EN_LOGIN, label: "Log in" },
         ],
       },
       {

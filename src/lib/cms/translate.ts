@@ -38,6 +38,9 @@ const NL_TO_EN = new Map<string, string>(
     .filter((r) => r.nl && r.en)
     .map((r) => [r.nl!, r.en!])
 );
+// Inloggen en registreren in het Engels: ?lang=en.
+NL_TO_EN.set("/register", "/register?lang=en");
+NL_TO_EN.set("/login", "/login?lang=en");
 export const englishHref = (href: string) => NL_TO_EN.get(href) ?? href;
 
 function mapLinks(fields: FieldDef[], data: Record<string, unknown>) {

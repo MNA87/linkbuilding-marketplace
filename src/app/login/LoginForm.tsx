@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { getSession, signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
+import type { Locale } from "@/lib/i18n/locale";
+import { translateMessage } from "@/lib/i18n/messages";
 import { loginSchema } from "@/lib/validations/auth";
 import { roleHome } from "@/lib/roleHome";
 import { PasswordField } from "@/components/PasswordField";
@@ -12,7 +14,52 @@ import { Field } from "@/app/(customer)/dashboard/account/ui";
 // As thrown by authorize() in src/lib/auth.ts (not imported: that file is server-only).
 const CODE_NEEDED = "CODE_NODIG";
 
-export default function LoginForm() {
+const T = {
+  nl: {
+    invalid: "Ongeldige invoer",
+    wrong: "E-mailadres of wachtwoord onjuist.",
+    generic: "Er ging iets mis. Probeer het opnieuw.",
+    oneMoreStep: "Nog één stap",
+    backupHelp: "Vul een van je reservecodes in. Elke code werkt één keer.",
+    appHelp: "Open je authenticator-app (bijv. Google Authenticator) en vul de code van 6 cijfers in.",
+    backupCode: "Reservecode",
+    appCode: "Code uit je app",
+    rememberDevice: "Onthoud dit apparaat 30 dagen",
+    busy: "Bezig...",
+    login: "Inloggen",
+    back: "← Terug",
+    useApp: "Code uit de app gebruiken",
+    lostPhone: "Telefoon kwijt? Gebruik een reservecode",
+    email: "E-mailadres",
+    password: "Wachtwoord",
+    remember: "Onthoud mij",
+    forgot: "Wachtwoord vergeten?",
+  },
+  en: {
+    invalid: "Invalid input",
+    wrong: "Incorrect email address or password.",
+    generic: "Something went wrong. Please try again.",
+    oneMoreStep: "One more step",
+    backupHelp: "Enter one of your backup codes. Each code works once.",
+    appHelp: "Open your authenticator app (e.g. Google Authenticator) and enter the 6-digit code.",
+    backupCode: "Backup code",
+    appCode: "Code from your app",
+    rememberDevice: "Remember this device for 30 days",
+    busy: "Please wait...",
+    login: "Log in",
+    back: "← Back",
+    useApp: "Use the code from the app",
+    lostPhone: "Lost your phone? Use a backup code",
+    email: "Email address",
+    password: "Password",
+    remember: "Remember me",
+    forgot: "Forgot your password?",
+  },
+};
+
+export default function LoginForm({ locale = "nl" }: { locale?: Locale }) {
+  const t = T[locale];
+  const say = (msg: string) => translateMessage(msg, locale);
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -56,7 +103,7 @@ export default function LoginForm() {
 
     const parsed = loginSchema.safeParse({ email: em, password: pw });
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? "Ongeldige invoer");
+      setError(say(parsed.error.issues[0]?.message ?? t.invalid));
       return;
     }
 
@@ -78,7 +125,7 @@ export default function LoginForm() {
         // NextAuth reports a plain "CredentialsSignin" when authorize()
         // returns null (bad credentials); anything else is a message we
         // threw ourselves (e.g. unverified email) and should show as-is.
-        setError(result.error === "CredentialsSignin" ? "E-mailadres of wachtwoord onjuist." : result.error);
+        setError(result.error === "CredentialsSignin" ? t.wrong : say(result.error));
         return;
       }
 
@@ -88,7 +135,7 @@ export default function LoginForm() {
       router.replace(roleHome(session?.user.role));
       router.refresh();
     } catch {
-      setError("Er ging iets mis. Probeer het opnieuw.");
+      setError(t.generic);
     } finally {
       setLoading(false);
     }
@@ -115,18 +162,16 @@ export default function LoginForm() {
           </div>
         )}
         <div>
-          <p className="text-sm font-semibold text-ink">Nog één stap</p>
+          <p className="text-sm font-semibold text-ink">{t.oneMoreStep}</p>
           <p className="mt-1 text-sm text-inkSoft">
-            {backup
-              ? "Vul een van je reservecodes in. Elke code werkt één keer."
-              : "Open je authenticator-app (bijv. Google Authenticator) en vul de code van 6 cijfers in."}
+            {backup ? t.backupHelp : t.appHelp}
           </p>
         </div>
         <input
           key={backup ? "backup" : "app"}
           autoFocus
           name="code"
-          aria-label={backup ? "Reservecode" : "Code uit je app"}
+          aria-label={backup ? t.backupCode : t.appCode}
           value={code}
           onChange={(e) =>
             setCode(backup ? e.target.value.toUpperCase() : e.target.value.replace(/\D/g, "").slice(0, 6))
@@ -136,13 +181,13 @@ export default function LoginForm() {
           placeholder={backup ? "XXXX-XXXX" : "123456"}
           className="w-full rounded-lg border border-line px-3 py-3 text-center font-mono text-2xl tracking-[0.4em] focus:outline-none focus:ring-2 focus:ring-[var(--btn-pay-bg)]"
         />
-        {rememberBox("Onthoud dit apparaat 30 dagen")}
+        {rememberBox(t.rememberDevice)}
         <button
           type="submit"
           disabled={loading || (backup ? code.trim().length < 8 : code.length !== 6)}
           className={authButton}
         >
-          {loading ? "Bezig..." : "Inloggen"}
+          {loading ? t.busy : t.login}
         </button>
         <div className="flex items-center justify-between text-xs">
           <button
@@ -154,7 +199,7 @@ export default function LoginForm() {
             }}
             className="text-inkSoft hover:text-ink"
           >
-            ← Terug
+            {t.back}
           </button>
           <button
             type="button"
@@ -165,7 +210,7 @@ export default function LoginForm() {
             }}
             className={authLink}
           >
-            {backup ? "Code uit de app gebruiken" : "Telefoon kwijt? Gebruik een reservecode"}
+            {backup ? t.useApp : t.lostPhone}
           </button>
         </div>
       </form>
@@ -178,7 +223,7 @@ export default function LoginForm() {
       <Field
         id="email"
         name="email"
-        label="E-mailadres"
+        label={t.email}
         type="email"
         autoComplete="email"
         required
@@ -187,19 +232,19 @@ export default function LoginForm() {
       <PasswordField
         id="password"
         name="password"
-        label="Wachtwoord"
+        label={t.password}
         autoComplete="current-password"
         required
         defaultValue={password}
       />
       <div className="flex items-center justify-between gap-3">
-        {rememberBox("Onthoud mij")}
-        <a href="/forgot-password" className={`text-sm ${authLink}`}>
-          Wachtwoord vergeten?
+        {rememberBox(t.remember)}
+        <a href={locale === "en" ? "/forgot-password?lang=en" : "/forgot-password"} className={`text-sm ${authLink}`}>
+          {t.forgot}
         </a>
       </div>
       <button type="submit" disabled={loading} className={authButton}>
-        {loading ? "Bezig..." : "Inloggen"}
+        {loading ? t.busy : t.login}
       </button>
     </form>
   );

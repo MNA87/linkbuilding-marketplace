@@ -23,9 +23,9 @@ export function periodOf(date: Date): string {
 }
 
 // "oktober 2026".
-export function periodLabel(period: string): string {
+export function periodLabel(period: string, locale: "nl" | "en" = "nl"): string {
   const [year, month] = period.split("-").map(Number);
-  return new Date(Date.UTC(year, month - 1, 15)).toLocaleDateString("nl-NL", {
+  return new Date(Date.UTC(year, month - 1, 15)).toLocaleDateString(locale === "en" ? "en-GB" : "nl-NL", {
     month: "long",
     year: "numeric",
     timeZone: "UTC",

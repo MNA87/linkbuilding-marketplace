@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import logo from "@/app/(public)/_assets/publito-logo.webp";
-import { PUBLIC_LINKS } from "@/lib/publicSite";
 import { PUBLIC_ROUTES, type Locale } from "@/lib/i18n/locale";
 import { publicDict } from "@/lib/i18n/publicDict";
 import { ButtonLink } from "./ui";
@@ -28,17 +27,17 @@ export default function PublicNav({ locale = "nl" }: { locale?: Locale }) {
           <div className="hidden lg:block">
             <LanguageSwitcher locale={locale} label={t.language} />
           </div>
-          <ButtonLink href={PUBLIC_LINKS.login} variant="outline" className="hidden !px-4 !py-2.5 text-sm lg:inline-flex">
+          <ButtonLink href={t.loginHref} variant="outline" className="hidden !px-4 !py-2.5 text-sm lg:inline-flex">
             {t.login}
           </ButtonLink>
-          <ButtonLink href={PUBLIC_LINKS.register} className="hidden !px-4 !py-2.5 text-sm lg:inline-flex">
+          <ButtonLink href={t.registerHref} className="hidden !px-4 !py-2.5 text-sm lg:inline-flex">
             {t.toPlatform}
           </ButtonLink>
           <MobileMenu
             locale={locale}
             links={t.nav}
-            loginHref={PUBLIC_LINKS.login}
-            registerHref={PUBLIC_LINKS.register}
+            loginHref={t.loginHref}
+            registerHref={t.registerHref}
             labels={{ login: t.login, toPlatform: t.toPlatform, open: t.menuOpen, close: t.menuClose, menu: t.menu, language: t.language }}
           />
         </div>

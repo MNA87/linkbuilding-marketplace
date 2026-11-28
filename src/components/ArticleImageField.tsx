@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Search, Upload, RefreshCw, Trash2 } from "lucide-react";
 import PhotoPicker from "@/components/PhotoPicker";
+import { useSay, useTx } from "@/components/AppLocale";
 
 // Kept in sync with src/lib/upload.ts (MAX_IMAGE_SIZE_BYTES). The server
 // enforces this too; checking here just saves a pointless upload and gives
@@ -15,6 +16,22 @@ const MAX_IMAGE_BYTES = 2 * 1024 * 1024; // 2MB
 // drag-and-drop upload zone, and a calm preview with Vervangen / Verwijderen
 // once a photo is chosen. Controlled: `value` is the stored image key ("" =
 // none), `onChange` gets the new key (or "" on remove).
+
+const EN: Record<string, string> = {
+  "Afbeelding is te groot (max 2 MB).": "Image is too large (max 2 MB).",
+  "Uploaden van afbeelding mislukt.": "Uploading the image failed.",
+  "Uploaden van afbeelding mislukt. Probeer het opnieuw.": "Uploading the image failed. Please try again.",
+  "Vervangen": "Replace",
+  "Verwijderen": "Remove",
+  "Afbeelding zoeken": "Search image",
+  "Eigen afbeelding": "Own image",
+  "Afbeelding uploaden…": "Uploading image…",
+  "Sleep een foto hierheen of": "Drag a photo here or",
+  "kies een bestand": "choose a file",
+  "PNG, JPG, WEBP of GIF · max 2 MB": "PNG, JPG, WEBP or GIF · max 2 MB",
+  "Annuleren — huidige afbeelding houden": "Cancel — keep current image",
+};
+
 export default function ArticleImageField({
   value,
   onChange,
@@ -29,6 +46,8 @@ export default function ArticleImageField({
   // Lets the parent disable its save button while an upload is in flight.
   onBusyChange?: (busy: boolean) => void;
 }) {
+  const tx = useTx(EN);
+  const say = useSay();
   const [tab, setTab] = useState<"search" | "upload">(searchEnabled ? "search" : "upload");
   // Once a photo is chosen the picker folds away to the preview; "Vervangen"
   // opens it again.
@@ -64,7 +83,7 @@ export default function ArticleImageField({
     if (!file) return;
     setError(null);
     if (file.size > MAX_IMAGE_BYTES) {
-      setError("Afbeelding is te groot (max 2 MB).");
+      setError(tx("Afbeelding is te groot (max 2 MB)."));
       if (fileRef.current) fileRef.current.value = "";
       return;
     }
@@ -75,12 +94,12 @@ export default function ArticleImageField({
       const res = await fetch("/api/upload/article-image", { method: "POST", body: fd });
       const body = await res.json();
       if (!res.ok) {
-        setError(body.error ?? "Uploaden van afbeelding mislukt.");
+        setError(say(body.error ?? tx("Uploaden van afbeelding mislukt.")));
         return;
       }
       choose(body.key);
     } catch {
-      setError("Uploaden van afbeelding mislukt. Probeer het opnieuw.");
+      setError(tx("Uploaden van afbeelding mislukt. Probeer het opnieuw."));
     } finally {
       setUploading(false);
       if (fileRef.current) fileRef.current.value = "";
@@ -106,7 +125,7 @@ export default function ArticleImageField({
           <div className="flex flex-col gap-2 pt-0.5">
             {(uploadEnabled || searchEnabled) && (
               <button type="button" onClick={() => setChoosing(true)} className={ghostBtn}>
-                <RefreshCw size={14} /> Vervangen
+                <RefreshCw size={14} /> {tx("Vervangen")}
               </button>
             )}
             <button
@@ -114,7 +133,7 @@ export default function ArticleImageField({
               onClick={remove}
               className="inline-flex items-center gap-1.5 rounded-md border border-red-200 bg-surface px-3 py-1.5 text-sm font-semibold text-red-600 hover:bg-red-50 transition"
             >
-              <Trash2 size={14} /> Verwijderen
+              <Trash2 size={14} /> {tx("Verwijderen")}
             </button>
           </div>
         </div>
@@ -132,7 +151,7 @@ export default function ArticleImageField({
                 tab === "search" ? "bg-surface font-semibold text-ink shadow-sm" : "font-medium text-inkSoft hover:text-ink"
               }`}
             >
-              <Search size={14} /> Afbeelding zoeken
+              <Search size={14} /> {tx("Afbeelding zoeken")}
             </button>
             <button
               type="button"
@@ -141,7 +160,7 @@ export default function ArticleImageField({
                 tab === "upload" ? "bg-surface font-semibold text-ink shadow-sm" : "font-medium text-inkSoft hover:text-ink"
               }`}
             >
-              <Upload size={14} /> Eigen afbeelding
+              <Upload size={14} /> {tx("Eigen afbeelding")}
             </button>
           </div>
         )}
@@ -173,13 +192,13 @@ export default function ArticleImageField({
                 <Upload size={20} />
               </span>
               {uploading ? (
-                <span className="text-inkSoft">Afbeelding uploaden…</span>
+                <span className="text-inkSoft">{tx("Afbeelding uploaden…")}</span>
               ) : (
                 <>
                   <span className="text-inkSoft">
-                    Sleep een foto hierheen of <span className="font-semibold text-brand">kies een bestand</span>
+                    {tx("Sleep een foto hierheen of")} <span className="font-semibold text-brand">{tx("kies een bestand")}</span>
                   </span>
-                  <span className="mt-1 text-xs text-inkSoft">PNG, JPG, WEBP of GIF · max 2 MB</span>
+                  <span className="mt-1 text-xs text-inkSoft">{tx("PNG, JPG, WEBP of GIF · max 2 MB")}</span>
                 </>
               )}
               <input
@@ -200,7 +219,7 @@ export default function ArticleImageField({
             onClick={() => setChoosing(false)}
             className="text-sm text-inkSoft hover:text-ink hover:underline"
           >
-            Annuleren — huidige afbeelding houden
+            {tx("Annuleren — huidige afbeelding houden")}
           </button>
         )}
       </div>

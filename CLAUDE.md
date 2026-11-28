@@ -45,3 +45,11 @@ Lees dit voor je begint. Deze afspraken gelden bovenop de rest.
   `pages.en.test.ts` bewaakt dat). SEO: elke pagina heeft een canonical op
   publito.nl en hreflang nl/en/x-default (alleen als de andere taal online
   staat); sitemap in `src/app/sitemap.ts`. Nederlandse URL's nooit wijzigen.
+- **Engels klantplatform.** De taal van een klant staat in `User.locale`
+  (keuze in het accountmenu). Servercomponenten: `getAppLocale()`
+  (`src/lib/i18n/appLocale.ts`); clientcomponenten onder het klantmenu:
+  `useTx(EN)` / `useT` / `useSay` uit `src/components/AppLocale.tsx`. Nieuwe
+  klanttekst? Schrijf hem Nederlands in de code en zet de Engelse vertaling
+  in de `EN`-lijst van dat scherm (sleutel = de Nederlandse tekst); een
+  nieuwe foutmelding uit een server-actie in `src/lib/i18n/messages.ts`.
+  Bedragen/data via `src/lib/i18n/format.ts`. Admin blijft Nederlands.

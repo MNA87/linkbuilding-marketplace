@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
+import { useAppLocale } from "@/components/AppLocale";
+import type { Locale } from "@/lib/i18n/locale";
 
 // Days are plain "YYYY-MM-DD" strings throughout (compared as strings, built
 // in UTC), so the calendar never shifts a day with the viewer's time zone.
@@ -13,18 +15,25 @@ function parts(day: string): { year: number; month: number } {
   return { year: Number(day.slice(0, 4)), month: Number(day.slice(5, 7)) - 1 };
 }
 
-const monthLabel = new Intl.DateTimeFormat("nl-NL", { month: "long", year: "numeric", timeZone: "UTC" });
-const longLabel = new Intl.DateTimeFormat("nl-NL", {
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
-const WEEKDAYS = ["ma", "di", "wo", "do", "vr", "za", "zo"];
+// Maand, dag en weekdagen in de taal van de klant (Nederlands is de standaard).
+const INTL: Record<Locale, string> = { nl: "nl-NL", en: "en-GB" };
+const monthLabel = {
+  nl: new Intl.DateTimeFormat(INTL.nl, { month: "long", year: "numeric", timeZone: "UTC" }),
+  en: new Intl.DateTimeFormat(INTL.en, { month: "long", year: "numeric", timeZone: "UTC" }),
+};
+const longOpts: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" };
+const longLabel = { nl: new Intl.DateTimeFormat(INTL.nl, longOpts), en: new Intl.DateTimeFormat(INTL.en, longOpts) };
+const WEEKDAYS: Record<Locale, string[]> = {
+  nl: ["ma", "di", "wo", "do", "vr", "za", "zo"],
+  en: ["mo", "tu", "we", "th", "fr", "sa", "su"],
+};
+const T = {
+  nl: { pick: "Kies een datum", prev: "Vorige maand", next: "Volgende maand" },
+  en: { pick: "Choose a date", prev: "Previous month", next: "Next month" },
+};
 
-export function formatDay(day: string): string {
-  return longLabel.format(new Date(`${day}T12:00:00Z`));
+export function formatDay(day: string, locale: Locale = "nl"): string {
+  return longLabel[locale].format(new Date(`${day}T12:00:00Z`));
 }
 
 // A month calendar that only lets you pick days between min and max —
@@ -35,7 +44,7 @@ export default function DatePicker({
   min,
   max,
   onChange,
-  placeholder = "Kies een datum",
+  placeholder,
   initiallyOpen = false,
   inline = false,
   footer,
@@ -53,6 +62,8 @@ export default function DatePicker({
   // A line under the calendar, e.g. which day was picked.
   footer?: React.ReactNode;
 }) {
+  const locale = useAppLocale();
+  const t = T[locale];
   const [open, setOpen] = useState(initiallyOpen);
   const [view, setView] = useState(() => parts(value || min));
   const rootRef = useRef<HTMLDivElement>(null);
@@ -97,17 +108,17 @@ export default function DatePicker({
           type="button"
           onClick={() => shift(-1)}
           disabled={!canPrev}
-          aria-label="Vorige maand"
+          aria-label={t.prev}
           className="p-1 rounded-md text-inkSoft hover:bg-brandSoft hover:text-ink disabled:opacity-30 disabled:hover:bg-transparent"
         >
           <ChevronLeft size={16} />
         </button>
-        <span className="text-sm font-medium text-ink capitalize">{monthLabel.format(first)}</span>
+        <span className="text-sm font-medium text-ink capitalize">{monthLabel[locale].format(first)}</span>
         <button
           type="button"
           onClick={() => shift(1)}
           disabled={!canNext}
-          aria-label="Volgende maand"
+          aria-label={t.next}
           className="p-1 rounded-md text-inkSoft hover:bg-brandSoft hover:text-ink disabled:opacity-30 disabled:hover:bg-transparent"
         >
           <ChevronRight size={16} />
@@ -115,7 +126,7 @@ export default function DatePicker({
       </div>
 
       <div className="grid grid-cols-7 gap-0.5 text-center">
-        {WEEKDAYS.map((w) => (
+        {WEEKDAYS[locale].map((w) => (
           <span key={w} className="text-[11px] uppercase tracking-wide text-inkSoft py-1">
             {w}
           </span>
@@ -132,7 +143,7 @@ export default function DatePicker({
               key={day}
               type="button"
               disabled={disabled}
-              aria-label={formatDay(day)}
+              aria-label={formatDay(day, locale)}
               aria-pressed={selected}
               onClick={() => {
                 onChange(day);
@@ -158,7 +169,7 @@ export default function DatePicker({
 
   if (inline) {
     return (
-      <div role="group" aria-label="Kies een datum" className="rounded-lg border border-line p-2">
+      <div role="group" aria-label={t.pick} className="rounded-lg border border-line p-2">
         {calendar}
       </div>
     );
@@ -174,7 +185,7 @@ export default function DatePicker({
         aria-expanded={open}
         className="w-full flex items-center justify-between gap-2 border border-line rounded-md px-3 py-2 text-sm text-left bg-surface hover:border-brand focus:outline-none focus:ring-2 focus:ring-brand"
       >
-        <span className={value ? "text-ink" : "text-inkSoft"}>{value ? formatDay(value) : placeholder}</span>
+        <span className={value ? "text-ink" : "text-inkSoft"}>{value ? formatDay(value, locale) : placeholder ?? t.pick}</span>
         <CalendarDays size={16} className="shrink-0 text-inkSoft" />
       </button>
 
@@ -190,7 +201,7 @@ export default function DatePicker({
           >
             <div
               role="dialog"
-              aria-label="Kies een datum"
+              aria-label={t.pick}
               className="w-[18rem] max-w-full rounded-xl border border-line bg-surface p-3 shadow-xl"
             >
               {calendar}
@@ -199,7 +210,7 @@ export default function DatePicker({
           {/* Desktop: a pop-up anchored under the field. */}
           <div
             role="dialog"
-            aria-label="Kies een datum"
+            aria-label={t.pick}
             className="absolute right-0 z-30 mt-1 hidden w-[17rem] max-w-[calc(100vw-2rem)] rounded-lg border border-line bg-surface p-3 shadow-lg sm:block"
           >
             {calendar}

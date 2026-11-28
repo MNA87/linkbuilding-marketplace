@@ -18,6 +18,9 @@ export default function DutchFormValidation() {
     function onInvalid(e: Event) {
       const field = e.target;
       if (!isCheckable(field)) return;
+      // Engelstalige pagina (publito.nl/en of een Engelse klant): de browser
+      // geeft zelf al een melding in de taal van de bezoeker.
+      if (document.documentElement.lang === "en") return;
       field.setCustomValidity("");
       if (field.validity.valid) return;
       const message = dutchInvalidMessage(field);

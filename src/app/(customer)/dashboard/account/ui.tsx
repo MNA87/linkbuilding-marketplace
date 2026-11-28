@@ -57,14 +57,14 @@ export function Field({
   );
 }
 
-export function SubmitButton({ loading, children }: { loading: boolean; children: ReactNode }) {
+export function SubmitButton({ loading, children, busyLabel = "Bezig..." }: { loading: boolean; children: ReactNode; busyLabel?: string }) {
   return (
     <button
       type="submit"
       disabled={loading}
       className="btn-pay rounded-lg px-4 py-2.5 text-sm font-semibold transition disabled:opacity-60"
     >
-      {loading ? "Bezig..." : children}
+      {loading ? busyLabel : children}
     </button>
   );
 }

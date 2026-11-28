@@ -8,12 +8,28 @@ import { prisma } from "@/lib/prisma";
 import { itemPrice } from "@/lib/writingService";
 import { isAwaitingContent } from "@/lib/awaitingContent";
 import { STAGE_DASHED, STAGE_ICON, linkStatus } from "@/lib/customerOrders";
+import { getAppLocale } from "@/lib/i18n/appLocale";
+import { makeTx } from "@/lib/i18n/tx";
 
 export const metadata: Metadata = { title: "Project" };
 
-const euro = (n: number) => `€${n.toFixed(2).replace(".", ",")}`;
-const orderDay = (d: Date) =>
-  d.toLocaleDateString("nl-NL", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Amsterdam" });
+const EN: Record<string, string> = {
+  Projecten: "Projects",
+  "{n} plaatsing in dit project": "{n} placement in this project",
+  "{n} plaatsingen in dit project": "{n} placements in this project",
+  totaal: "total",
+  Website: "Website",
+  Besteld: "Ordered",
+  Prijs: "Price",
+  "Order {n} bekijken": "View order {n}",
+  "Nog geen plaatsingen onder dit project. Koppel een project aan een plaatsing in de":
+    "No placements under this project yet. Link a project to a placement in the",
+};
+
+const euroIn = (en: boolean) => (n: number) =>
+  en ? `€${n.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : `€${n.toFixed(2).replace(".", ",")}`;
+const dayIn = (en: boolean) => (d: Date) =>
+  d.toLocaleDateString(en ? "en-GB" : "nl-NL", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Amsterdam" });
 
 // Projectdetail: alle plaatsingen (de agency-klant/campagne is een label per
 // regel, OrderItem.projectId) met hun status, besteldatum, prijs en een link
@@ -22,6 +38,10 @@ export default async function CustomerProjectPage({ params }: { params: Promise<
   const session = await getServerSession(authOptions);
   if (!session || session.user.role !== "customer" || !session.user.companyId) redirect("/login");
   const { id } = await params;
+  const locale = await getAppLocale();
+  const tx = makeTx(locale, EN);
+  const euro = euroIn(locale === "en");
+  const orderDay = dayIn(locale === "en");
 
   const project = await prisma.project.findFirst({
     where: { id, customerCompanyId: session.user.companyId },
@@ -52,7 +72,8 @@ export default async function CustomerProjectPage({ params }: { params: Promise<
         periodic: item.periodic,
         needsContent: isAwaitingContent(item, item.order.status, item.websiteProduct.product.type),
       },
-      now
+      now,
+      locale
     ),
   }));
   const total = items.reduce((sum, i) => sum + itemPrice(i).toNumber(), 0);
@@ -63,7 +84,7 @@ export default async function CustomerProjectPage({ params }: { params: Promise<
         href="/dashboard/projects"
         className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-inkSoft transition-colors hover:text-ink"
       >
-        <ArrowLeft size={15} /> Projecten
+        <ArrowLeft size={15} /> {tx("Projecten")}
       </Link>
 
       <div className="mb-1 flex items-center gap-2">
@@ -75,10 +96,10 @@ export default async function CustomerProjectPage({ params }: { params: Promise<
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-[var(--pay-soft)] px-4 py-3">
         <span className="text-sm text-ink">
-          {items.length} {items.length === 1 ? "plaatsing" : "plaatsingen"} in dit project
+          {tx(items.length === 1 ? "{n} plaatsing in dit project" : "{n} plaatsingen in dit project", { n: items.length })}
         </span>
         <span className="inline-flex items-baseline gap-2">
-          <span className="text-xs text-inkSoft">totaal</span>
+          <span className="text-xs text-inkSoft">{tx("totaal")}</span>
           <span className="font-serif text-lg font-extrabold tabular-nums text-ink">{euro(total)}</span>
         </span>
       </div>
@@ -86,10 +107,10 @@ export default async function CustomerProjectPage({ params }: { params: Promise<
       <div className="mt-4 overflow-hidden rounded-xl border border-line bg-surface">
         {rows.length > 0 && (
           <div className="hidden grid-cols-[minmax(0,1fr)_180px_150px_110px_44px] gap-x-4 bg-gray-50 px-5 py-2.5 text-xs font-medium text-inkSoft sm:grid">
-            <span>Website</span>
+            <span>{tx("Website")}</span>
             <span>Status</span>
-            <span>Besteld</span>
-            <span className="text-right">Prijs</span>
+            <span>{tx("Besteld")}</span>
+            <span className="text-right">{tx("Prijs")}</span>
             <span />
           </div>
         )}
@@ -103,7 +124,7 @@ export default async function CustomerProjectPage({ params }: { params: Promise<
               key={item.id}
               className="group relative grid grid-cols-1 items-center gap-x-4 gap-y-2 border-t border-line/70 px-4 py-3.5 transition-colors first:border-t-0 hover:bg-gray-50/70 sm:grid-cols-[minmax(0,1fr)_180px_150px_110px_44px] sm:px-5"
             >
-              <Link href={href} className="absolute inset-0" aria-label={`Order ${item.order.orderNumber} bekijken`} />
+              <Link href={href} className="absolute inset-0" aria-label={tx("Order {n} bekijken", { n: item.order.orderNumber })} />
               <div className="flex min-w-0 items-center gap-1.5">
                 <span className="truncate font-medium text-ink">{domain}</span>
                 <a
@@ -138,7 +159,7 @@ export default async function CustomerProjectPage({ params }: { params: Promise<
 
         {rows.length === 0 && (
           <div className="px-5 py-10 text-center text-sm text-inkSoft">
-            Nog geen plaatsingen onder dit project. Koppel een project aan een plaatsing in de{" "}
+            {tx("Nog geen plaatsingen onder dit project. Koppel een project aan een plaatsing in de")}{" "}
             <Link href="/dashboard/marketplace" className="text-brand hover:underline">
               Marketplace
             </Link>

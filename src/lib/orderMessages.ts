@@ -12,9 +12,10 @@ export const messageBodySchema = z
   .max(MESSAGE_MAX_LENGTH, `Een bericht mag maximaal ${MESSAGE_MAX_LENGTH} tekens zijn.`);
 
 // Short timestamp for the thread, e.g. "25-9 14:05".
-export function messageTime(date: Date): string {
-  const day = date.toLocaleDateString("nl-NL", { day: "numeric", month: "numeric", timeZone: "Europe/Amsterdam" });
-  const time = date.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Amsterdam" });
+export function messageTime(date: Date, locale: "nl" | "en" = "nl"): string {
+  const loc = locale === "en" ? "en-GB" : "nl-NL";
+  const day = date.toLocaleDateString(loc, { day: "numeric", month: locale === "en" ? "short" : "numeric", timeZone: "Europe/Amsterdam" });
+  const time = date.toLocaleTimeString(loc, { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Amsterdam" });
   return `${day} ${time}`;
 }
 

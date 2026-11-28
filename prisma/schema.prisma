@@ -101,6 +101,10 @@ model User {
   createdAt    DateTime  @default(now())
   deletedAt    DateTime?
 
+  // Taal van het platform en de mails voor deze gebruiker ("nl" of "en").
+  // Gekozen bij registratie (vanaf publito.nl/en: Engels) en in het accountmenu.
+  locale String @default("nl")
+
   passwordResetTokenHash    String?
   passwordResetTokenExpires DateTime?
   // When the last such link was mailed: "Wachtwoord vergeten" sends at most

@@ -28,7 +28,7 @@ export const EN_PAGES: Record<CmsSlug, EnPage> = {
         title2: "AI mentions you.",
         intro:
           "Backlinks on vetted sites with real visitors, so search engines and AI assistants know your brand. Article included, straight from the source.",
-        button1: { label: "View {sites} sites", href: "/register" },
+        button1: { label: "View {sites} sites", href: "/register?lang=en" },
         button2: { label: "Free link building analysis", href: "/en/contact" },
         stats: [
           { value: "{sites}", label: "sites" },
@@ -388,7 +388,7 @@ export const settingsPageEn = {
             price: "{prijsBlog}",
             unit: "from · permanent",
             points: ["Editorial article with your link", "Text + image included", "Stays online permanently"],
-            cta: { label: "View blog links", href: "/register" },
+            cta: { label: "View blog links", href: "/register?lang=en" },
             featured: true,
           },
           {
@@ -397,7 +397,7 @@ export const settingsPageEn = {
             price: "{prijsHomepage}",
             unit: "from · per year",
             points: ["Your link right on the front page", "On strong, relevant domains", "Renewable every year"],
-            cta: { label: "View homepage links", href: "/register" },
+            cta: { label: "View homepage links", href: "/register?lang=en" },
             featured: false,
           },
         ],

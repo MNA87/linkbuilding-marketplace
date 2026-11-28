@@ -1,10 +1,31 @@
 "use client";
 
 import { useState } from "react";
+import { useSay, useTx } from "@/components/AppLocale";
 
 type Photo = { id: number; thumbUrl: string; alt: string; photographer: string; pageUrl: string };
 
+
+const EN: Record<string, string> = {
+  "Typ minimaal 2 tekens.": "Type at least 2 characters.",
+  "Zoeken lukte niet.": "Searching did not work.",
+  "Zoeken lukte niet. Probeer het opnieuw.": "Searching did not work. Please try again.",
+  "Deze foto kon niet worden toegevoegd.": "This photo could not be added.",
+  "Deze foto kon niet worden toegevoegd. Probeer het opnieuw.": "This photo could not be added. Please try again.",
+  "Bijv. energie, tuin, kantoor...": "E.g. energy, garden, office...",
+  "Zoeken...": "Searching...",
+  "Zoeken": "Search",
+  "Geen foto's gevonden. Probeer een ander (of Engels) zoekwoord.": "No photos found. Try another search term.",
+  "Foto van {name}": "Photo by {name}",
+  "Toevoegen...": "Adding...",
+  "Foto's van Pixabay": "Photos from Pixabay",
+  "Laden...": "Loading...",
+  "Meer foto's": "More photos",
+};
+
 export default function PhotoPicker({ onPicked }: { onPicked: (key: string) => void }) {
+  const tx = useTx(EN);
+  const say = useSay();
   const [term, setTerm] = useState("");
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [page, setPage] = useState(1);
@@ -16,7 +37,7 @@ export default function PhotoPicker({ onPicked }: { onPicked: (key: string) => v
 
   async function search(nextPage: number) {
     if (term.trim().length < 2) {
-      setError("Typ minimaal 2 tekens.");
+      setError(tx("Typ minimaal 2 tekens."));
       return;
     }
     setSearching(true);
@@ -25,7 +46,7 @@ export default function PhotoPicker({ onPicked }: { onPicked: (key: string) => v
       const res = await fetch(`/api/photos/search?q=${encodeURIComponent(term.trim())}&page=${nextPage}`);
       const body = await res.json();
       if (!res.ok) {
-        setError(body.error ?? "Zoeken lukte niet.");
+        setError(say(body.error ?? tx("Zoeken lukte niet.")));
         return;
       }
       setPhotos((prev) => (nextPage === 1 ? body.photos : [...prev, ...body.photos]));
@@ -33,7 +54,7 @@ export default function PhotoPicker({ onPicked }: { onPicked: (key: string) => v
       setPage(nextPage);
       setSearched(true);
     } catch {
-      setError("Zoeken lukte niet. Probeer het opnieuw.");
+      setError(tx("Zoeken lukte niet. Probeer het opnieuw."));
     } finally {
       setSearching(false);
     }
@@ -50,12 +71,12 @@ export default function PhotoPicker({ onPicked }: { onPicked: (key: string) => v
       });
       const body = await res.json();
       if (!res.ok) {
-        setError(body.error ?? "Deze foto kon niet worden toegevoegd.");
+        setError(say(body.error ?? tx("Deze foto kon niet worden toegevoegd.")));
         return;
       }
       onPicked(body.key);
     } catch {
-      setError("Deze foto kon niet worden toegevoegd. Probeer het opnieuw.");
+      setError(tx("Deze foto kon niet worden toegevoegd. Probeer het opnieuw."));
     } finally {
       setPickingId(null);
     }
@@ -75,7 +96,7 @@ export default function PhotoPicker({ onPicked }: { onPicked: (key: string) => v
               search(1);
             }
           }}
-          placeholder="Bijv. energie, tuin, kantoor..."
+          placeholder={tx("Bijv. energie, tuin, kantoor...")}
           maxLength={100}
           className="min-w-0 flex-1 border border-line rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand"
         />
@@ -85,14 +106,14 @@ export default function PhotoPicker({ onPicked }: { onPicked: (key: string) => v
           disabled={searching}
           className="inline-flex shrink-0 items-center justify-center rounded-md border border-line bg-surface px-5 py-2 text-sm font-medium text-ink hover:bg-brandSoft disabled:opacity-60 transition"
         >
-          {searching && page === 1 ? "Zoeken..." : "Zoeken"}
+          {searching && page === 1 ? tx("Zoeken...") : tx("Zoeken")}
         </button>
       </div>
 
       {error && <p className="text-sm text-red-600">{error}</p>}
 
       {searched && photos.length === 0 && !error && (
-        <p className="text-sm text-inkSoft">Geen foto&apos;s gevonden. Probeer een ander (of Engels) zoekwoord.</p>
+        <p className="text-sm text-inkSoft">{tx("Geen foto's gevonden. Probeer een ander (of Engels) zoekwoord.")}</p>
       )}
 
       {photos.length > 0 && (
@@ -104,14 +125,14 @@ export default function PhotoPicker({ onPicked }: { onPicked: (key: string) => v
                 type="button"
                 onClick={() => pick(photo)}
                 disabled={pickingId !== null}
-                title={photo.alt || `Foto van ${photo.photographer}`}
+                title={photo.alt || tx("Foto van {name}", { name: photo.photographer })}
                 className="relative aspect-[4/3] overflow-hidden rounded-md border border-line hover:ring-2 hover:ring-brand focus:outline-none focus:ring-2 focus:ring-brand disabled:cursor-wait"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={photo.thumbUrl} alt={photo.alt} loading="lazy" className="h-full w-full object-cover" />
                 {pickingId === photo.id && (
                   <span className="absolute inset-0 flex items-center justify-center bg-white/70 text-xs font-medium text-ink">
-                    Toevoegen...
+                    {tx("Toevoegen...")}
                   </span>
                 )}
               </button>
@@ -119,7 +140,7 @@ export default function PhotoPicker({ onPicked }: { onPicked: (key: string) => v
           </div>
           <div className="flex items-center justify-between text-xs text-inkSoft">
             <a href="https://pixabay.com/" target="_blank" rel="noopener noreferrer" className="hover:underline">
-              Foto&apos;s van Pixabay
+              {tx("Foto's van Pixabay")}
             </a>
             {photos.length < totalHits && (
               <button
@@ -128,7 +149,7 @@ export default function PhotoPicker({ onPicked }: { onPicked: (key: string) => v
                 disabled={searching}
                 className="text-brand hover:underline disabled:opacity-60"
               >
-                {searching ? "Laden..." : "Meer foto's"}
+                {searching ? tx("Laden...") : tx("Meer foto's")}
               </button>
             )}
           </div>

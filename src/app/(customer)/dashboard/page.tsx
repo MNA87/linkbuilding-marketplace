@@ -9,13 +9,98 @@ import { invoiceSummary, offerSummary, recentOrders, type LinkType, type RecentO
 import { STAGE_DASHED, STAGE_ICON } from "@/lib/customerOrders";
 import { unreadForCustomerWhere } from "@/lib/orderMessages";
 import ClickableRow from "@/components/ClickableRow";
+import { getAppLocale } from "@/lib/i18n/appLocale";
+import { formatEuro, INTL_LOCALE } from "@/lib/i18n/format";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
-const OFFERS: { type: LinkType; title: string; soort: string; desc: string; icon: typeof FileText }[] = [
-  { type: "BLOG_POST", title: "Blog links", soort: "blog", desc: "Redactioneel artikel met jouw link", icon: FileText },
-  { type: "HOMEPAGE_LINK", title: "Homepage links", soort: "homepage", desc: "Jouw link direct op de voorpagina", icon: House },
+const OFFERS: { type: LinkType; title: string; soort: string; desc: { nl: string; en: string }; icon: typeof FileText }[] = [
+  { type: "BLOG_POST", title: "Blog links", soort: "blog", desc: { nl: "Redactioneel artikel met jouw link", en: "Editorial article with your link" }, icon: FileText },
+  { type: "HOMEPAGE_LINK", title: "Homepage links", soort: "homepage", desc: { nl: "Jouw link direct op de voorpagina", en: "Your link right on the front page" }, icon: House },
 ];
+
+const T = {
+  nl: {
+    minAgo: (n: number) => `${n} min geleden`,
+    hoursAgo: (n: number) => `${n} uur geleden`,
+    yesterday: "gisteren",
+    daysAgo: (n: number) => `${n} dagen geleden`,
+    from: "Vanaf",
+    supply: "Lever aan",
+    renew: "Verleng",
+    view: "Bekijk",
+    online: "online",
+    soon: "binnenkort",
+    beingPlaced: "wordt geplaatst",
+    live: "Live plaatsingen",
+    planned: "Ingepland",
+    openInvoices: "Openstaande facturen",
+    invoices: "Facturen",
+    spentIn: (y: number) => `Besteed in ${y}`,
+    cartOne: "1 plaatsing in je winkelmandje",
+    cartMany: (n: number) => `${n} plaatsingen in je winkelmandje`,
+    continue: "Ga verder",
+    newMessages: "Nieuwe berichten",
+    site: "site",
+    sites: "sites",
+    available: "Beschikbaar",
+    viewOffer: "Bekijk aanbod",
+    comingSoon: "Binnenkort beschikbaar",
+    recent: "Recente orders",
+    myOrders: "Mijn orders",
+    order: "Order",
+    date: "Datum",
+    status: "Status",
+    project: "Project",
+    amount: "Bedrag",
+    action: "Actie",
+    open: (d: string) => `${d} openen`,
+    openOrder: (n: number) => `Order ${n} openen`,
+    noOrders: "Je hebt nog geen orders.",
+    browse: "Bekijk het aanbod",
+    overview: "Overzicht",
+  },
+  en: {
+    minAgo: (n: number) => `${n} min ago`,
+    hoursAgo: (n: number) => (n === 1 ? "1 hour ago" : `${n} hours ago`),
+    yesterday: "yesterday",
+    daysAgo: (n: number) => `${n} days ago`,
+    from: "From",
+    supply: "Supply content",
+    renew: "Renew",
+    view: "View",
+    online: "online",
+    soon: "soon",
+    beingPlaced: "being placed",
+    live: "Live placements",
+    planned: "Scheduled",
+    openInvoices: "Open invoices",
+    invoices: "Invoices",
+    spentIn: (y: number) => `Spent in ${y}`,
+    cartOne: "1 placement in your cart",
+    cartMany: (n: number) => `${n} placements in your cart`,
+    continue: "Continue",
+    newMessages: "New messages",
+    site: "site",
+    sites: "sites",
+    available: "Available",
+    viewOffer: "View offer",
+    comingSoon: "Coming soon",
+    recent: "Recent orders",
+    myOrders: "My orders",
+    order: "Order",
+    date: "Date",
+    status: "Status",
+    project: "Project",
+    amount: "Amount",
+    action: "Action",
+    open: (d: string) => `Open ${d}`,
+    openOrder: (n: number) => `Open order ${n}`,
+    noOrders: "You have no orders yet.",
+    browse: "Browse the offer",
+    overview: "Overview",
+  },
+};
 
 export default async function CustomerDashboardPage() {
   const session = await getServerSession(authOptions);
@@ -23,10 +108,12 @@ export default async function CustomerDashboardPage() {
   if (!session) redirect("/login");
   const customerId = session.user.id;
   const now = new Date();
+  const locale = await getAppLocale();
+  const t = T[locale];
 
   const [offer, recent, invoices, liveCount, plannedCount, unread, company, cartCount] = await Promise.all([
     offerSummary(session.user.companyId),
-    recentOrders(customerId, 4),
+    recentOrders(customerId, 4, locale),
     invoiceSummary(session.user.companyId),
     // Live plaatsingen.
     prisma.orderItem.count({
@@ -70,10 +157,10 @@ export default async function CustomerDashboardPage() {
   // al nieuw-naar-oud gesorteerd), met één klik naar de chat van die order.
   const ago = (d: Date) => {
     const s = Math.max(0, Math.floor((now.getTime() - d.getTime()) / 1000));
-    if (s < 3600) return `${Math.max(1, Math.floor(s / 60))} min geleden`;
-    if (s < 86_400) return `${Math.floor(s / 3600)} uur geleden`;
+    if (s < 3600) return t.minAgo(Math.max(1, Math.floor(s / 60)));
+    if (s < 86_400) return t.hoursAgo(Math.floor(s / 3600));
     const days = Math.floor(s / 86_400);
-    return days === 1 ? "gisteren" : `${days} dagen geleden`;
+    return days === 1 ? t.yesterday : t.daysAgo(days);
   };
   const seenMsg = new Set<string>();
   const messages = unread
@@ -88,11 +175,15 @@ export default async function CustomerDashboardPage() {
     }));
 
   // Helpers.
-  const fromLabel = (p: { toNumber(): number } | null) => (p ? `vanaf €${Math.round(p.toNumber())}` : null);
-  const euro2 = (d: { toFixed(n: number): string }) => `€${d.toFixed(2).replace(".", ",")}`;
-  const euroRound = (d: { toNumber(): number }) => `€${Math.round(d.toNumber()).toLocaleString("nl-NL")}`;
+  // Nederlands zoals het was ("€1.242", "€12,50"); Engels "€1,242" en "€12.50".
+  const euroWhole = (n: number) => (locale === "nl" ? `€${Math.round(n).toLocaleString("nl-NL")}` : formatEuro(Math.round(n), "en", { decimals: false }));
+  const fromLabel = (p: { toNumber(): number } | null) => (p ? `${t.from} ${euroWhole(p.toNumber())}` : null);
+  const euro2 = (d: { toNumber(): number; toFixed(n: number): string }) =>
+    locale === "nl" ? `€${d.toFixed(2).replace(".", ",")}` : formatEuro(d.toNumber(), "en");
+  const euroRound = (d: { toNumber(): number }) => euroWhole(d.toNumber());
+  const dateLocale = INTL_LOCALE[locale];
   const orderDay = (d: Date) =>
-    `${d.toLocaleDateString("nl-NL", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Amsterdam" })} · ${d.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Amsterdam" })}`;
+    `${d.toLocaleDateString(dateLocale, { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Amsterdam" })} · ${d.toLocaleTimeString(dateLocale, { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Amsterdam" })}`;
 
   // Stijl: titels serif zoals de marktplaats; sectiekoppen in strak sans-
   // kapitaal; grijze kopregel + zachte haarlijntjes (geen zware scheidingen).
@@ -125,23 +216,23 @@ export default async function CustomerDashboardPage() {
   );
   // De volgende stap voor deze order.
   const Action = ({ o }: { o: RecentOrder }) => {
-    if (o.needsContent) return <Link href={`/dashboard/orders/${o.id}`} className={BTN_WARN}><Upload size={14} /> Lever aan</Link>;
-    if (o.stage === "verloopt") return <Link href={`/dashboard/orders/${o.id}`} className={BTN}><RefreshCw size={14} /> Verleng</Link>;
+    if (o.needsContent) return <Link href={`/dashboard/orders/${o.id}`} className={BTN_WARN}><Upload size={14} /> {t.supply}</Link>;
+    if (o.stage === "verloopt") return <Link href={`/dashboard/orders/${o.id}`} className={BTN}><RefreshCw size={14} /> {t.renew}</Link>;
     if (o.stage === "live") return o.liveUrl
-      ? <a href={o.liveUrl} target="_blank" rel="noopener noreferrer" className={BTN}><ExternalLink size={13} /> Bekijk</a>
-      : <span className={INFO}>online</span>;
-    if (o.stage === "ingepland") return <span className={INFO}><Calendar size={13} /> {o.plannedLabel ?? "binnenkort"}</span>;
-    if (o.stage === "behandeling") return <span className={INFO}><Clock size={13} /> wordt geplaatst</span>;
+      ? <a href={o.liveUrl} target="_blank" rel="noopener noreferrer" className={BTN}><ExternalLink size={13} /> {t.view}</a>
+      : <span className={INFO}>{t.online}</span>;
+    if (o.stage === "ingepland") return <span className={INFO}><Calendar size={13} /> {o.plannedLabel ?? t.soon}</span>;
+    if (o.stage === "behandeling") return <span className={INFO}><Clock size={13} /> {t.beingPlaced}</span>;
     return null;
   };
 
   const stats = [
-    { href: "/dashboard/orders?tab=live", label: "Live plaatsingen", value: String(liveCount), zero: liveCount === 0, danger: false },
-    { href: "/dashboard/orders?tab=ingepland", label: "Ingepland", value: String(plannedCount), zero: plannedCount === 0, danger: false },
+    { href: "/dashboard/orders?tab=live", label: t.live, value: String(liveCount), zero: liveCount === 0, danger: false },
+    { href: "/dashboard/orders?tab=ingepland", label: t.planned, value: String(plannedCount), zero: plannedCount === 0, danger: false },
     onAccount
-      ? { href: "/dashboard/invoices", label: "Openstaande facturen", value: invoices.openCount > 0 ? euro2(invoices.openAmount) : "€0", zero: invoices.openCount === 0, danger: invoices.overdue }
-      : { href: "/dashboard/invoices", label: "Facturen", value: String(invoices.countThisYear), zero: invoices.countThisYear === 0, danger: false },
-    { href: "/dashboard/invoices", label: `Besteed in ${now.getFullYear()}`, value: euroRound(invoices.spentThisYear), zero: invoices.spentThisYear.toNumber() === 0, danger: false },
+      ? { href: "/dashboard/invoices", label: t.openInvoices, value: invoices.openCount > 0 ? euro2(invoices.openAmount) : euroWhole(0), zero: invoices.openCount === 0, danger: invoices.overdue }
+      : { href: "/dashboard/invoices", label: t.invoices, value: String(invoices.countThisYear), zero: invoices.countThisYear === 0, danger: false },
+    { href: "/dashboard/invoices", label: t.spentIn(now.getFullYear()), value: euroRound(invoices.spentThisYear), zero: invoices.spentThisYear.toNumber() === 0, danger: false },
   ];
 
   return (
@@ -156,14 +247,14 @@ export default async function CustomerDashboardPage() {
           <div className="flex min-w-0 items-center gap-3 text-amber-900 sm:flex-1">
             <ShoppingCart size={18} className="hidden shrink-0 text-amber-800 sm:block" />
             <span className="font-semibold">
-              {cartCount === 1 ? "1 plaatsing in je winkelmandje" : `${cartCount} plaatsingen in je winkelmandje`}
+              {cartCount === 1 ? t.cartOne : t.cartMany(cartCount)}
             </span>
           </div>
           <Link
             href="/dashboard/marketplace"
             className="inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[var(--btn-pay-bg)] px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90"
           >
-            Ga verder <ArrowRight size={15} />
+            {t.continue} <ArrowRight size={15} />
           </Link>
         </div>
       )}
@@ -171,7 +262,7 @@ export default async function CustomerDashboardPage() {
       {/* Nieuwe berichten — één klik naar de chat van de order. */}
       {messages.length > 0 && (
         <>
-          <h2 className={`${EYEH} mb-3 mt-6`}>Nieuwe berichten</h2>
+          <h2 className={`${EYEH} mb-3 mt-6`}>{t.newMessages}</h2>
           <div className="overflow-hidden rounded-xl border border-line bg-surface">
             {messages.map((m) => (
               <Link
@@ -209,23 +300,23 @@ export default async function CustomerDashboardPage() {
                         groene actieknop te botsen. */}
                     <div className="flex w-[84px] shrink-0 flex-col items-center justify-center bg-[#f1f4f8] leading-none text-[#5d6b7d]">
                       <span className="text-[26px] font-extrabold">{summary.sites}</span>
-                      <span className="mt-1 text-[9.5px] font-bold uppercase tracking-wide">{summary.sites === 1 ? "site" : "sites"}</span>
+                      <span className="mt-1 text-[9.5px] font-bold uppercase tracking-wide">{summary.sites === 1 ? t.site : t.sites}</span>
                     </div>
                     <div className="flex min-w-0 flex-1 flex-col items-start gap-2.5 border-l border-line p-4 sm:flex-row sm:items-center sm:gap-3">
                       <div className="min-w-0">
-                        <div className="text-sm font-bold text-ink">{from ? `${from.charAt(0).toUpperCase()}${from.slice(1)}` : "Beschikbaar"}</div>
-                        <div className="text-[12.5px] text-inkSoft">{o.desc}</div>
+                        <div className="text-sm font-bold text-ink">{from ?? t.available}</div>
+                        <div className="text-[12.5px] text-inkSoft">{o.desc[locale]}</div>
                       </div>
                       <Link
                         href={`/dashboard/marketplace?soort=${o.soort}`}
                         className="inline-flex w-full shrink-0 items-center justify-center whitespace-nowrap rounded-lg bg-[var(--btn-pay-bg)] px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90 sm:ml-auto sm:w-auto"
                       >
-                        Bekijk aanbod
+                        {t.viewOffer}
                       </Link>
                     </div>
                   </>
                 ) : (
-                  <div className="p-4 text-[13px] text-inkSoft">Binnenkort beschikbaar</div>
+                  <div className="p-4 text-[13px] text-inkSoft">{t.comingSoon}</div>
                 )}
               </div>
             </div>
@@ -235,8 +326,8 @@ export default async function CustomerDashboardPage() {
 
       {/* 2. Recente orders (marktplaats-tabel) + overzicht. */}
       <div className="mb-3 mt-7 flex items-center justify-between gap-2">
-        <h2 className={EYEH}>Recente orders</h2>
-        <Link href="/dashboard/orders" className={EYELINK}>Mijn orders <ArrowRight size={13} /></Link>
+        <h2 className={EYEH}>{t.recent}</h2>
+        <Link href="/dashboard/orders" className={EYELINK}>{t.myOrders} <ArrowRight size={13} /></Link>
       </div>
       {recent.length > 0 ? (
         <>
@@ -244,13 +335,13 @@ export default async function CustomerDashboardPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr>
-                  <th className={`${TH} w-[7%]`}>Order</th>
-                  <th className={`${TH} w-[16%]`}>Datum</th>
+                  <th className={`${TH} w-[7%]`}>{t.order}</th>
+                  <th className={`${TH} w-[16%]`}>{t.date}</th>
                   <th className={`${TH} w-[14%]`}>Site</th>
-                  <th className={`${TH} w-[18%]`}>Status</th>
-                  <th className={`${TH} w-[18%]`}>Project</th>
-                  <th className={`${THR} w-[9%]`}>Bedrag</th>
-                  <th className={`${TH} text-center w-[18%]`}>Actie</th>
+                  <th className={`${TH} w-[18%]`}>{t.status}</th>
+                  <th className={`${TH} w-[18%]`}>{t.project}</th>
+                  <th className={`${THR} w-[9%]`}>{t.amount}</th>
+                  <th className={`${TH} text-center w-[18%]`}>{t.action}</th>
                 </tr>
               </thead>
               <tbody>
@@ -275,7 +366,7 @@ export default async function CustomerDashboardPage() {
                     </td>
                     <td className={TD}><StatusPill o={o} /></td>
                     <td className={TD}><ProjectChip name={o.project} /></td>
-                    <td className={`${TD} text-right tabular-nums text-[13px] text-inkSoft whitespace-nowrap`}>€{Math.round(o.amount).toLocaleString("nl-NL")}</td>
+                    <td className={`${TD} text-right tabular-nums text-[13px] text-inkSoft whitespace-nowrap`}>{euroWhole(o.amount)}</td>
                     <td className={`${TD} text-center`}><Action o={o} /></td>
                   </ClickableRow>
                   );
@@ -289,9 +380,9 @@ export default async function CustomerDashboardPage() {
               return (
               <div key={o.id} className="relative flex flex-col gap-2 rounded-xl border border-line bg-surface p-3.5">
                 {live ? (
-                  <a href={o.liveUrl!} target="_blank" rel="noopener noreferrer" className="absolute inset-0 rounded-xl" aria-label={`${o.domain} openen`} />
+                  <a href={o.liveUrl!} target="_blank" rel="noopener noreferrer" className="absolute inset-0 rounded-xl" aria-label={t.open(o.domain)} />
                 ) : (
-                  <Link href={`/dashboard/orders/${o.id}`} className="absolute inset-0 rounded-xl" aria-label={`Order ${o.orderNumber} openen`} />
+                  <Link href={`/dashboard/orders/${o.id}`} className="absolute inset-0 rounded-xl" aria-label={t.openOrder(o.orderNumber)} />
                 )}
                 <div className="flex items-baseline justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-2">
@@ -300,7 +391,7 @@ export default async function CustomerDashboardPage() {
                       <span className="shrink-0 whitespace-nowrap rounded-md border border-line bg-gray-100 px-1.5 py-0.5 text-[11px] text-ink/70">+{o.extra}</span>
                     )}
                   </div>
-                  <span className="shrink-0 whitespace-nowrap text-[13px] tabular-nums text-inkSoft">€{Math.round(o.amount).toLocaleString("nl-NL")}</span>
+                  <span className="shrink-0 whitespace-nowrap text-[13px] tabular-nums text-inkSoft">{euroWhole(o.amount)}</span>
                 </div>
                 <div className="text-[11.5px] text-gray-400">
                   #{o.orderNumber} · {orderDay(o.date)}{o.project !== "—" ? ` · ${o.project}` : ""}
@@ -316,16 +407,16 @@ export default async function CustomerDashboardPage() {
         </>
       ) : (
           <div className="rounded-xl border border-line bg-surface px-5 py-8 text-sm text-inkSoft">
-            Je hebt nog geen orders.{" "}
+            {t.noOrders}{" "}
             <Link href="/dashboard/marketplace" className="font-semibold text-[var(--btn-pay-bg)] hover:underline">
-              Bekijk het aanbod
+              {t.browse}
             </Link>
             .
           </div>
         )}
 
       {/* 3. Overzicht — compacte strip onder de orders. */}
-      <h2 className={`${EYEH} mb-3 mt-7`}>Overzicht</h2>
+      <h2 className={`${EYEH} mb-3 mt-7`}>{t.overview}</h2>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {stats.map((s) => (
           <Link key={s.label} href={s.href} className="rounded-xl border border-line bg-surface px-4 py-3.5 transition-colors hover:border-[var(--btn-pay-bg)]">

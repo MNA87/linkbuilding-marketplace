@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
+import { useAppLocale } from "@/components/AppLocale";
 
 // One link of an order: its header line always visible, the whole article
 // (and renewing) folded away until clicked. `focus` opens it and scrolls to
@@ -18,6 +19,7 @@ export default function LinkBlock({
   focus: boolean;
 }) {
   const [open, setOpen] = useState(focus);
+  const en = useAppLocale() === "en";
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -39,7 +41,7 @@ export default function LinkBlock({
             type="button"
             onClick={() => setOpen((o) => !o)}
             aria-expanded={open}
-            aria-label={open ? "Inklappen" : "Openklappen"}
+            aria-label={open ? (en ? "Collapse" : "Inklappen") : en ? "Expand" : "Openklappen"}
             className="shrink-0 rounded-md p-1 text-inkSoft hover:bg-gray-100 hover:text-ink"
           >
             <ChevronDown size={18} className={`transition-transform ${open ? "rotate-180" : ""}`} />
