@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { sendOrderPublishedEmail } from "@/lib/email";
 import { knowsPlatform } from "@/lib/onlineAccount";
+import type { Locale } from "@/lib/i18n/locale";
 
 // The links of one order that go live together (in one sync of the site's
 // plugin) share one "staat live" mail; a link that follows later — e.g. on
@@ -10,16 +11,20 @@ export const LIVE_MAIL_WAIT_MS = 90_000;
 
 const CLOSED = ["NEW", "CANCELLED", "REJECTED", "REFUND_REQUESTED"] as const;
 
-const nlDay = (d: Date) =>
-  d.toLocaleDateString("nl-NL", { day: "numeric", month: "long", timeZone: "Europe/Amsterdam" });
+const dayIn = (d: Date, locale: Locale) =>
+  d.toLocaleDateString(locale === "en" ? "en-GB" : "nl-NL", { day: "numeric", month: "long", timeZone: "Europe/Amsterdam" });
 
 // "Nog te gaan": the order's links that aren't live yet, for the mail.
 export function stillToCome(
   items: { domain: string; publishAt: Date | null }[],
-  now = new Date()
+  now = new Date(),
+  locale: Locale = "nl"
 ): string[] {
+  const en = locale === "en";
   return items.map((i) =>
-    i.publishAt && i.publishAt > now ? `${i.domain} komt online op ${nlDay(i.publishAt)}` : `${i.domain} volgt binnenkort`
+    i.publishAt && i.publishAt > now
+      ? `${i.domain} ${en ? "goes online on" : "komt online op"} ${dayIn(i.publishAt, locale)}`
+      : `${i.domain} ${en ? "follows soon" : "volgt binnenkort"}`
   );
 }
 
@@ -65,8 +70,10 @@ export async function sendLiveMails(now = new Date()): Promise<number> {
       placements.map((p) => ({ domain: p.orderItem.websiteProduct.website.domain, liveUrl: p.liveUrl! })),
       stillToCome(
         notYet.map((i) => ({ domain: i.websiteProduct.website.domain, publishAt: i.publishAt })),
-        now
-      )
+        now,
+        order.customer.locale === "en" ? "en" : "nl"
+      ),
+      order.customer.locale === "en" ? "en" : "nl"
     );
     sent++;
   }

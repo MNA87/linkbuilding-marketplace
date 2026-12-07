@@ -42,16 +42,26 @@ wat jij kiest. Afgeronde punten mogen hieruit (of naar "Gedaan").
   eventueel een importfunctie (CSV) in de marktplaats. Goed verkoopargument
   voor bureaus; mooi voor de Engelse markt.
 
-- [ ] **Engelse versie, fase 2b/2c: mails en leveranciers.** Het
-  klantplatform is Engels (fase 2a, zie "Gedaan"). Nog: de 28 mails in de taal
-  van de gebruiker (`User.locale` staat klaar; Engelse standaardteksten +
-  English-tab in Admin → E-mails), de leveranciersomgeving, Engelse
-  schermafbeeldingen op /en (nu tonen ze het Nederlandse platform) en
+- [ ] **Engelse versie, fase 2c: leveranciers.** Klantplatform (2a) en
+  mails (2b) zijn Engels, zie "Gedaan". Nog: de leveranciersomgeving,
+  Engelse schermafbeeldingen op /en (nu tonen ze het Nederlandse platform) en
   eventueel een Engelse blog. Ook nog: nichenamen/onderwerpen (database)
-  hebben geen Engelse naam; facturen (pdf) blijven Nederlands. Schatting
-  mails ± 2 werkdagen, leveranciers ± 1 werkdag.
+  hebben geen Engelse naam; facturen (pdf) blijven Nederlands; mails aan
+  admins blijven Nederlands. Schatting leveranciers ± 1 werkdag.
 
 ## Gedaan (recent)
+
+- **Engelse mails, fase 2b (dec).** Elke automatische mail gaat in de taal
+  van de ontvanger (`User.locale`, ook via het nog te bevestigen adres;
+  verzamelfactuur volgt de klant, ook naar een apart factuuradres).
+  Engelse standaardteksten in `src/lib/emailTemplates.en.ts` (zelfde
+  {{velden}}, bewaakt door `emailTemplates.en.test.ts`); layout en voettekst
+  Engels (links naar /en/privacy en /en/terms); datums, bedragen, "nog te
+  gaan" en de naam van de pdf-bijlage per taal. Admin → E-mails heeft een
+  tabblad English; Engelse aanpassingen staan apart (`EmailTemplate` met
+  sleutel `en:<mail>`) en laten de Nederlandse ongemoeid. Tegelijk opgelost:
+  7 van de 17 mails (o.a. uitnodiging, account op slot, berichten,
+  facturen) konden in de editor niet worden opgeslagen.
 
 - **Engels klantplatform, fase 2a (nov).** Taalkeuze Nederlands/English in
   het accountmenu (desktop en mobiel), bewaard per gebruiker (`User.locale`,

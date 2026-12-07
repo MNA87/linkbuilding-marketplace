@@ -1,6 +1,11 @@
 import { Resend } from "resend";
 import { prisma } from "@/lib/prisma";
 import { emailLayout, emailSenderFrom } from "@/lib/emailLayout";
+import { EMAIL_TEMPLATES_EN } from "@/lib/emailTemplates.en";
+import { storedTemplateKey, type EmailTemplateKey } from "@/lib/emailTemplateKeys";
+import type { Locale } from "@/lib/i18n/locale";
+
+export type { EmailTemplateKey } from "@/lib/emailTemplateKeys";
 
 let _resend: Resend | null = null;
 
@@ -28,11 +33,14 @@ async function sendSafely(params: {
   html: string;
   attachments?: { filename: string; content: Buffer }[];
   replyTo?: string;
+  // De taal van de ontvanger (layout en voettekst); standaard Nederlands.
+  locale?: Locale;
 }): Promise<boolean> {
   try {
     const resend = getResend();
     const html = await wrapInLayout(params);
-    const { error } = await resend.emails.send({ from: FROM, ...params, html });
+    const { locale: _locale, ...mail } = params;
+    const { error } = await resend.emails.send({ from: FROM, ...mail, html });
     if (error) {
       console.error(`Kon e-mail "${params.subject}" niet versturen naar ${params.to}`, error);
       return false;
@@ -47,7 +55,7 @@ async function sendSafely(params: {
 // The card with the name above it and the sender's address below it
 // (src/lib/emailLayout.ts); the address comes from Admin → Instellingen →
 // Bedrijfsgegevens.
-async function wrapInLayout({ to, subject, html }: { to: string; subject: string; html: string }) {
+async function wrapInLayout({ to, subject, html, locale = "nl" }: { to: string; subject: string; html: string; locale?: Locale }) {
   const settings = await prisma.siteSettings.findUnique({ where: { id: 1 } }).catch(() => null);
   return emailLayout({
     body: html,
@@ -55,27 +63,21 @@ async function wrapInLayout({ to, subject, html }: { to: string; subject: string
     to,
     appUrl: process.env.NEXTAUTH_URL ?? "http://localhost:3000",
     sender: emailSenderFrom(settings),
+    locale,
   });
 }
 
-export type EmailTemplateKey =
-  | "verification"
-  | "password_reset"
-  | "account_exists"
-  | "invite"
-  | "order_confirmation"
-  | "new_order_notification"
-  | "order_published"
-  | "placement_expiring"
-  | "content_reminder"
-  | "email_change"
-  | "email_changed"
-  | "password_changed"
-  | "admin_login"
-  | "account_locked"
-  | "new_message"
-  | "collective_invoice"
-  | "invoice_reminder";
+// De taal van wie de mail krijgt: de keuze van die gebruiker (User.locale),
+// ook als het adres nog op bevestiging wacht (pendingEmail). Geen gebruiker
+// bij dit adres (bv. een apart factuuradres): Nederlands, tenzij de
+// verzender de taal meegeeft.
+export async function recipientLocale(to: string, known?: Locale): Promise<Locale> {
+  if (known) return known;
+  const user = await prisma.user
+    .findFirst({ where: { OR: [{ email: to }, { pendingEmail: to }] }, select: { locale: true } })
+    .catch(() => null);
+  return user?.locale === "en" ? "en" : "nl";
+}
 
 // The fixed set of outgoing emails an admin can override the text of from
 // Admin -> E-mails, and the {{placeholder}} variables each one fills in.
@@ -277,35 +279,63 @@ export const EMAIL_TEMPLATES: Record<
   },
 };
 
+// Bedrag zonder euroteken ("1234.50" of "1.234,50" in) in de notatie van de
+// taal: "1.234,50" of "1,234.50". Wat geen getal is, blijft zoals het is.
+export function mailAmount(amount: string, locale: Locale): string {
+  const n = Number(amount.includes(",") ? amount.replace(/\./g, "").replace(",", ".") : amount);
+  if (!Number.isFinite(n)) return amount;
+  return n.toLocaleString(locale === "en" ? "en-GB" : "nl-NL", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+// Een datum in de taal van de ontvanger. "short": "4-1-2027" (zoals altijd in
+// het Nederlands) of "4 Jan 2027"; "long": "4 januari 2027" of "4 January 2027".
+export function mailDate(d: Date, locale: Locale, style: "short" | "long" = "short"): string {
+  const timeZone = "Europe/Amsterdam";
+  if (style === "short" && locale === "nl") return d.toLocaleDateString("nl-NL", { timeZone });
+  return d.toLocaleDateString(locale === "en" ? "en-GB" : "nl-NL", {
+    day: "numeric",
+    month: style === "long" ? "long" : "short",
+    year: "numeric",
+    timeZone,
+  });
+}
+
 function substitute(text: string, vars: Record<string, string>): string {
   return text.replace(/\{\{(\w+)\}\}/g, (match, key: string) => vars[key] ?? match);
 }
 
-async function renderTemplate(key: EmailTemplateKey, vars: Record<string, string>) {
-  const override = await prisma.emailTemplate.findUnique({ where: { key } });
-  const base = override ?? EMAIL_TEMPLATES[key];
+// Een aanpassing uit Admin → E-mails gaat voor; Engels heeft eigen
+// aanpassingen ("en:<sleutel>") en anders de Engelse standaardtekst.
+async function renderTemplate(key: EmailTemplateKey, vars: Record<string, string>, locale: Locale = "nl") {
+  const override = await prisma.emailTemplate.findUnique({ where: { key: storedTemplateKey(key, locale) } });
+  const base = override ?? (locale === "en" ? EMAIL_TEMPLATES_EN[key] : EMAIL_TEMPLATES[key]);
   return { subject: substitute(base.subject, vars), html: substitute(base.bodyHtml, vars) };
 }
 
-export async function sendVerificationEmail(to: string, name: string, verifyUrl: string) {
-  const firstName = escapeHtml(name.trim().split(/\s+/)[0] || "daar");
-  const { subject, html } = await renderTemplate("verification", { firstName, verifyUrl });
-  await sendSafely({ to, subject, html });
+export async function sendVerificationEmail(to: string, name: string, verifyUrl: string, known?: Locale) {
+  const locale = await recipientLocale(to, known);
+  const firstName = escapeHtml(name.trim().split(/\s+/)[0] || (locale === "en" ? "there" : "daar"));
+  const { subject, html } = await renderTemplate("verification", { firstName, verifyUrl }, locale);
+  await sendSafely({ to, subject, html, locale });
 }
 
-export async function sendEmailChangeEmail(to: string, confirmUrl: string) {
-  const { subject, html } = await renderTemplate("email_change", { newEmail: escapeHtml(to), confirmUrl });
-  await sendSafely({ to, subject, html });
+export async function sendEmailChangeEmail(to: string, confirmUrl: string, known?: Locale) {
+  const locale = await recipientLocale(to, known);
+  const { subject, html } = await renderTemplate("email_change", { newEmail: escapeHtml(to), confirmUrl }, locale);
+  await sendSafely({ to, subject, html, locale });
 }
 
-export async function sendEmailChangedEmail(to: string, newEmail: string) {
-  const { subject, html } = await renderTemplate("email_changed", { newEmail: escapeHtml(newEmail) });
-  await sendSafely({ to, subject, html });
+export async function sendEmailChangedEmail(to: string, newEmail: string, known?: Locale) {
+  // Naar het oude adres: de gebruiker heet nu het nieuwe.
+  const locale = known ?? (await recipientLocale(newEmail));
+  const { subject, html } = await renderTemplate("email_changed", { newEmail: escapeHtml(newEmail) }, locale);
+  await sendSafely({ to, subject, html, locale });
 }
 
 export async function sendPasswordChangedEmail(to: string) {
-  const { subject, html } = await renderTemplate("password_changed", {});
-  await sendSafely({ to, subject, html });
+  const locale = await recipientLocale(to);
+  const { subject, html } = await renderTemplate("password_changed", {}, locale);
+  await sendSafely({ to, subject, html, locale });
 }
 
 export async function sendAdminLoginEmail(
@@ -322,8 +352,9 @@ export async function sendAdminLoginEmail(
 }
 
 export async function sendAccountLockedEmail(to: string, minutes: number, resetUrl: string) {
-  const { subject, html } = await renderTemplate("account_locked", { minutes: String(minutes), resetUrl });
-  await sendSafely({ to, subject, html });
+  const locale = await recipientLocale(to);
+  const { subject, html } = await renderTemplate("account_locked", { minutes: String(minutes), resetUrl }, locale);
+  await sendSafely({ to, subject, html, locale });
 }
 
 export async function sendPasswordResetEmail(
@@ -331,17 +362,20 @@ export async function sendPasswordResetEmail(
   resetUrl: string,
   kind: "password_reset" | "account_exists" = "password_reset"
 ) {
-  const { subject, html } = await renderTemplate(kind, { resetUrl });
-  await sendSafely({ to, subject, html });
+  const locale = await recipientLocale(to);
+  const { subject, html } = await renderTemplate(kind, { resetUrl }, locale);
+  await sendSafely({ to, subject, html, locale });
 }
 
 // The invitation to order online; hasOrders adds that their orders are in
 // there already (only when that's so).
 export async function sendInviteEmail(to: string, name: string, inviteUrl: string, hasOrders: boolean) {
-  const firstName = escapeHtml(name.trim().split(/\s+/)[0] || "daar");
-  const ordersHtml = hasOrders ? " Je bestellingen bij ons staan er al in." : "";
-  const { subject, html } = await renderTemplate("invite", { firstName, ordersHtml, inviteUrl });
-  return sendSafely({ to, subject, html });
+  const locale = await recipientLocale(to);
+  const en = locale === "en";
+  const firstName = escapeHtml(name.trim().split(/\s+/)[0] || (en ? "there" : "daar"));
+  const ordersHtml = hasOrders ? (en ? " Your orders with us are already in it." : " Je bestellingen bij ons staan er al in.") : "";
+  const { subject, html } = await renderTemplate("invite", { firstName, ordersHtml, inviteUrl }, locale);
+  return sendSafely({ to, subject, html, locale });
 }
 
 // toFill: the sites still waiting for the customer's content (paid before
@@ -354,15 +388,24 @@ export async function sendOrderConfirmationEmail(
   toFill: string[] = []
 ) {
   const appUrl = process.env.NEXTAUTH_URL ?? "http://localhost:3000";
-  const { subject, html } = await renderTemplate("order_confirmation", {
-    domain,
-    amount,
-    orderUrl: `${appUrl}/dashboard/orders/${orderId}`,
-    contentNoteHtml: toFill.length
-      ? `<p>Nog aan te leveren: <strong>${escapeHtml(toFill.join(", "))}</strong>. Vul het in via je order, dan gaan we ermee aan de slag.</p>`
-      : "",
-  });
-  await sendSafely({ to, subject, html });
+  const locale = await recipientLocale(to);
+  const en = locale === "en";
+  const fill = escapeHtml(toFill.join(", "));
+  const { subject, html } = await renderTemplate(
+    "order_confirmation",
+    {
+      domain,
+      amount: mailAmount(amount, locale),
+      orderUrl: `${appUrl}/dashboard/orders/${orderId}`,
+      contentNoteHtml: toFill.length
+        ? en
+          ? `<p>Still to supply: <strong>${fill}</strong>. Fill it in via your order and we will get to work on it.</p>`
+          : `<p>Nog aan te leveren: <strong>${fill}</strong>. Vul het in via je order, dan gaan we ermee aan de slag.</p>`
+        : "",
+    },
+    locale
+  );
+  await sendSafely({ to, subject, html, locale });
 }
 
 export async function sendOrderPublishedEmail(
@@ -370,57 +413,70 @@ export async function sendOrderPublishedEmail(
   orderId: string,
   liveLinks: { domain: string; liveUrl: string }[],
   // The order's links that follow later, e.g. "a2f.nl komt online op 5 oktober".
-  stillToCome: string[] = []
+  stillToCome: string[] = [],
+  known?: Locale
 ) {
   const appUrl = process.env.NEXTAUTH_URL ?? "http://localhost:3000";
   const liveLinksHtml = liveLinks
     .map((l) => `<li><strong>${l.domain}</strong>: <a href="${l.liveUrl}">${l.liveUrl}</a></li>`)
     .join("");
-  const { subject, html } = await renderTemplate("order_published", {
-    liveLinksHtml,
-    stillToComeHtml: stillToCome.length
-      ? `<p>Nog te gaan:</p><ul>${stillToCome.map((s) => `<li>${escapeHtml(s)}</li>`).join("")}</ul>`
-      : "",
-    orderUrl: `${appUrl}/dashboard/orders/${orderId}`,
-  });
-  await sendSafely({ to, subject, html });
+  const locale = await recipientLocale(to, known);
+  const { subject, html } = await renderTemplate(
+    "order_published",
+    {
+      liveLinksHtml,
+      stillToComeHtml: stillToCome.length
+        ? `<p>${locale === "en" ? "Still to come:" : "Nog te gaan:"}</p><ul>${stillToCome.map((s) => `<li>${escapeHtml(s)}</li>`).join("")}</ul>`
+        : "",
+      orderUrl: `${appUrl}/dashboard/orders/${orderId}`,
+    },
+    locale
+  );
+  await sendSafely({ to, subject, html, locale });
 }
 
 export async function sendNewOrderNotificationEmail(to: string, domain: string, amount: string) {
   const appUrl = process.env.NEXTAUTH_URL ?? "http://localhost:3000";
-  const { subject, html } = await renderTemplate("new_order_notification", {
-    domain,
-    amount,
-    ordersUrl: `${appUrl}/supplier/orders`,
-  });
-  await sendSafely({ to, subject, html });
+  const locale = await recipientLocale(to);
+  const { subject, html } = await renderTemplate(
+    "new_order_notification",
+    { domain, amount: mailAmount(amount, locale), ordersUrl: `${appUrl}/supplier/orders` },
+    locale
+  );
+  await sendSafely({ to, subject, html, locale });
 }
 
 export async function sendContentReminderEmail(to: string, orderNumber: number, domains: string[], fillPath: string) {
   const appUrl = process.env.NEXTAUTH_URL ?? "http://localhost:3000";
-  const { subject, html } = await renderTemplate("content_reminder", {
-    domains: escapeHtml(domains.join(", ")),
-    orderNumber: String(orderNumber),
-    fillUrl: `${appUrl}${fillPath}`,
-  });
-  await sendSafely({ to, subject, html });
+  const locale = await recipientLocale(to);
+  const { subject, html } = await renderTemplate(
+    "content_reminder",
+    { domains: escapeHtml(domains.join(", ")), orderNumber: String(orderNumber), fillUrl: `${appUrl}${fillPath}` },
+    locale
+  );
+  await sendSafely({ to, subject, html, locale });
 }
 
 export async function sendPlacementExpiringEmail(
   to: string,
   domain: string,
   liveUrl: string,
-  expiresOn: string,
+  expiresAt: Date,
   orderItemId: string
 ) {
   const appUrl = process.env.NEXTAUTH_URL ?? "http://localhost:3000";
-  const { subject, html } = await renderTemplate("placement_expiring", {
-    domain,
-    liveUrl,
-    expiresOn,
-    renewUrl: `${appUrl}/dashboard/orders/link/${orderItemId}`,
-  });
-  await sendSafely({ to, subject, html });
+  const locale = await recipientLocale(to);
+  const { subject, html } = await renderTemplate(
+    "placement_expiring",
+    {
+      domain,
+      liveUrl,
+      expiresOn: mailDate(expiresAt, locale),
+      renewUrl: `${appUrl}/dashboard/orders/link/${orderItemId}`,
+    },
+    locale
+  );
+  await sendSafely({ to, subject, html, locale });
 }
 
 // A warning about the platform itself (e.g. no recent database backup) to an
@@ -459,12 +515,13 @@ function messageHtml(message: string) {
 // To the customer: we answered about their order.
 export async function sendNewMessageEmail(to: string, orderNumber: number, orderId: string, message: string) {
   const appUrl = process.env.NEXTAUTH_URL ?? "http://localhost:3000";
-  const { subject, html } = await renderTemplate("new_message", {
-    orderNumber: String(orderNumber),
-    messageHtml: messageHtml(message),
-    orderUrl: `${appUrl}/dashboard/orders/${orderId}`,
-  });
-  await sendSafely({ to, subject, html });
+  const locale = await recipientLocale(to);
+  const { subject, html } = await renderTemplate(
+    "new_message",
+    { orderNumber: String(orderNumber), messageHtml: messageHtml(message), orderUrl: `${appUrl}/dashboard/orders/${orderId}` },
+    locale
+  );
+  await sendSafely({ to, subject, html, locale });
 }
 
 // To the admins: a customer sent a message about an order.
@@ -523,22 +580,30 @@ export async function sendCollectiveInvoiceEmail(
   kind: "collective_invoice" | "invoice_reminder",
   to: string,
   vars: { invoiceNumber: string; period: string; amount: string; dueDate: string; iban: string },
-  pdf: Uint8Array
+  pdf: Uint8Array,
+  // De taal van de klant; het factuuradres hoeft geen gebruiker te zijn.
+  locale: Locale = "nl"
 ): Promise<boolean> {
   const appUrl = process.env.NEXTAUTH_URL ?? "http://localhost:3000";
-  const { subject, html } = await renderTemplate(kind, {
-    invoiceNumber: escapeHtml(vars.invoiceNumber),
-    period: escapeHtml(vars.period),
-    amount: escapeHtml(vars.amount),
-    dueDate: escapeHtml(vars.dueDate),
-    iban: escapeHtml(vars.iban || "—"),
-    invoicesUrl: `${appUrl}/dashboard/invoices`,
-  });
+  const { subject, html } = await renderTemplate(
+    kind,
+    {
+      invoiceNumber: escapeHtml(vars.invoiceNumber),
+      period: escapeHtml(vars.period),
+      amount: escapeHtml(vars.amount),
+      dueDate: escapeHtml(vars.dueDate),
+      iban: escapeHtml(vars.iban || "—"),
+      invoicesUrl: `${appUrl}/dashboard/invoices`,
+    },
+    locale
+  );
   return sendSafely({
     to,
     subject,
     html,
-    attachments: [{ filename: `Factuur ${vars.invoiceNumber}.pdf`, content: Buffer.from(pdf) }],
+    locale,
+    // De factuur zelf blijft Nederlands; alleen de bestandsnaam volgt de taal.
+    attachments: [{ filename: `${locale === "en" ? "Invoice" : "Factuur"} ${vars.invoiceNumber}.pdf`, content: Buffer.from(pdf) }],
   });
 }
 

@@ -3,11 +3,12 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { adminSetEmailTemplateAction, adminResetEmailTemplateAction } from "./actions";
-import type { EmailTemplateKey } from "@/lib/email";
+import type { EmailTemplateKey } from "@/lib/emailTemplateKeys";
 import { emailLayout, type EmailSender } from "@/lib/emailLayout";
 
 export default function EmailTemplateEditor({
   templateKey,
+  locale = "nl",
   label,
   description,
   placeholders,
@@ -18,6 +19,8 @@ export default function EmailTemplateEditor({
   appUrl,
 }: {
   templateKey: EmailTemplateKey;
+  // Welke versie dit is: de Nederlandse of de Engelse (Admin → E-mails → English).
+  locale?: "nl" | "en";
   label: string;
   description: string;
   placeholders: string[];
@@ -42,7 +45,7 @@ export default function EmailTemplateEditor({
     setError(null);
     setLoading(true);
     try {
-      const result = await adminSetEmailTemplateAction({ key: templateKey, subject: subjectValue, bodyHtml: bodyValue });
+      const result = await adminSetEmailTemplateAction({ key: templateKey, locale, subject: subjectValue, bodyHtml: bodyValue });
       if (!result.success) {
         setError(result.error ?? "Opslaan mislukt.");
         return;
@@ -57,7 +60,7 @@ export default function EmailTemplateEditor({
     if (!confirm("Terugzetten naar de standaardtekst? Je eigen aanpassingen gaan dan verloren.")) return;
     setLoading(true);
     try {
-      await adminResetEmailTemplateAction(templateKey);
+      await adminResetEmailTemplateAction(templateKey, locale);
       router.refresh();
     } finally {
       setLoading(false);
@@ -67,7 +70,10 @@ export default function EmailTemplateEditor({
   return (
     <div className="bg-surface border border-line rounded-lg p-4">
       <div className="flex items-center justify-between mb-1">
-        <h2 className="font-medium text-ink">{label}</h2>
+        <h2 className="font-medium text-ink">
+          {label}
+          {locale === "en" && <span className="ml-2 text-xs font-semibold text-inkSoft">English</span>}
+        </h2>
         {isOverridden && (
           <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-brandSoft text-brand">Aangepast</span>
         )}
@@ -112,7 +118,14 @@ export default function EmailTemplateEditor({
           <iframe
             title={`Voorbeeld: ${label}`}
             sandbox=""
-            srcDoc={emailLayout({ body: bodyValue, subject: subjectValue, to: "klant@voorbeeld.nl", sender, appUrl })}
+            srcDoc={emailLayout({
+              body: bodyValue,
+              subject: subjectValue,
+              to: locale === "en" ? "customer@example.com" : "klant@voorbeeld.nl",
+              sender,
+              appUrl,
+              locale,
+            })}
             className="h-[560px] w-full rounded-md border border-line"
           />
         )}

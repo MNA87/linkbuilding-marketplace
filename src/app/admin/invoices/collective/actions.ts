@@ -6,8 +6,7 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { collectiveInvoiceRecipient, issueCollectiveInvoice, periodLabel } from "@/lib/collectiveInvoices";
 import { generateInvoicePdf, invoicePdfInclude } from "@/lib/invoicePdf";
-import { sendCollectiveInvoiceEmail } from "@/lib/email";
-import { euro } from "@/lib/vat";
+import { mailAmount, mailDate, sendCollectiveInvoiceEmail } from "@/lib/email";
 
 type Result = { ok: boolean; message: string };
 
@@ -16,14 +15,12 @@ async function requireAdmin() {
   return session?.user.role === "admin";
 }
 
-const date = (d: Date) =>
-  d.toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Amsterdam" });
 
 // Mails the invoice (or a reminder of it) with its PDF to the customer.
 async function mailInvoice(invoiceId: string, kind: "collective_invoice" | "invoice_reminder"): Promise<Result> {
   const invoice = await prisma.invoice.findUnique({ where: { id: invoiceId }, include: invoicePdfInclude });
   if (!invoice?.period) return { ok: false, message: "Factuur niet gevonden." };
-  const { to, byMail } = await collectiveInvoiceRecipient(invoice.id);
+  const { to, byMail, locale } = await collectiveInvoiceRecipient(invoice.id);
   if (byMail) return { ok: false, message: "Deze klant bestelt per mail: stuur de factuur zelf." };
   if (!to) return { ok: false, message: "Geen e-mailadres van de klant gevonden." };
   const settings = await prisma.siteSettings.findUnique({ where: { id: 1 } });
@@ -33,12 +30,13 @@ async function mailInvoice(invoiceId: string, kind: "collective_invoice" | "invo
     to,
     {
       invoiceNumber: invoice.invoiceNumber,
-      period: periodLabel(invoice.period),
-      amount: euro(invoice.amount.toNumber()).replace("€", "").trim(),
-      dueDate: invoice.dueAt ? date(invoice.dueAt) : "",
+      period: periodLabel(invoice.period, locale),
+      amount: mailAmount(invoice.amount.toFixed(2), locale),
+      dueDate: invoice.dueAt ? mailDate(invoice.dueAt, locale, "long") : "",
       iban: settings?.sellerIban ?? "",
     },
-    pdf
+    pdf,
+    locale
   );
   return sent
     ? { ok: true, message: `Verstuurd aan ${to}.` }

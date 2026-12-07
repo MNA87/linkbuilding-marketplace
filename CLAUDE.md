@@ -53,3 +53,11 @@ Lees dit voor je begint. Deze afspraken gelden bovenop de rest.
   in de `EN`-lijst van dat scherm (sleutel = de Nederlandse tekst); een
   nieuwe foutmelding uit een server-actie in `src/lib/i18n/messages.ts`.
   Bedragen/data via `src/lib/i18n/format.ts`. Admin blijft Nederlands.
+- **Mails in twee talen.** Nederlandse standaardteksten staan in
+  `EMAIL_TEMPLATES` (`src/lib/email.ts`), Engelse in
+  `src/lib/emailTemplates.en.ts`; de taal volgt de ontvanger
+  (`recipientLocale`). Admin → E-mails bewaart per taal alleen afwijkingen
+  (`EmailTemplate`, Engels als `en:<mail>`); net als bij het CMS wint een
+  aanpassing daar: zeg dat erbij als de eigenaar via de chat een mailtekst
+  wil wijzigen. Een nieuwe mail: sleutel in `src/lib/emailTemplateKeys.ts`,
+  tekst in beide bestanden.

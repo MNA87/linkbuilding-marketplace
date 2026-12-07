@@ -165,17 +165,23 @@ export async function issueCollectiveInvoice(key: string): Promise<{ invoiceId: 
 
 // Where the invoice is mailed: the account that ordered last. Not mailed
 // to a customer who orders by mail (no online account): you send it yourself.
-export async function collectiveInvoiceRecipient(invoiceId: string): Promise<{ to: string | null; byMail: boolean }> {
+export async function collectiveInvoiceRecipient(
+  invoiceId: string
+): Promise<{ to: string | null; byMail: boolean; locale: "nl" | "en" }> {
   const order = await prisma.order.findFirst({
     where: { collectiveInvoiceId: invoiceId },
     orderBy: { createdAt: "desc" },
     select: {
-      customer: { select: { email: true, emailVerifiedAt: true, company: { select: { invoiceEmail: true } } } },
+      customer: {
+        select: { email: true, emailVerifiedAt: true, locale: true, company: { select: { invoiceEmail: true } } },
+      },
     },
   });
   return {
     to: invoiceRecipient(order?.customer ?? null),
     byMail: order ? !knowsPlatform(order.customer) : false,
+    // De mail volgt de taal van de klant, ook als hij naar het factuuradres gaat.
+    locale: order?.customer.locale === "en" ? "en" : "nl",
   };
 }
 
