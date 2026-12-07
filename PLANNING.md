@@ -17,6 +17,31 @@ wat jij kiest. Afgeronde punten mogen hieruit (of naar "Gedaan").
   alléén www-regels met de hand) of Cloudflare (gratis) als DNS. Werkt alleen
   zolang de SiteGround-site blijft bestaan.
 
+- [ ] **AI-koppeling (MCP) voor klanten — "laat AI de juiste backlinks
+  vinden".** Idee van Backlinks.nl (mail dec 2026, server op
+  mijn.backlinks.nl/mcp). Klant koppelt ChatGPT of Claude als eigen
+  connector aan `https://mijn.publito.nl/mcp`, logt in bij Publito en geeft
+  toegang (OAuth; wachtwoord gaat niet naar de AI, koppeling later in te
+  trekken). De AI ziet alleen het aanbod en de gegevens van díe klant.
+  Wat de AI moet kunnen:
+  - **Aanbod doorzoeken**: sites zoeken op relevantie voor de site van de
+    klant, niche, land/taal, DR/DA/TF, verkeer, prijs (met de prijzen van
+    die klant, incl. korting/onderwerp), blog- of homepage-link, exclusief.
+    Voorbeelden: "20 beste homepage-links over zonnepanelen tot €500",
+    "hoogste DR per euro", "top 20 op relevantie, metrics en prijs".
+  - **Eigen plaatsingen**: orders, links, status, live-URL's en
+    verloopdatums ("welke links lopen binnenkort af?").
+  - **Selectie klaarzetten**: een gekozen lijst als importbestand, of
+    (beter voor ons) direct in het winkelmandje/de bulkbestelling zetten,
+    zodat de klant alleen nog invult en afrekent. Nooit zelf afrekenen.
+  Nodig: MCP-endpoint (Streamable HTTP) in de app, OAuth-autorisatie per
+  klant (toestemmingsscherm + intrekken onder Account), alleen-lezen tools
+  plus één "zet in winkelmandje", rate limits en logging, een pagina
+  "AI koppelen" met de URL en uitleg voor ChatGPT (Plugins → Aangepaste
+  MCP-server) en Claude (Customize → Connectors → Add → Custom → Web), en
+  eventueel een importfunctie (CSV) in de marktplaats. Goed verkoopargument
+  voor bureaus; mooi voor de Engelse markt.
+
 - [ ] **Engelse versie, fase 2b/2c: mails en leveranciers.** Het
   klantplatform is Engels (fase 2a, zie "Gedaan"). Nog: de 28 mails in de taal
   van de gebruiker (`User.locale` staat klaar; Engelse standaardteksten +
