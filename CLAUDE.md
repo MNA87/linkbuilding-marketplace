@@ -86,6 +86,6 @@ Lees dit voor je begint. Deze afspraken gelden bovenop de rest.
   antwoorden, bronnen onderaan); (c) komt er iets aan? Ingangsdatum noemen.
   Eén regel "Nieuws: …" in de ochtendsamenvatting (of "Nieuws: niets dat
   Publito raakt"). De eigenaar beslist: niets aanpassen of live zetten zonder
-  "push"/"zet live"; liever één goed voorstel dan vijf zwakke. Er is (nog)
-  geen geplande ochtendtaak voor Publito; die komt er pas op sein van de
-  eigenaar.
+  "push"/"zet live"; liever één goed voorstel dan vijf zwakke. Geplande
+  taak "Publito: ochtendcheck nieuws en bronnen" draait op werkdagen om 07:12
+  (Amsterdam) in een nieuwe sessie en doet alleen voorstellen.
