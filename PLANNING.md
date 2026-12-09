@@ -42,14 +42,24 @@ wat jij kiest. Afgeronde punten mogen hieruit (of naar "Gedaan").
   eventueel een importfunctie (CSV) in de marktplaats. Goed verkoopargument
   voor bureaus; mooi voor de Engelse markt.
 
-- [ ] **Engelse versie, fase 2c: leveranciers.** Klantplatform (2a) en
-  mails (2b) zijn Engels, zie "Gedaan". Nog: de leveranciersomgeving,
-  Engelse schermafbeeldingen op /en (nu tonen ze het Nederlandse platform) en
-  eventueel een Engelse blog. Ook nog: nichenamen/onderwerpen (database)
-  hebben geen Engelse naam; facturen (pdf) blijven Nederlands; mails aan
-  admins blijven Nederlands. Schatting leveranciers ± 1 werkdag.
+- [ ] **Engelse versie: restpunten.** Publieke site, klantplatform, mails en
+  leveranciers zijn Engels (fase 1–2c, zie "Gedaan"). Nog: Engelse
+  schermafbeeldingen op /en (nu tonen ze het Nederlandse platform),
+  eventueel een Engelse blog, Engelse namen voor niches/onderwerpen
+  (database), en eventueel de factuur-pdf in het Engels. Admin en mails aan
+  admins blijven Nederlands.
 
 ## Gedaan (recent)
+
+- **Engelse leveranciersomgeving, fase 2c (dec).** Leveranciers kiezen
+  Nederlands/English in het accountmenu (zelfde `User.locale` als klanten).
+  Vertaald: menu, dashboard, Mijn websites (lijst, nieuw, bewerken,
+  producten toevoegen/aan-uit), orders (live zetten), uitbetalingen,
+  account (gegevens, Stripe koppelen, gegevens downloaden, account
+  verwijderen) en de foutmeldingen. Landen/talen en productnamen in het
+  Engels via hun code/type (`src/lib/i18n/placeNames.ts`). Bedragen en data
+  in Engelse notatie. Ook: rollabel "Leverancier" (was "Supplier") en
+  "geschreven door Publito" (was Nugevonden).
 
 - **Engelse mails, fase 2b (dec).** Elke automatische mail gaat in de taal
   van de ontvanger (`User.locale`, ook via het nog te bevestigen adres;

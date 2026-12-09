@@ -4,6 +4,17 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { addWebsiteProductSchema } from "@/lib/validations/website";
 import { addWebsiteProductAction } from "../actions";
+import { useSay, useTx } from "@/components/AppLocale";
+
+const EN: Record<string, string> = {
+  Blogartikel: "Blog article",
+  "Homepage-link": "Homepage link",
+  Prijs: "Price",
+  "Min. woorden": "Min. words",
+  "Max. woorden": "Max. words",
+  "Bezig...": "Working...",
+  Toevoegen: "Add",
+};
 
 export default function AddProductForm({
   websiteId,
@@ -13,6 +24,8 @@ export default function AddProductForm({
   existingProductTypes: string[];
 }) {
   const router = useRouter();
+  const tx = useTx(EN);
+  const say = useSay();
   const options = (["BLOG_POST", "HOMEPAGE_LINK"] as const).filter((t) => !existingProductTypes.includes(t));
   const [productType, setProductType] = useState<"BLOG_POST" | "HOMEPAGE_LINK">(options[0]);
   const [supplierPrice, setSupplierPrice] = useState("");
@@ -31,7 +44,7 @@ export default function AddProductForm({
     const input = { websiteId, productType, supplierPrice, minWords, maxWords, maxLinks, dofollow, permanent };
     const parsed = addWebsiteProductSchema.safeParse(input);
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? "Ongeldige invoer");
+      setError(say(parsed.error.issues[0]?.message ?? "Ongeldige invoer"));
       return;
     }
 
@@ -39,12 +52,12 @@ export default function AddProductForm({
     try {
       const result = await addWebsiteProductAction(input);
       if (!result.success) {
-        setError(result.error ?? "Er ging iets mis.");
+        setError(say(result.error ?? "Er ging iets mis."));
         return;
       }
       router.refresh();
     } catch {
-      setError("Er ging iets mis. Probeer het opnieuw.");
+      setError(say("Er ging iets mis. Probeer het opnieuw."));
     } finally {
       setLoading(false);
     }
@@ -68,13 +81,13 @@ export default function AddProductForm({
           >
             {options.map((t) => (
               <option key={t} value={t}>
-                {t === "BLOG_POST" ? "Blogartikel" : "Homepage-link"}
+                {tx(t === "BLOG_POST" ? "Blogartikel" : "Homepage-link")}
               </option>
             ))}
           </select>
         </div>
         <div>
-          <label className="block text-sm text-ink mb-1">Prijs (&euro;)</label>
+          <label className="block text-sm text-ink mb-1">{tx("Prijs")} (&euro;)</label>
           <input
             type="number"
             min={0}
@@ -89,11 +102,11 @@ export default function AddProductForm({
       {productType === "BLOG_POST" && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label className="block text-sm text-ink mb-1">Min. woorden</label>
+            <label className="block text-sm text-ink mb-1">{tx("Min. woorden")}</label>
             <input type="number" value={minWords} onChange={(e) => setMinWords(e.target.value)} className={inputClass} />
           </div>
           <div>
-            <label className="block text-sm text-ink mb-1">Max. woorden</label>
+            <label className="block text-sm text-ink mb-1">{tx("Max. woorden")}</label>
             <input type="number" value={maxWords} onChange={(e) => setMaxWords(e.target.value)} className={inputClass} />
           </div>
           <div>
@@ -117,7 +130,7 @@ export default function AddProductForm({
         disabled={loading}
         className="btn-primary rounded-md px-4 py-2 text-sm font-medium disabled:opacity-60 transition"
       >
-        {loading ? "Bezig..." : "Toevoegen"}
+        {loading ? tx("Bezig...") : tx("Toevoegen")}
       </button>
     </form>
   );

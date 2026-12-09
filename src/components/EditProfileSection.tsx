@@ -4,6 +4,17 @@ import { useState } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { updateProfileAction } from "@/lib/actions/profile";
+import { useSay, useTx } from "@/components/AppLocale";
+
+// Engels voor leveranciers met Engels als taal.
+const EN: Record<string, string> = {
+  "Gegevens bewerken": "Edit details",
+  "Jouw naam": "Your name",
+  Bedrijfsnaam: "Company name",
+  "Bezig...": "Working...",
+  Opslaan: "Save",
+  Annuleren: "Cancel",
+};
 
 export default function EditProfileSection({
   initialName,
@@ -13,6 +24,8 @@ export default function EditProfileSection({
   initialCompanyName: string;
 }) {
   const router = useRouter();
+  const tx = useTx(EN);
+  const say = useSay();
   const { update } = useSession();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState(initialName);
@@ -27,14 +40,14 @@ export default function EditProfileSection({
     try {
       const result = await updateProfileAction({ name, companyName });
       if (!result.success) {
-        setError(result.error ?? "Er ging iets mis.");
+        setError(say(result.error ?? "Er ging iets mis."));
         return;
       }
       await update({ name, companyName });
       router.refresh();
       setOpen(false);
     } catch {
-      setError("Er ging iets mis. Probeer het opnieuw.");
+      setError(say("Er ging iets mis. Probeer het opnieuw."));
     } finally {
       setLoading(false);
     }
@@ -46,7 +59,7 @@ export default function EditProfileSection({
   if (!open) {
     return (
       <button onClick={() => setOpen(true)} className="text-sm text-brand hover:underline">
-        Gegevens bewerken
+        {tx("Gegevens bewerken")}
       </button>
     );
   }
@@ -57,11 +70,11 @@ export default function EditProfileSection({
         <div className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-md px-3 py-2">{error}</div>
       )}
       <div>
-        <label className="block text-sm text-ink mb-1">Jouw naam</label>
+        <label className="block text-sm text-ink mb-1">{tx("Jouw naam")}</label>
         <input value={name} onChange={(e) => setName(e.target.value)} className={inputClass} required />
       </div>
       <div>
-        <label className="block text-sm text-ink mb-1">Bedrijfsnaam</label>
+        <label className="block text-sm text-ink mb-1">{tx("Bedrijfsnaam")}</label>
         <input
           value={companyName}
           onChange={(e) => setCompanyName(e.target.value)}
@@ -75,14 +88,14 @@ export default function EditProfileSection({
           disabled={loading}
           className="btn-primary rounded-md px-4 py-2 text-sm font-medium disabled:opacity-60 transition"
         >
-          {loading ? "Bezig..." : "Opslaan"}
+          {loading ? tx("Bezig...") : tx("Opslaan")}
         </button>
         <button
           type="button"
           onClick={() => setOpen(false)}
           className="border border-line text-inkSoft rounded-md px-4 py-2 text-sm hover:bg-brandSoft transition-colors"
         >
-          Annuleren
+          {tx("Annuleren")}
         </button>
       </div>
     </form>

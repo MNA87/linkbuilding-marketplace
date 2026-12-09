@@ -2,8 +2,11 @@
 
 import { useState } from "react";
 import { createStripeOnboardingLink } from "./actions";
+import { useAppLocale, useSay } from "@/components/AppLocale";
 
 export default function ConnectButton() {
+  const en = useAppLocale() === "en";
+  const say = useSay();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -13,12 +16,12 @@ export default function ConnectButton() {
     try {
       const result = await createStripeOnboardingLink();
       if (result.error || !result.url) {
-        setError(result.error ?? "Er ging iets mis.");
+        setError(say(result.error ?? "Er ging iets mis."));
         return;
       }
       window.location.href = result.url;
     } catch {
-      setError("Er ging iets mis. Probeer het opnieuw.");
+      setError(say("Er ging iets mis. Probeer het opnieuw."));
     } finally {
       setLoading(false);
     }
@@ -34,7 +37,7 @@ export default function ConnectButton() {
         disabled={loading}
         className="btn-primary rounded-md px-4 py-2 text-sm font-medium disabled:opacity-60 transition"
       >
-        {loading ? "Bezig..." : "Verbind Stripe-account"}
+        {loading ? (en ? "Working..." : "Bezig...") : en ? "Connect Stripe account" : "Verbind Stripe-account"}
       </button>
     </div>
   );

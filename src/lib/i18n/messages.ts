@@ -104,6 +104,18 @@ const EXACT: Record<string, string> = {
   "Kies een looptijd van 1 tot 3 jaar.": "Choose a term of 1 to 3 years.",
   "Versturen mislukt. Probeer het zo nog eens.": "Sending failed. Please try again shortly.",
   "Max links: een getal van 1 tot 20.": "Max links: a number from 1 to 20.",
+  // leveranciers
+  "Bedrijfsnaam moet minimaal 2 tekens zijn": "Company name must be at least 2 characters",
+  "Deze order is nog niet betaald.": "This order has not been paid yet.",
+  "Dit domein staat al geregistreerd.": "This domain is already registered.",
+  "Dit producttype bestaat al voor deze website.": "This product type already exists for this website.",
+  "Kies een categorie": "Choose a category",
+  "Kies een taal": "Choose a language",
+  "Onbekend producttype.": "Unknown product type.",
+  "Stripe is nog niet (correct) geconfigureerd. Neem contact op met de beheerder.":
+    "Stripe has not been set up (correctly) yet. Please contact the administrator.",
+  "Vul een geldige URL in": "Please enter a valid URL",
+  "Vul een geldige prijs in": "Please enter a valid price",
 };
 
 const PATTERNS: [RegExp, (m: RegExpMatchArray) => string][] = [

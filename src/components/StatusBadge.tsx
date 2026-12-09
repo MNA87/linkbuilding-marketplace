@@ -26,10 +26,33 @@ const LABELS: Record<string, string> = {
   REFUND_REQUESTED: "Annulering aangevraagd",
 };
 
-export default function StatusBadge({ status, className = "" }: { status: string; className?: string }) {
+const LABELS_EN: Record<string, string> = {
+  NEW: "New",
+  PAID: "Paid",
+  SENT_TO_PUBLISHER: "Forwarded",
+  ACCEPTED: "Accepted",
+  IN_PROGRESS: "In progress",
+  PUBLISHED: "Published",
+  VERIFICATION: "Being checked",
+  COMPLETED: "Completed",
+  REJECTED: "Rejected",
+  CANCELLED: "Cancelled",
+  REFUND_REQUESTED: "Cancellation requested",
+};
+
+export default function StatusBadge({
+  status,
+  className = "",
+  locale = "nl",
+}: {
+  status: string;
+  className?: string;
+  locale?: "nl" | "en";
+}) {
+  const labels = locale === "en" ? LABELS_EN : LABELS;
   return (
     <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${COLORS[status] ?? "bg-gray-100 text-gray-700"} ${className}`}>
-      {LABELS[status] ?? status}
+      {labels[status] ?? status}
     </span>
   );
 }

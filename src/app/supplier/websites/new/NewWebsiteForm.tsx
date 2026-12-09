@@ -4,8 +4,28 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createWebsiteSchema } from "@/lib/validations/website";
 import { createWebsiteAction } from "../actions";
+import { useSay, useTx } from "@/components/AppLocale";
 
 type Option = { id: string; name: string };
+
+const EN: Record<string, string> = {
+  Domein: "Domain",
+  "voorbeeld.nl": "example.com",
+  "Omschrijving (optioneel)": "Description (optional)",
+  Categorie: "Category",
+  Land: "Country",
+  Taal: "Language",
+  "Organisch verkeer": "Organic traffic",
+  "Eerste product & prijs": "First product & price",
+  Type: "Type",
+  Blogartikel: "Blog article",
+  "Homepage-link": "Homepage link",
+  "Jouw prijs": "Your price",
+  "Min. woorden": "Min. words",
+  "Max. woorden": "Max. words",
+  "Bezig...": "Working...",
+  "Indienen ter beoordeling": "Submit for review",
+};
 
 export default function NewWebsiteForm({
   categories,
@@ -17,6 +37,8 @@ export default function NewWebsiteForm({
   languages: Option[];
 }) {
   const router = useRouter();
+  const tx = useTx(EN);
+  const say = useSay();
   const [form, setForm] = useState({
     domain: "",
     description: "",
@@ -48,7 +70,7 @@ export default function NewWebsiteForm({
 
     const parsed = createWebsiteSchema.safeParse(form);
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? "Ongeldige invoer");
+      setError(say(parsed.error.issues[0]?.message ?? "Ongeldige invoer"));
       return;
     }
 
@@ -56,12 +78,12 @@ export default function NewWebsiteForm({
     try {
       const result = await createWebsiteAction(form);
       if (!result.success) {
-        setError(result.error ?? "Er ging iets mis.");
+        setError(say(result.error ?? "Er ging iets mis."));
         return;
       }
       router.push(`/supplier/websites/${result.id}`);
     } catch {
-      setError("Er ging iets mis. Probeer het opnieuw.");
+      setError(say("Er ging iets mis. Probeer het opnieuw."));
     } finally {
       setLoading(false);
     }
@@ -77,9 +99,9 @@ export default function NewWebsiteForm({
       )}
 
       <div>
-        <label className="block text-sm text-ink mb-1">Domein</label>
+        <label className="block text-sm text-ink mb-1">{tx("Domein")}</label>
         <input
-          placeholder="voorbeeld.nl"
+          placeholder={tx("voorbeeld.nl")}
           value={form.domain}
           onChange={(e) => set("domain", e.target.value)}
           className={inputClass}
@@ -88,7 +110,7 @@ export default function NewWebsiteForm({
       </div>
 
       <div>
-        <label className="block text-sm text-ink mb-1">Omschrijving (optioneel)</label>
+        <label className="block text-sm text-ink mb-1">{tx("Omschrijving (optioneel)")}</label>
         <textarea
           value={form.description}
           onChange={(e) => set("description", e.target.value)}
@@ -99,7 +121,7 @@ export default function NewWebsiteForm({
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div>
-          <label className="block text-sm text-ink mb-1">Categorie</label>
+          <label className="block text-sm text-ink mb-1">{tx("Categorie")}</label>
           <select value={form.categoryId} onChange={(e) => set("categoryId", e.target.value)} className={inputClass}>
             {categories.map((c) => (
               <option key={c.id} value={c.id}>
@@ -109,7 +131,7 @@ export default function NewWebsiteForm({
           </select>
         </div>
         <div>
-          <label className="block text-sm text-ink mb-1">Land</label>
+          <label className="block text-sm text-ink mb-1">{tx("Land")}</label>
           <select value={form.countryId} onChange={(e) => set("countryId", e.target.value)} className={inputClass}>
             {countries.map((c) => (
               <option key={c.id} value={c.id}>
@@ -119,7 +141,7 @@ export default function NewWebsiteForm({
           </select>
         </div>
         <div>
-          <label className="block text-sm text-ink mb-1">Taal</label>
+          <label className="block text-sm text-ink mb-1">{tx("Taal")}</label>
           <select value={form.languageId} onChange={(e) => set("languageId", e.target.value)} className={inputClass}>
             {languages.map((l) => (
               <option key={l.id} value={l.id}>
@@ -156,7 +178,7 @@ export default function NewWebsiteForm({
           />
         </div>
         <div>
-          <label className="block text-sm text-ink mb-1">Organisch verkeer</label>
+          <label className="block text-sm text-ink mb-1">{tx("Organisch verkeer")}</label>
           <input
             type="number"
             min={0}
@@ -180,21 +202,21 @@ export default function NewWebsiteForm({
       </div>
 
       <div className="border-t border-line pt-4">
-        <h3 className="text-sm font-medium text-ink mb-3">Eerste product & prijs</h3>
+        <h3 className="text-sm font-medium text-ink mb-3">{tx("Eerste product & prijs")}</h3>
         <div className="grid grid-cols-2 gap-3 mb-3">
           <div>
-            <label className="block text-sm text-ink mb-1">Type</label>
+            <label className="block text-sm text-ink mb-1">{tx("Type")}</label>
             <select
               value={form.productType}
               onChange={(e) => set("productType", e.target.value as "BLOG_POST" | "HOMEPAGE_LINK")}
               className={inputClass}
             >
-              <option value="BLOG_POST">Blogartikel</option>
-              <option value="HOMEPAGE_LINK">Homepage-link</option>
+              <option value="BLOG_POST">{tx("Blogartikel")}</option>
+              <option value="HOMEPAGE_LINK">{tx("Homepage-link")}</option>
             </select>
           </div>
           <div>
-            <label className="block text-sm text-ink mb-1">Jouw prijs (&euro;)</label>
+            <label className="block text-sm text-ink mb-1">{tx("Jouw prijs")} (&euro;)</label>
             <input
               type="number"
               min={0}
@@ -209,7 +231,7 @@ export default function NewWebsiteForm({
         {form.productType === "BLOG_POST" && (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
             <div>
-              <label className="block text-sm text-ink mb-1">Min. woorden</label>
+              <label className="block text-sm text-ink mb-1">{tx("Min. woorden")}</label>
               <input
                 type="number"
                 min={0}
@@ -219,7 +241,7 @@ export default function NewWebsiteForm({
               />
             </div>
             <div>
-              <label className="block text-sm text-ink mb-1">Max. woorden</label>
+              <label className="block text-sm text-ink mb-1">{tx("Max. woorden")}</label>
               <input
                 type="number"
                 min={0}
@@ -257,7 +279,7 @@ export default function NewWebsiteForm({
         disabled={loading}
         className="btn-primary rounded-md px-5 py-2 text-sm font-medium disabled:opacity-60 transition"
       >
-        {loading ? "Bezig..." : "Indienen ter beoordeling"}
+        {loading ? tx("Bezig...") : tx("Indienen ter beoordeling")}
       </button>
     </form>
   );

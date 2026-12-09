@@ -3,9 +3,12 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { markPlacementPublishedAction } from "./actions";
+import { useAppLocale, useSay } from "@/components/AppLocale";
 
 export default function PublishForm({ orderItemId }: { orderItemId: string }) {
   const router = useRouter();
+  const en = useAppLocale() === "en";
+  const say = useSay();
   const [liveUrl, setLiveUrl] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -17,12 +20,12 @@ export default function PublishForm({ orderItemId }: { orderItemId: string }) {
     try {
       const result = await markPlacementPublishedAction({ orderItemId, liveUrl });
       if (!result.success) {
-        setError(result.error ?? "Er ging iets mis.");
+        setError(say(result.error ?? "Er ging iets mis."));
         return;
       }
       router.refresh();
     } catch {
-      setError("Er ging iets mis. Probeer het opnieuw.");
+      setError(say("Er ging iets mis. Probeer het opnieuw."));
     } finally {
       setLoading(false);
     }
@@ -44,7 +47,7 @@ export default function PublishForm({ orderItemId }: { orderItemId: string }) {
         disabled={loading}
         className="btn-primary rounded-md px-3 py-1.5 text-sm font-medium disabled:opacity-60 transition"
       >
-        {loading ? "Bezig..." : "Markeer als live"}
+        {loading ? (en ? "Working..." : "Bezig...") : en ? "Mark as live" : "Markeer als live"}
       </button>
     </form>
   );

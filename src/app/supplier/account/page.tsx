@@ -8,8 +8,22 @@ import ConnectButton from "./ConnectButton";
 import DeleteAccountSection from "@/components/DeleteAccountSection";
 import EditProfileSection from "@/components/EditProfileSection";
 import DataExportButton from "@/components/DataExportButton";
+import { getAppLocale } from "@/lib/i18n/appLocale";
+import { makeTx } from "@/lib/i18n/tx";
 
 export const metadata: Metadata = { title: "Account" };
+
+const EN: Record<string, string> = {
+  Gegevens: "Details",
+  "Naam:": "Name:",
+  "E-mail:": "Email:",
+  "Uitbetalingen (Stripe)": "Payouts (Stripe)",
+  "Je Stripe-account is verbonden en klaar om uitbetalingen te ontvangen.": "Your Stripe account is connected and ready to receive payouts.",
+  "Verbind je Stripe-account om automatisch uitbetaald te worden zodra een order betaald is. Het platform houdt de marge in en betaalt de rest rechtstreeks aan jou uit.":
+    "Connect your Stripe account to be paid out automatically as soon as an order is paid. The platform keeps its margin and pays the rest directly to you.",
+  "Jouw gegevens": "Your data",
+  "Download een kopie van alle gegevens die we over jou en je bedrijf hebben.": "Download a copy of all the data we hold about you and your company.",
+};
 
 export default async function SupplierAccountPage({
   searchParams,
@@ -38,31 +52,33 @@ export default async function SupplierAccountPage({
     }
   }
 
+  const locale = await getAppLocale();
+  const tx = makeTx(locale, EN);
+
   return (
     <div className="max-w-lg">
       <h1 className="font-serif text-2xl text-ink mb-1">Account</h1>
       <p className="text-sm text-inkSoft mb-6">{company.name}</p>
 
       <div className="bg-surface border border-line rounded-lg p-6 mb-6">
-        <h2 className="font-medium text-ink mb-2">Gegevens</h2>
-        <p className="text-sm text-inkSoft">Naam: {session.user.name}</p>
-        <p className="text-sm text-inkSoft">E-mail: {session.user.email}</p>
+        <h2 className="font-medium text-ink mb-2">{tx("Gegevens")}</h2>
+        <p className="text-sm text-inkSoft">{tx("Naam:")} {session.user.name}</p>
+        <p className="text-sm text-inkSoft">{tx("E-mail:")} {session.user.email}</p>
         <div className="mt-3">
           <EditProfileSection initialName={session.user.name ?? ""} initialCompanyName={company.name} />
         </div>
       </div>
 
       <div className="bg-surface border border-line rounded-lg p-6">
-        <h2 className="font-medium text-ink mb-2">Uitbetalingen (Stripe)</h2>
+        <h2 className="font-medium text-ink mb-2">{tx("Uitbetalingen (Stripe)")}</h2>
         {company.stripeAccountOnboarded ? (
           <div className="text-sm text-green-700 bg-green-50 border border-green-200 rounded-md px-3 py-2">
-            Je Stripe-account is verbonden en klaar om uitbetalingen te ontvangen.
+            {tx("Je Stripe-account is verbonden en klaar om uitbetalingen te ontvangen.")}
           </div>
         ) : (
           <>
             <p className="text-sm text-inkSoft mb-4">
-              Verbind je Stripe-account om automatisch uitbetaald te worden zodra een order betaald is. Het
-              platform houdt de marge in en betaalt de rest rechtstreeks aan jou uit.
+              {tx("Verbind je Stripe-account om automatisch uitbetaald te worden zodra een order betaald is. Het platform houdt de marge in en betaalt de rest rechtstreeks aan jou uit.")}
             </p>
             <ConnectButton />
           </>
@@ -70,11 +86,11 @@ export default async function SupplierAccountPage({
       </div>
 
       <div className="bg-surface border border-line rounded-lg p-6 mt-6">
-        <h2 className="font-medium text-ink mb-2">Jouw gegevens</h2>
+        <h2 className="font-medium text-ink mb-2">{tx("Jouw gegevens")}</h2>
         <p className="text-sm text-inkSoft mb-3">
-          Download een kopie van alle gegevens die we over jou en je bedrijf hebben.
+          {tx("Download een kopie van alle gegevens die we over jou en je bedrijf hebben.")}
         </p>
-        <DataExportButton />
+        <DataExportButton locale={locale} />
       </div>
 
       <DeleteAccountSection userEmail={session.user.email ?? ""} />

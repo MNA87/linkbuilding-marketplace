@@ -52,7 +52,8 @@ Lees dit voor je begint. Deze afspraken gelden bovenop de rest.
   klanttekst? Schrijf hem Nederlands in de code en zet de Engelse vertaling
   in de `EN`-lijst van dat scherm (sleutel = de Nederlandse tekst); een
   nieuwe foutmelding uit een server-actie in `src/lib/i18n/messages.ts`.
-  Bedragen/data via `src/lib/i18n/format.ts`. Admin blijft Nederlands.
+  Bedragen/data via `src/lib/i18n/format.ts`. Geldt ook voor de
+  leveranciersomgeving (`/supplier`). Admin blijft Nederlands.
 - **Mails in twee talen.** Nederlandse standaardteksten staan in
   `EMAIL_TEMPLATES` (`src/lib/email.ts`), Engelse in
   `src/lib/emailTemplates.en.ts`; de taal volgt de ontvanger
@@ -61,3 +62,30 @@ Lees dit voor je begint. Deze afspraken gelden bovenop de rest.
   aanpassing daar: zeg dat erbij als de eigenaar via de chat een mailtekst
   wil wijzigen. Een nieuwe mail: sleutel in `src/lib/emailTemplateKeys.ts`,
   tekst in beide bestanden.
+- **Nieuws en bronnen volgen (vaste werkwijze, dec 2026).** Doel: als
+  eerste een kloppend én beter stuk hebben dan de bron (autoriteit; daar
+  linken anderen en AI-assistenten naar) en niets op publito.nl laten staan
+  dat door nieuws niet meer klopt. Bronnen voor Publito:
+  - overheid/toezicht: ACM (reclame, misleiding, gesponsorde content), AP
+    (AVG, cookies), Belastingdienst (btw, btw verlegd), EU-VIES, Staatscourant
+    bij nieuwe regels;
+  - reclame/branche: Reclame Code Commissie (herkenbaarheid van reclame,
+    advertorials), DDMA, Dutch Digital Agencies;
+  - zoekmachines/AI: Google Search Central (blog, updates, spambeleid rond
+    links), Search Engine Land/Roundtable, Bing Webmaster;
+  - nieuws/vak: Frankwatching, Emerce, Marketingfacts, NOS/NU.nl bij grote
+    wijzigingen.
+  Zoektermen: linkbuilding, backlinks, gesponsorde links, advertorial,
+  Google core/spam update, link spam, AI Overviews, btw verlegd.
+  Werkwijze: elke ochtend nalopen wat sinds gisteren (maandag: sinds vrijdag)
+  is gepubliceerd, alleen geopende bronnen met datum, geen geruchten. Per
+  bericht: (a) klopt iets op de site niet meer (bedrag, datum, regel, naam)?
+  Voorstel "Bijwerken: <pagina> (<wat>)" met oud/nieuw en bron, bovenaan met
+  "Let op:"; (b) nieuw onderwerp waar mensen op zoeken? Voorstel voor een
+  blogstuk dat beter is dan de bron (eenvoudiger, wat het betekent, vragen en
+  antwoorden, bronnen onderaan); (c) komt er iets aan? Ingangsdatum noemen.
+  Eén regel "Nieuws: …" in de ochtendsamenvatting (of "Nieuws: niets dat
+  Publito raakt"). De eigenaar beslist: niets aanpassen of live zetten zonder
+  "push"/"zet live"; liever één goed voorstel dan vijf zwakke. Er is (nog)
+  geen geplande ochtendtaak voor Publito; die komt er pas op sein van de
+  eigenaar.

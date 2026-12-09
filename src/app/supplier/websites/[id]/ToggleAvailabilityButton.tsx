@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toggleWebsiteProductAvailabilityAction } from "../actions";
+import { useAppLocale } from "@/components/AppLocale";
 
 export default function ToggleAvailabilityButton({
   websiteProductId,
@@ -12,6 +13,7 @@ export default function ToggleAvailabilityButton({
   isAvailable: boolean;
 }) {
   const router = useRouter();
+  const en = useAppLocale() === "en";
   const [loading, setLoading] = useState(false);
 
   async function handleClick() {
@@ -34,7 +36,7 @@ export default function ToggleAvailabilityButton({
           : "border-green-300 text-green-700 hover:bg-green-50"
       }`}
     >
-      {isAvailable ? "Zet op inactief" : "Zet op actief"}
+      {isAvailable ? (en ? "Set to inactive" : "Zet op inactief") : en ? "Set to active" : "Zet op actief"}
     </button>
   );
 }

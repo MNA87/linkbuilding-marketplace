@@ -232,7 +232,7 @@ export default async function OrderPanel({
           nicheOptions={nicheOptions}
           currentTopicId={currentTopicId}
           headerDomain={websiteProduct.website.domain}
-          productLabel={websiteProduct.product.name}
+          productLabel={en ? "Homepage link" : websiteProduct.product.name}
           initialDraft={{
             wpCategoryId,
             anchorText: orderItem?.anchorText ?? "",
@@ -256,7 +256,7 @@ export default async function OrderPanel({
           nicheOptions={nicheOptions}
           currentTopicId={currentTopicId}
           headerDomain={websiteProduct.website.domain}
-          productLabel={websiteProduct.product.name}
+          productLabel={en ? "Blog article" : websiteProduct.product.name}
           initialDraft={{
             wpCategoryId,
             articleTitle: orderItem?.articleTitle ?? "",
