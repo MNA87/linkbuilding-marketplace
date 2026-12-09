@@ -77,6 +77,9 @@ Lees dit voor je begint. Deze afspraken gelden bovenop de rest.
     wijzigingen.
   Zoektermen: linkbuilding, backlinks, gesponsorde links, advertorial,
   Google core/spam update, link spam, AI Overviews, btw verlegd.
+  Data ophalen: `python3 scripts/nieuws.py` (eigen feed, anders Google
+  Nieuws RSS; nooit een botcontrole omzeilen); adressen en testdatum in
+  `docs/werkwijze-nieuws.md`.
   Werkwijze: elke ochtend nalopen wat sinds gisteren (maandag: sinds vrijdag)
   is gepubliceerd, alleen geopende bronnen met datum, geen geruchten. Per
   bericht: (a) klopt iets op de site niet meer (bedrag, datum, regel, naam)?

@@ -1,0 +1,200 @@
+#!/usr/bin/env python3
+"""Nieuwsronde voor Publito: haalt per bron de berichten van de laatste dagen op.
+
+Werkwijze (zie docs/werkwijze-nieuws.md):
+  1. de eigen RSS/Atom-feed van de bron (vaste adressen hieronder, of
+     gevonden via <link type="application/rss+xml"> op de nieuwspagina);
+  2. lukt dat niet: Google Nieuws RSS per site (site:<domein> when:Nd).
+Nooit een botcontrole omzeilen: eerlijke User-Agent, geen vermomde browser.
+
+Gebruik:
+  python3 scripts/nieuws.py            # berichten van de laatste 2 dagen
+  python3 scripts/nieuws.py --dagen 3  # maandag: sinds vrijdag
+  python3 scripts/nieuws.py --test     # per bron: werkt het, en via welk adres
+
+Alleen de standaardbibliotheek. Een treffer altijd zelf openen voordat je
+hem meldt.
+"""
+
+from __future__ import annotations
+
+import argparse
+import html
+import re
+import sys
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
+
+UA = "PublitoNieuwscheck/1.0 (+https://publito.nl)"
+TIMEOUT = 20
+
+# Trefwoorden voor algemene nieuwsfeeds (NOS, NU.nl): alleen wat Publito raakt.
+ALGEMEEN = re.compile(
+    r"google|zoekmachine|\bai\b|chatgpt|kunstmatige intelligentie|acm|autoriteit persoonsgegevens|"
+    r"privacy|cookie|btw|reclame|influencer|advertor|nepnieuws|online marketing",
+    re.I,
+)
+
+# naam, nieuwspagina (voor feed-ontdekking), vaste feedadressen, Google-Nieuws-zoekopdracht, filter
+BRONNEN: list[dict] = [
+    # Getest 9 dec 2026. ACM: geen eigen feed (404) → Google Nieuws.
+    {"naam": "ACM", "pagina": None, "feeds": [], "google": "site:acm.nl"},
+    {"naam": "Autoriteit Persoonsgegevens", "pagina": None, "feeds": ["https://www.autoriteitpersoonsgegevens.nl/rss.xml"], "google": "site:autoriteitpersoonsgegevens.nl"},
+    {"naam": "Belastingdienst (btw)", "pagina": None, "feeds": [], "google": "site:belastingdienst.nl btw"},
+    # Staatscourant: geen bruikbare feed of Google-Nieuws-treffers; nieuwe regels
+    # komen via ACM/Belastingdienst/AP in beeld. Niet automatisch.
+    # RCC: eigen feed reageert niet (time-out), site: geeft niets → op naam zoeken.
+    {"naam": "Reclame Code Commissie", "pagina": None, "feeds": [], "google": '"Reclame Code Commissie" OR reclamecode'},
+    {"naam": "DDMA", "pagina": None, "feeds": ["https://ddma.nl/feed/"], "google": "site:ddma.nl"},
+    {"naam": "Dutch Digital Agencies", "pagina": None, "feeds": [], "google": "site:dutchdigitalagencies.com"},
+    {"naam": "Google Search Central blog", "pagina": None, "feeds": ["https://developers.google.com/static/search/blog/feed.xml"], "google": None},
+    {"naam": "Google Search Status (updates)", "pagina": None, "feeds": ["https://status.search.google.com/en/feed.atom"], "google": None},
+    # Search Engine Land weigert automatische bezoekers (403) → Google Nieuws (Engelse editie).
+    {"naam": "Search Engine Land", "pagina": None, "feeds": [], "google": "site:searchengineland.com", "editie": "en"},
+    {"naam": "Search Engine Roundtable", "pagina": None, "feeds": ["https://www.seroundtable.com/index.rdf"], "google": "site:seroundtable.com", "editie": "en"},
+    {"naam": "Bing Webmaster blog", "pagina": None, "feeds": ["https://blogs.bing.com/webmaster/feed"], "google": "site:blogs.bing.com webmaster", "editie": "en"},
+    # Frankwatching (403) en Emerce (botcontrole) weigeren automatische bezoekers → Google Nieuws.
+    {"naam": "Frankwatching", "pagina": None, "feeds": [], "google": "site:frankwatching.com"},
+    {"naam": "Emerce", "pagina": None, "feeds": [], "google": "site:emerce.nl"},
+    {"naam": "Marketingfacts", "pagina": None, "feeds": ["https://www.marketingfacts.nl/feed"], "google": "site:marketingfacts.nl"},
+    {"naam": "NOS (tech, gefilterd)", "pagina": None, "feeds": ["https://feeds.nos.nl/nosnieuwstech", "https://feeds.nos.nl/nosnieuwsalgemeen"], "google": None, "filter": True},
+    {"naam": "NU.nl (tech, gefilterd)", "pagina": None, "feeds": ["https://www.nu.nl/rss/Tech"], "google": None, "filter": True},
+]
+
+
+def fetch(url: str) -> str:
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/rss+xml, application/atom+xml, text/xml, text/html;q=0.8"})
+    with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+        raw = r.read(3_000_000)
+        charset = r.headers.get_content_charset() or "utf-8"
+    return raw.decode(charset, errors="replace")
+
+
+def parse_date(text: str | None) -> datetime | None:
+    if not text:
+        return None
+    text = text.strip()
+    try:
+        d = parsedate_to_datetime(text)
+    except (TypeError, ValueError):
+        try:
+            d = datetime.fromisoformat(text.replace("Z", "+00:00"))
+        except ValueError:
+            return None
+    return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
+
+
+XML_ENTITIES = {"amp", "lt", "gt", "quot", "apos"}
+
+
+def parse_feed(xml_text: str) -> list[dict]:
+    """RSS 2.0 of Atom → [{titel, link, datum}]."""
+    # Sommige feeds gebruiken HTML-entiteiten (&nbsp;) die XML niet kent.
+    xml_text = re.sub(
+        r"&([a-zA-Z][a-zA-Z0-9]*);",
+        lambda m: m.group(0) if m.group(1) in XML_ENTITIES else f"&#{ord(html.unescape(m.group(0))[0])};"
+        if html.unescape(m.group(0)) != m.group(0)
+        else "",
+        xml_text,
+    )
+    root = ET.fromstring(xml_text.encode("utf-8", errors="replace"))
+    items = []
+    strip = lambda t: re.sub(r"\{.*?\}", "", t)  # noqa: E731
+    for el in root.iter():
+        tag = strip(el.tag)
+        if tag not in ("item", "entry"):
+            continue
+        titel = link = datum = None
+        for c in el:
+            ct = strip(c.tag)
+            if ct == "title":
+                titel = (c.text or "").strip()
+            elif ct == "link":
+                link = (c.get("href") or c.text or "").strip() or link
+            elif ct in ("pubDate", "published", "updated", "date") and not datum:
+                datum = parse_date(c.text)
+        if titel:
+            items.append({"titel": html.unescape(titel), "link": link, "datum": datum})
+    return items
+
+
+def discover(page: str) -> list[str]:
+    """Feedadressen uit <link rel="alternate" type="application/rss+xml"> op een pagina."""
+    try:
+        body = fetch(page)
+    except Exception:
+        return []
+    found = []
+    for m in re.finditer(r"<link[^>]+>", body, re.I):
+        tag = m.group(0)
+        if re.search(r'type=["\']application/(rss|atom)\+xml', tag, re.I):
+            href = re.search(r'href=["\']([^"\']+)', tag)
+            if href:
+                found.append(urllib.parse.urljoin(page, html.unescape(href.group(1))))
+    return found
+
+
+def google_news(query: str, dagen: int, editie: str = "nl") -> str:
+    q = urllib.parse.quote_plus(f"{query} when:{max(1, dagen)}d")
+    land = "hl=en-US&gl=US&ceid=US:en" if editie == "en" else "hl=nl&gl=NL&ceid=NL:nl"
+    return f"https://news.google.com/rss/search?{land}&q={q}"
+
+
+def bron_items(bron: dict, dagen: int) -> tuple[str | None, list[dict], str]:
+    """(gebruikt adres, items, foutmelding) — probeert vaste feeds, ontdekte feeds, Google Nieuws."""
+    pogingen = list(bron.get("feeds") or [])
+    if bron.get("pagina"):
+        pogingen += [u for u in discover(bron["pagina"]) if u not in pogingen]
+    fouten = []
+    for url in pogingen:
+        try:
+            items = parse_feed(fetch(url))
+            if items:
+                return url, items, ""
+            fouten.append(f"{url}: leeg")
+        except Exception as e:  # netwerk, 403, geen XML
+            fouten.append(f"{url}: {type(e).__name__} {str(e)[:60]}")
+    if bron.get("google"):
+        url = google_news(bron["google"], dagen, bron.get("editie", "nl"))
+        try:
+            return url, parse_feed(fetch(url)), ""
+        except Exception as e:
+            fouten.append(f"Google Nieuws: {type(e).__name__} {str(e)[:60]}")
+    return None, [], "; ".join(fouten) or "geen adres"
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--dagen", type=int, default=2)
+    ap.add_argument("--test", action="store_true")
+    args = ap.parse_args()
+    sinds = datetime.now(timezone.utc) - timedelta(days=args.dagen)
+    mislukt = []
+    for bron in BRONNEN:
+        url, items, fout = bron_items(bron, args.dagen)
+        if bron.get("filter"):
+            items = [i for i in items if ALGEMEEN.search(i["titel"])]
+        recent = [i for i in items if i["datum"] and i["datum"] >= sinds]
+        if args.test:
+            nieuwste = max((i["datum"] for i in items if i["datum"]), default=None)
+            status = "OK " if url else "MIS"
+            via = "Google Nieuws" if url and "news.google.com" in url else (url or fout)
+            print(f"{status} {bron['naam']}: {len(items)} items, nieuwste {nieuwste:%Y-%m-%d}" if nieuwste else f"{status} {bron['naam']}: {len(items)} items", f"| via {via}")
+            continue
+        if not url:
+            mislukt.append(f"{bron['naam']} ({fout})")
+            continue
+        if recent:
+            print(f"\n## {bron['naam']}")
+            for i in sorted(recent, key=lambda i: i["datum"], reverse=True):
+                print(f"- {i['datum']:%Y-%m-%d} {i['titel']}\n  {i['link']}")
+    if mislukt and not args.test:
+        print("\nNiet gelukt: " + "; ".join(mislukt))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

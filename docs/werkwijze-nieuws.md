@@ -1,0 +1,53 @@
+# Werkwijze: nieuws en bronnen volgen (Publito)
+
+Doel: als eerste een kloppend én beter stuk hebben dan de bron, en niets op
+publito.nl laten staan dat door nieuws niet meer klopt. De afspraken staan in
+`CLAUDE.md` ("Nieuws en bronnen volgen"); dit document beschrijft hoe de data
+binnenkomt.
+
+## Zo komt de data binnen
+
+Script: `python3 scripts/nieuws.py` (alleen standaardbibliotheek).
+
+- `--dagen 2` (standaard) of `--dagen 3` op maandag (sinds vrijdag).
+- `--test`: per bron of het werkt en via welk adres.
+
+Volgorde per bron:
+
+1. **Eigen RSS/Atom-feed** van de bron (vast adres, zie hieronder).
+2. **Google Nieuws RSS** als de bron geen feed heeft of automatische bezoekers
+   weigert: `https://news.google.com/rss/search?hl=nl&gl=NL&ceid=NL:nl&q=site%3A<domein>+when%3A<n>d`
+   (Engelstalige bronnen in de Engelse editie: `hl=en-US&gl=US&ceid=US:en`).
+3. Nooit een botcontrole omzeilen: eerlijke User-Agent
+   (`PublitoNieuwscheck/1.0`), geen vermomde browser.
+
+Open een treffer altijd zelf voordat je hem meldt; meld elke ochtend welke bron
+niet lukte.
+
+## Bronnen en adressen (getest 9 december 2026)
+
+| Bron | Via | Adres / zoekopdracht |
+| --- | --- | --- |
+| ACM | Google Nieuws | `site:acm.nl` (eigen feed: 404) |
+| Autoriteit Persoonsgegevens | eigen feed | https://www.autoriteitpersoonsgegevens.nl/rss.xml |
+| Belastingdienst | Google Nieuws | `site:belastingdienst.nl btw` |
+| Reclame Code Commissie | Google Nieuws | `"Reclame Code Commissie" OR reclamecode` (eigen feed: time-out) |
+| DDMA | eigen feed / Google Nieuws | https://ddma.nl/feed/ · `site:ddma.nl` |
+| Dutch Digital Agencies | Google Nieuws | `site:dutchdigitalagencies.com` (eigen feed: 404) |
+| Google Search Central blog | eigen feed | https://developers.google.com/static/search/blog/feed.xml |
+| Google Search Status (updates) | eigen feed | https://status.search.google.com/en/feed.atom |
+| Search Engine Land | Google Nieuws (en) | `site:searchengineland.com` (eigen feed: 403) |
+| Search Engine Roundtable | eigen feed | https://www.seroundtable.com/index.rdf |
+| Bing Webmaster blog | eigen feed | https://blogs.bing.com/webmaster/feed |
+| Frankwatching | Google Nieuws | `site:frankwatching.com` (eigen feed: 403) |
+| Emerce | Google Nieuws | `site:emerce.nl` (botcontrole op de site) |
+| Marketingfacts | eigen feed | https://www.marketingfacts.nl/feed |
+| NOS (gefilterd) | eigen feed | https://feeds.nos.nl/nosnieuwstech |
+| NU.nl (gefilterd) | eigen feed | https://www.nu.nl/rss/Tech |
+
+Niet automatisch: **Staatscourant/officiële bekendmakingen** (geen bruikbare
+feed of treffers; nieuwe regels komen via ACM, Belastingdienst en AP in beeld)
+en **EU-VIES** (geen nieuwsfeed).
+
+NOS en NU.nl worden gefilterd op trefwoorden (Google, AI, ACM, privacy, btw,
+reclame, influencer, …); zie `ALGEMEEN` in het script.
