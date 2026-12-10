@@ -178,6 +178,9 @@ model User {
 model SiteSettings {
   id                  Int     @id @default(1)
   noindexEnabled      Boolean @default(true)
+  // IndexNow (src/lib/indexNow.ts): URL → vingerafdruk van de paginatekst bij
+  // de laatste melding, zodat alleen nieuwe of gewijzigde pagina's gaan.
+  indexNowHashes      Json    @default("{}")
   // Off by default: a paid order's content publishes to WordPress only
   // after an admin reviews it manually (/admin/orders), rather than the
   // moment payment clears — a customer's article otherwise goes live on a

@@ -45,6 +45,9 @@ Lees dit voor je begint. Deze afspraken gelden bovenop de rest.
   `pages.en.test.ts` bewaakt dat). SEO: elke pagina heeft een canonical op
   publito.nl en hreflang nl/en/x-default (alleen als de andere taal online
   staat); sitemap in `src/app/sitemap.ts`. Nederlandse URL's nooit wijzigen.
+  IndexNow (`src/lib/indexNow.ts`) meldt wijzigingen uit de sitemap elk uur
+  bij Bing e.a.; `/llms.txt` (`src/lib/llmsTxt.ts`) volgt de sitemap en het
+  CMS. Beide doen niets zolang de site op noindex staat.
 - **Engels klantplatform.** De taal van een klant staat in `User.locale`
   (keuze in het accountmenu). Servercomponenten: `getAppLocale()`
   (`src/lib/i18n/appLocale.ts`); clientcomponenten onder het klantmenu:

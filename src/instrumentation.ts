@@ -37,6 +37,12 @@ export async function register() {
           ),
         60_000
       );
+      // IndexNow: nieuwe of gewijzigde pagina's van publito.nl melden bij Bing
+      // e.a., 90 s na het opstarten en daarna elk uur (src/lib/indexNow.ts;
+      // alleen in productie, niet bij noindex, uit met INDEXNOW=uit).
+      const { runIndexNow } = await import("./lib/indexNow");
+      setTimeout(() => void runIndexNow(), 90_000);
+      setInterval(() => void runIndexNow(), 60 * 60_000);
       // Orders by mail (Admin → Binnengekomen): the mailbox is read every
       // three minutes, with a mail to the admins about what came in; without
       // a mailbox set this does nothing.

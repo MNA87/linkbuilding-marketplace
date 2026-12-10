@@ -51,6 +51,25 @@ wat jij kiest. Afgeronde punten mogen hieruit (of naar "Gedaan").
 
 ## Gedaan (recent)
 
+- **IndexNow en llms.txt (dec).** De site meldt nieuwe, gewijzigde en
+  verdwenen pagina's zelf bij IndexNow (Bing, Yandex, Seznam, Naver, Yep;
+  Bing voedt ook ChatGPT-zoeken): 90 s na het opstarten en daarna elk uur,
+  per sitemap-URL een vingerafdruk van de zichtbare tekst (volgorde- en
+  build-onafhankelijk), alleen echte wijzigingen, opgeslagen in
+  `SiteSettings.indexNowHashes` (migratie `add_indexnow_state`). Sleutel:
+  `/e7f51938b199318010f79d9d09e41915.txt`. Alleen in productie op
+  publito.nl, niet bij noindex, uit met `INDEXNOW=uit`; resultaat in de
+  logs ("IndexNow: N gemeld, status 202"). Nieuw: `/llms.txt` (llmstxt.org)
+  met de pagina's uit de sitemap, titels/omschrijvingen uit het CMS; 404
+  zolang de site op noindex staat. Code: `src/lib/indexNow.ts`,
+  `src/lib/llmsTxt.ts`.
+  Dubbelcheck na live zetten (en bij een overstap naar een andere server of
+  site): (1) `/<sleutel>.txt` geeft 200 met de sleutel; (2) de melding in de
+  logs geeft 200/202, geen 4xx; (3) geen noindex-pagina's meegestuurd (de
+  sitemap bevat alleen online pagina's; bij site-noindex gaat er niets); (4)
+  na de volgende deploy alleen gewijzigde pagina's gemeld. Uitkomst melden
+  aan de eigenaar.
+
 - **Engelse leveranciersomgeving, fase 2c (dec).** Leveranciers kiezen
   Nederlands/English in het accountmenu (zelfde `User.locale` als klanten).
   Vertaald: menu, dashboard, Mijn websites (lijst, nieuw, bewerken,
