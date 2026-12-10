@@ -88,7 +88,21 @@ Lees dit voor je begint. Deze afspraken gelden bovenop de rest.
   blogstuk dat beter is dan de bron (eenvoudiger, wat het betekent, vragen en
   antwoorden, bronnen onderaan); (c) komt er iets aan? Ingangsdatum noemen.
   Eén regel "Nieuws: …" in de ochtendsamenvatting (of "Nieuws: niets dat
-  Publito raakt"). De eigenaar beslist: niets aanpassen of live zetten zonder
+  Publito raakt").
+  Kritisch op waarde en hoeveelheid (afspraak 10 dec, alle sites): elk
+  voorstel krijgt een eerlijk oordeel "Plaatsen", "Bestaande pagina
+  bijwerken" of "Overslaan", met de reden ("niet doen" is ook een goed
+  antwoord). Weeg zelf af wat de lezer eraan heeft (geen harde toets meer
+  tegen de eerste vijf Google-resultaten, bijgesteld 10 dec): iets eigens
+  (uitsplitsing, rekenvoorbeeld, stappenplan, vergelijking) is een sterk
+  argument, maar een helder, kloppend stuk dat snel antwoord geeft op wat
+  mensen nu zoeken kan ook plaatsen waard zijn. Nooit een herschreven
+  persbericht zonder eigen waarde. Zoekt iemand er over een maand nog op? Zo niet: hooguit een
+  bestaande pagina bijwerken. Publito is een ouder domein en mag vaker dan
+  1–3 per week, maar met dezelfde lat: bijwerken gaat voor een nieuwe dunne
+  pagina; tel wat er die week al geplaatst is. Na 4–6 weken terugmeten
+  (Search Console/Ahrefs): geen vertoningen en klikken, dan minder plaatsen.
+  De eigenaar beslist: niets aanpassen of live zetten zonder
   "push"/"zet live"; liever één goed voorstel dan vijf zwakke. Geplande
   taak "Publito: ochtendcheck nieuws en bronnen" draait op werkdagen om 07:12
   (Amsterdam) in een nieuwe sessie en doet alleen voorstellen.
