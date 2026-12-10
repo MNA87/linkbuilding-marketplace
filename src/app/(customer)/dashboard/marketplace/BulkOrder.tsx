@@ -6,7 +6,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, CalendarDays, Check, ChevronDown, Clock, CreditCard, ExternalLink, FileText, Folder, GripVertical, Info, Link2, Lock, Minus, Pencil, Plus, SlidersHorizontal, Star, Tag, Trash2, X } from "lucide-react";
 import CountryFlag from "@/components/CountryFlag";
-import ExclusiveBadge from "@/components/ExclusiveBadge";
 import RichTextEditor from "@/components/RichTextEditor";
 import ArticleImageField from "@/components/ArticleImageField";
 import DatePicker from "@/components/DatePicker";
@@ -131,6 +130,8 @@ const EN: Record<string, string> = {
   Plaatsing: "Placement",
   Exclusief: "Exclusive",
   "Alleen via Publito": "Only via Publito",
+  "Exclusieve sites boek je alleen hier. Je vindt ze op geen ander platform. Klik om alleen deze sites te tonen.":
+    "You can only book exclusive sites here. You won't find them on any other platform. Click to show only these sites.",
   "bekijk ↗": "view ↗",
   Cijfers: "Metrics",
   vanaf: "from",
@@ -1042,6 +1043,20 @@ function SelectStep({ sites, qty, pending, onAdd, onRemove, columns, onColumns, 
   const [duur, setDuur] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
   const [onlyExclusive, setOnlyExclusive] = useState(false);
+  // Uitleg bij de knop "Alleen exclusief" (bij aanwijzen of focus). Fixed in de
+  // body, zodat de tabel met eigen scrollbalk hem niet afknipt.
+  const exRef = useRef<HTMLButtonElement>(null);
+  const [exTip, setExTip] = useState<{ top: number; left: number } | null>(null);
+  const showExTip = () => {
+    const r = exRef.current?.getBoundingClientRect();
+    if (r) setExTip({ top: r.bottom + 8, left: Math.max(8, Math.min(r.left, window.innerWidth - 288)) });
+  };
+  const hideExTip = () => setExTip(null);
+  useEffect(() => {
+    if (!exTip) return;
+    window.addEventListener("scroll", hideExTip, true);
+    return () => window.removeEventListener("scroll", hideExTip, true);
+  }, [exTip]);
   // Blog links of homepage links — standaard Blog links, zodat een domein dat
   // beide biedt niet dubbel in de lijst staat (je ziet één type tegelijk). Het
   // dashboard kan via ?soort= direct op homepage binnenkomen (initialLinkType).
@@ -1128,12 +1143,10 @@ function SelectStep({ sites, qty, pending, onAdd, onRemove, columns, onColumns, 
     </div>
   );
 
-  // Exclusieve sites krijgen het label naast de domeinnaam. Alleen als er
-  // exclusieve sites zijn, wordt de sitekolom breder (anders past het label
-  // er niet naast).
-  const anyExclusive = sites.some((s) => s.exclusive);
-  const siteCol = anyExclusive ? "w-[262px] min-w-[262px]" : "w-[190px] min-w-[190px]";
-  const priceLeft = anyExclusive ? "left-[394px]" : "left-[322px]";
+  // Exclusieve sites krijgen geen eigen label in de lijst (op verzoek); wie
+  // ze wil zien, klikt bovenaan op "Alleen exclusief".
+  const siteCol = "w-[190px] min-w-[190px]";
+  const priceLeft = "left-[322px]";
   const cellBg = (n: number) => (n > 0 ? "bg-[#f1f9f4]" : "bg-surface");
 
   if (sites.length === 0) {
@@ -1177,8 +1190,14 @@ function SelectStep({ sites, qty, pending, onAdd, onRemove, columns, onColumns, 
         )}
         {(exclusiveCount > 0 || onlyExclusive) && (
           <button
+            ref={exRef}
             type="button"
             aria-pressed={onlyExclusive}
+            aria-describedby={exTip ? "uitleg-exclusief" : undefined}
+            onMouseEnter={showExTip}
+            onMouseLeave={hideExTip}
+            onFocus={showExTip}
+            onBlur={hideExTip}
             onClick={() => setOnlyExclusive((v) => !v)}
             className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-semibold transition-colors ${onlyExclusive ? "border-[#a8771f] bg-[#a8771f] text-white" : "border-[#eadcbf] bg-[#faf5ea] text-[#6b5428] hover:border-[#a8771f]"}`}
           >
@@ -1187,6 +1206,20 @@ function SelectStep({ sites, qty, pending, onAdd, onRemove, columns, onColumns, 
             <span className={onlyExclusive ? "text-white/80" : "text-[#6b5428]/70"}>{exclusiveCount}</span>
           </button>
         )}
+        {exTip &&
+          typeof document !== "undefined" &&
+          createPortal(
+            <div
+              id="uitleg-exclusief"
+              role="tooltip"
+              style={{ position: "fixed", top: exTip.top, left: exTip.left }}
+              className="pointer-events-none z-[60] w-[280px] rounded-lg bg-[#1f2421] px-3 py-2.5 text-xs leading-relaxed text-white shadow-lg"
+            >
+              <strong className="block font-semibold">{tx("Alleen via Publito")}</strong>
+              {tx("Exclusieve sites boek je alleen hier. Je vindt ze op geen ander platform. Klik om alleen deze sites te tonen.")}
+            </div>,
+            document.body
+          )}
         <button type="button" onClick={() => setFiltersOpen((o) => !o)} className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm lg:hidden ${hasFilter ? "border-brand font-semibold text-brand" : "border-line text-ink"}`}>
           <SlidersHorizontal size={15} /> Filters{hasFilter ? ` · ${[niche, land, taal, minDr, minDa, minTraffic, minLinks, sponsored, duur, maxPrice].filter(Boolean).length}` : ""}
         </button>
@@ -1294,7 +1327,6 @@ function SelectStep({ sites, qty, pending, onAdd, onRemove, columns, onColumns, 
                       <div className="flex min-w-0 items-center gap-1.5">
                         <span className="truncate font-semibold text-ink">{s.domain}</span>
                         <a onClick={(e) => e.stopPropagation()} href={`https://${s.domain}`} target="_blank" rel="noreferrer" className="shrink-0 text-inkSoft/60 hover:text-ink" aria-label={`Open ${s.domain}`}><ExternalLink size={13} /></a>
-                        {s.exclusive && <ExclusiveBadge className="ml-1" />}
                       </div>
                     </td>
                     <td className={`sticky ${priceLeft} z-10 w-[104px] min-w-[104px] border-r border-line px-4 py-3 text-left ${cellBg(n)}`}>
@@ -1328,7 +1360,6 @@ function SelectStep({ sites, qty, pending, onAdd, onRemove, columns, onColumns, 
           const n = qty[s.id] ?? 0;
           return (
             <div key={s.id} className={`rounded-xl border p-3 ${n > 0 ? "border-[var(--btn-pay-bg)]/40 bg-[#f1f9f4]" : "border-line bg-surface"}`}>
-              {s.exclusive && <div className="mb-2"><ExclusiveBadge /></div>}
               {/* Two tight rows: domain + price + chevron up top (tap to open
                   details, like the regular marketplace), niche/DR next to the
                   stepper below. The visit link and stepper keep their own tap. */}

@@ -65,6 +65,17 @@ wat jij kiest. Afgeronde punten mogen hieruit (of naar "Gedaan").
   kennisorganisaties) tijdig op te sporen en als eigen exclusieve site in
   de marktplaats te zetten.
 
+- [ ] **2027: nieuwe domeinen kopen via veilingen, met open data als
+  waarde.** Plan van de eigenaar: in 2027 weer domeinen kopen op veilingen
+  (verlopen domeinen met een sterk, schoon linkprofiel). Waarde toevoegen
+  door open data aan de site te koppelen, zodat het een echte, nuttige site
+  wordt en geen dunne linksite: bv. CBS (StatLine), data.overheid.nl, RIVM,
+  KNMI, RDW, Kadaster/PDOK, passend bij het onderwerp van het domein. Denk
+  aan actuele cijfers, kaarten, vergelijkers en rekenhulpen die automatisch
+  bijblijven. Voor de keuze per domein: linkprofiel (Ahrefs: DR, verwijzende
+  domeinen, geen spam/PBN-sporen), oude onderwerp en de open data die daar
+  logisch bij past. De sites daarna als exclusieve sites in de marktplaats.
+
 - [ ] **Engelse versie: restpunten.** Publieke site, klantplatform, mails en
   leveranciers zijn Engels (fase 1–2c, zie "Gedaan"). Nog: Engelse
   schermafbeeldingen op /en (nu tonen ze het Nederlandse platform),
@@ -160,10 +171,10 @@ wat jij kiest. Afgeronde punten mogen hieruit (of naar "Gedaan").
 - **Exclusieve domeinen in de marktplaats (16 nov, variant A).** Nieuw veld
   `Website.exclusive` (migratie `20261116120000_add_website_exclusive`), in
   Admin → Websites → Gegevens: "Exclusief op Publito". In het bestelscherm
-  (/dashboard/marketplace): label "★ Exclusief" naast het domein met uitleg
-  bij hover/tik (`src/components/ExclusiveBadge.tsx`; geen gekleurde rij of
-  streep, op verzoek), knop "Alleen exclusief" met aantal bij de filters, en
-  "Exclusief: Alleen via Publito" in de details. Werkt op desktop, tablet en
+  (/dashboard/marketplace): knop "Alleen exclusief" met aantal bij de
+  filters, en "Exclusief: Alleen via Publito" in de details. Het label per
+  site in de lijst is op verzoek weer weg (10 dec): wie exclusieve sites wil
+  zien, klikt bovenaan op "Alleen exclusief". Werkt op desktop, tablet en
   telefoon.
 
 - **E-mails in Publito-huisstijl (10 nov).** Logo bovenin (PNG op
