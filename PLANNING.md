@@ -42,6 +42,29 @@ wat jij kiest. Afgeronde punten mogen hieruit (of naar "Gedaan").
   eventueel een importfunctie (CSV) in de marktplaats. Goed verkoopargument
   voor bureaus; mooi voor de Engelse markt.
 
+- [ ] **Idee: uitgelichte site als actie met bundel (voorbeeld Backlinks.nl,
+  mail dec 2026).** Zij lichten één sterke site uit ("Backlink op NCDO.nl +
+  3 gratis blogartikelen", €149) met: de SEO-waarden groot in beeld (TF 58,
+  DR 46, DA 41), een selectie bekende verwijzende domeinen als bewijs ("wie
+  linkt naar deze site": NRC, Wikipedia, universiteiten, Frankwatching …),
+  een bundel (backlink + 3 gratis blogartikelen op zelf te kiezen sites,
+  daarna door hen kosteloos geactiveerd) en de tip om één gratis artikel op
+  de uitgelichte site zelf te zetten. Artikelen maak je in hun flow zelf of
+  laat je automatisch genereren, max. 2 links per artikel. Bruikbaar voor
+  Publito:
+  - een "Uitgelicht"-actie per maand (mail + banner in de marktplaats) voor
+    een exclusieve site, met de cijfers en de bekendste verwijzende domeinen
+    (Ahrefs) op de sitekaart;
+  - een bundelprijs of gratis extra artikel(en) als actie, bij voorkeur als
+    tegoed in het winkelmandje i.p.v. "antwoord met Activeer";
+  - "verwijzende domeinen" als vast blok in de sitedetails van de
+    marktplaats (vertrouwen, verkoopargument).
+  Eerst beslissen of en welke actie past bij onze marges.
+  Ook: NCDO.nl had de eigenaar zelf kunnen kopen. Kans om verlopen of te
+  koop staande domeinen met een sterk linkprofiel (nieuws, onderwijs,
+  kennisorganisaties) tijdig op te sporen en als eigen exclusieve site in
+  de marktplaats te zetten.
+
 - [ ] **Engelse versie: restpunten.** Publieke site, klantplatform, mails en
   leveranciers zijn Engels (fase 1–2c, zie "Gedaan"). Nog: Engelse
   schermafbeeldingen op /en (nu tonen ze het Nederlandse platform),
