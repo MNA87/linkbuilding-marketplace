@@ -10,6 +10,7 @@ Nooit een botcontrole omzeilen: eerlijke User-Agent, geen vermomde browser.
 Gebruik:
   python3 scripts/nieuws.py            # berichten van de laatste 2 dagen
   python3 scripts/nieuws.py --dagen 3  # maandag: sinds vrijdag
+  python3 scripts/nieuws.py --uren 5   # sinds de vorige ronde (3 rondes per dag)
   python3 scripts/nieuws.py --test     # per bron: werkt het, en via welk adres
 
 Alleen de standaardbibliotheek. Een treffer altijd zelf openen voordat je
@@ -169,9 +170,14 @@ def bron_items(bron: dict, dagen: int) -> tuple[str | None, list[dict], str]:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dagen", type=int, default=2)
+    ap.add_argument("--uren", type=int, help="alleen berichten van de laatste N uur")
     ap.add_argument("--test", action="store_true")
     args = ap.parse_args()
-    sinds = datetime.now(timezone.utc) - timedelta(days=args.dagen)
+    if args.uren:
+        sinds = datetime.now(timezone.utc) - timedelta(hours=args.uren)
+        args.dagen = max(1, -(-args.uren // 24))
+    else:
+        sinds = datetime.now(timezone.utc) - timedelta(days=args.dagen)
     mislukt = []
     for bron in BRONNEN:
         url, items, fout = bron_items(bron, args.dagen)
@@ -190,7 +196,7 @@ def main() -> int:
         if recent:
             print(f"\n## {bron['naam']}")
             for i in sorted(recent, key=lambda i: i["datum"], reverse=True):
-                print(f"- {i['datum']:%Y-%m-%d} {i['titel']}\n  {i['link']}")
+                print(f"- {i['datum']:%Y-%m-%d %H:%M} {i['titel']}\n  {i['link']}")
     if mislukt and not args.test:
         print("\nNiet gelukt: " + "; ".join(mislukt))
     return 0

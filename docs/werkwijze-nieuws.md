@@ -9,7 +9,10 @@ binnenkomt.
 
 Script: `python3 scripts/nieuws.py` (alleen standaardbibliotheek).
 
-- `--dagen 2` (standaard) of `--dagen 3` op maandag (sinds vrijdag).
+- `--uren N`: alleen berichten van de laatste N uur, voor de rondes van
+  07:41, 12:41 en 16:41 (sinds de vorige ronde; 07:41 sinds 16:41 gisteren,
+  maandag sinds vrijdag 16:41 = `--uren 63`).
+- `--dagen 2` (standaard) of `--dagen 3` om een paar dagen terug te kijken.
 - `--test`: per bron of het werkt en via welk adres.
 
 Volgorde per bron:
@@ -21,7 +24,7 @@ Volgorde per bron:
 3. Nooit een botcontrole omzeilen: eerlijke User-Agent
    (`PublitoNieuwscheck/1.0`), geen vermomde browser.
 
-Open een treffer altijd zelf voordat je hem meldt; meld elke ochtend welke bron
+Open een treffer altijd zelf voordat je hem meldt; meld elke ronde welke bron
 niet lukte.
 
 ## Bronnen en adressen (getest 9 december 2026)

@@ -83,29 +83,29 @@ Lees dit voor je begint. Deze afspraken gelden bovenop de rest.
   Data ophalen: `python3 scripts/nieuws.py` (eigen feed, anders Google
   Nieuws RSS; nooit een botcontrole omzeilen); adressen en testdatum in
   `docs/werkwijze-nieuws.md`.
-  Werkwijze: elke ochtend nalopen wat sinds gisteren (maandag: sinds vrijdag)
-  is gepubliceerd, alleen geopende bronnen met datum, geen geruchten. Per
-  bericht: (a) klopt iets op de site niet meer (bedrag, datum, regel, naam)?
-  Voorstel "Bijwerken: <pagina> (<wat>)" met oud/nieuw en bron, bovenaan met
-  "Let op:"; (b) nieuw onderwerp waar mensen op zoeken? Voorstel voor een
-  blogstuk dat beter is dan de bron (eenvoudiger, wat het betekent, vragen en
-  antwoorden, bronnen onderaan); (c) komt er iets aan? Ingangsdatum noemen.
-  Eén regel "Nieuws: …" in de ochtendsamenvatting (of "Nieuws: niets dat
-  Publito raakt").
-  Kritisch op waarde en hoeveelheid (afspraak 10 dec, alle sites): elk
-  voorstel krijgt een eerlijk oordeel "Plaatsen", "Bestaande pagina
-  bijwerken" of "Overslaan", met de reden ("niet doen" is ook een goed
-  antwoord). Weeg zelf af wat de lezer eraan heeft (geen harde toets meer
-  tegen de eerste vijf Google-resultaten, bijgesteld 10 dec): iets eigens
-  (uitsplitsing, rekenvoorbeeld, stappenplan, vergelijking) is een sterk
-  argument, maar een helder, kloppend stuk dat snel antwoord geeft op wat
-  mensen nu zoeken kan ook plaatsen waard zijn. Nooit een herschreven
-  persbericht zonder eigen waarde. Zoekt iemand er over een maand nog op? Zo niet: hooguit een
-  bestaande pagina bijwerken. Publito is een ouder domein en mag vaker dan
-  1–3 per week, maar met dezelfde lat: bijwerken gaat voor een nieuwe dunne
-  pagina; tel wat er die week al geplaatst is. Na 4–6 weken terugmeten
-  (Search Console/Ahrefs): geen vertoningen en klikken, dan minder plaatsen.
-  De eigenaar beslist: niets aanpassen of live zetten zonder
-  "push"/"zet live"; liever één goed voorstel dan vijf zwakke. Geplande
-  taak "Publito: ochtendcheck nieuws en bronnen" draait op werkdagen om 07:12
-  (Amsterdam) in een nieuwe sessie en doet alleen voorstellen.
+  Werkwijze (afspraak 11 dec, alle sites; vervangt de ene ochtendronde):
+  drie rondes per werkdag, 07:41, 12:41 en 16:41 (Amsterdam), elk over
+  alles sinds de vorige ronde (`--uren`; maandag 07:41: sinds vrijdag
+  16:41). Doel is naast een kloppende site ook regelmatig nieuwe, nuttige
+  content waar lezers voor terugkomen: geen nieuwsverslag, maar zoek elke
+  ronde actief naar een stuk dat je kunt plaatsen (wat betekent het voor de
+  lezer, met voorbeeld, vergelijking of stappenplan). Alleen zelf geopende
+  bronnen met datum, geen geruchten als feit. Per bericht: (a) klopt iets op
+  de site niet meer (bedrag, datum, regel, naam)? Controleer dat altijd op de
+  LIVE pagina en volg doorverwijzingen (meld alleen wat bezoekers echt zien);
+  voorstel "Bijwerken: <pagina> (<wat>)" met oud/nieuw en bron, bovenaan met
+  "Let op:"; (b) nieuw onderwerp? (c) komt er iets aan? Ingangsdatum noemen.
+  Elk voorstel krijgt een oordeel "Plaatsen", "Bestaande pagina bijwerken"
+  of "Overslaan" met de reden. Plaatsen = meteen een kant-en-klaar concept:
+  tekst, titel en beschrijving voor Google, interne links, eigen foto, alleen
+  cijfers uit zelf geopende bronnen (met datum). Overslaan alleen als er voor
+  de lezer echt niets in zit, en dan kort. "Kritisch op waarde en
+  hoeveelheid" (afspraak 10 dec) is tegen dunne, herschreven persberichten,
+  niet tegen nieuwe content; bijwerken gaat voor een nieuwe dunne pagina.
+  Na 4–6 weken terugmeten (Search Console/Ahrefs): geen vertoningen en
+  klikken, dan minder plaatsen. Niets relevants: één regel "Nieuws (<tijd>):
+  niets dat Publito raakt" plus "Niet gelukt: …"; wat eerder die dag al
+  gemeld is, niet opnieuw. De eigenaar beslist: niets aanpassen of live
+  zetten zonder "push"/"zet live". Geplande taak "Publito: nieuwsronde"
+  draait op werkdagen om 07:41, 12:41 en 16:41 (Amsterdam) in een nieuwe
+  sessie en doet alleen voorstellen.
