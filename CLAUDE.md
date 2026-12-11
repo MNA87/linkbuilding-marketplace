@@ -84,9 +84,9 @@ Lees dit voor je begint. Deze afspraken gelden bovenop de rest.
   Nieuws RSS; nooit een botcontrole omzeilen); adressen en testdatum in
   `docs/werkwijze-nieuws.md`.
   Werkwijze (afspraak 11 dec, alle sites; vervangt de ene ochtendronde):
-  drie rondes per werkdag, 07:41, 12:41 en 16:41 (Amsterdam), elk over
-  alles sinds de vorige ronde (`--uren`; maandag 07:41: sinds vrijdag
-  16:41). Doel is naast een kloppende site ook regelmatig nieuwe, nuttige
+  drie rondes per dag, ook in het weekend (afspraak 11 dec), 07:41, 12:41
+  en 16:41 (Amsterdam), elk over alles sinds de vorige ronde (`--uren`;
+  07:41: sinds 16:41 de dag ervoor). Doel is naast een kloppende site ook regelmatig nieuwe, nuttige
   content waar lezers voor terugkomen: geen nieuwsverslag, maar zoek elke
   ronde actief naar een stuk dat je kunt plaatsen (wat betekent het voor de
   lezer, met voorbeeld, vergelijking of stappenplan). Alleen zelf geopende
@@ -107,5 +107,5 @@ Lees dit voor je begint. Deze afspraken gelden bovenop de rest.
   niets dat Publito raakt" plus "Niet gelukt: …"; wat eerder die dag al
   gemeld is, niet opnieuw. De eigenaar beslist: niets aanpassen of live
   zetten zonder "push"/"zet live". Geplande taak "Publito: nieuwsronde"
-  draait op werkdagen om 07:41, 12:41 en 16:41 (Amsterdam) in een nieuwe
+  draait elke dag om 07:41, 12:41 en 16:41 (Amsterdam) in een nieuwe
   sessie en doet alleen voorstellen.

@@ -9,7 +9,7 @@ Nooit een botcontrole omzeilen: eerlijke User-Agent, geen vermomde browser.
 
 Gebruik:
   python3 scripts/nieuws.py            # berichten van de laatste 2 dagen
-  python3 scripts/nieuws.py --dagen 3  # maandag: sinds vrijdag
+  python3 scripts/nieuws.py --dagen 3  # een paar dagen terugkijken
   python3 scripts/nieuws.py --uren 5   # sinds de vorige ronde (3 rondes per dag)
   python3 scripts/nieuws.py --test     # per bron: werkt het, en via welk adres
 

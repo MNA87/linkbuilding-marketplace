@@ -10,8 +10,8 @@ binnenkomt.
 Script: `python3 scripts/nieuws.py` (alleen standaardbibliotheek).
 
 - `--uren N`: alleen berichten van de laatste N uur, voor de rondes van
-  07:41, 12:41 en 16:41 (sinds de vorige ronde; 07:41 sinds 16:41 gisteren,
-  maandag sinds vrijdag 16:41 = `--uren 63`).
+  07:41, 12:41 en 16:41, elke dag ook in het weekend (sinds de vorige ronde:
+  07:41 `--uren 15`, 12:41 `--uren 5`, 16:41 `--uren 4`).
 - `--dagen 2` (standaard) of `--dagen 3` om een paar dagen terug te kijken.
 - `--test`: per bron of het werkt en via welk adres.
 
