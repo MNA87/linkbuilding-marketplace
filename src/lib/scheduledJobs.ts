@@ -190,6 +190,14 @@ export async function runScheduledJobs(): Promise<void> {
     await jobFailed("Websitecijfers bijwerken", err);
   }
   try {
+    const { syncGoogleUpdates } = await import("@/lib/googleUpdates");
+    const { added } = await syncGoogleUpdates();
+    if (added.length > 0) console.log(`scheduled jobs: nieuwe Google-update(s): ${added.join(", ")}`);
+    await jobOk("Google-updates ophalen");
+  } catch (err) {
+    await jobFailed("Google-updates ophalen", err);
+  }
+  try {
     const purged = await purgePublishedArticleImages();
     if (purged > 0) console.log(`scheduled jobs: ${purged} gepubliceerde afbeelding(en) opgeruimd`);
     await jobOk("Afbeeldingen opruimen");

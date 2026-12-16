@@ -98,6 +98,14 @@ wat jij kiest. Afgeronde punten mogen hieruit (of naar "Gedaan").
   winnen bezoekers met kennis en tools, niet met de marktplaats zelf
   (Ahrefs, dec: rankingmasters ~7.300/mnd, roxtar ~6.300, backlink.nl ~430).
 
+- [ ] **Google-updates: vervolg.** (1) Knop "Mail me bij een nieuwe update"
+  (aanmelden met bevestigingsmail, afmeldlink; de uurlijkse sync geeft de
+  nieuwe updates al terug); (2) Admin-scherm om per update een eigen uitleg
+  (noteNl/noteEn, velden bestaan al) te schrijven of een update te
+  verbergen; de nieuwsronde levert bij een nieuwe update een concepttekst;
+  (3) "Nu bezig"-balk ook op de homepage en de blog; (4) per update tonen
+  wat het verkeer van sites in de marktplaats deed (Ahrefs-geschiedenis).
+
 - [ ] **Engelse versie: restpunten.** Publieke site, klantplatform, mails en
   leveranciers zijn Engels (fase 1–2c, zie "Gedaan"). Nog: Engelse
   schermafbeeldingen op /en (nu tonen ze het Nederlandse platform),
@@ -106,6 +114,16 @@ wat jij kiest. Afgeronde punten mogen hieruit (of naar "Gedaan").
   admins blijven Nederlands.
 
 ## Gedaan (recent)
+
+- **Pagina Google-updates (16 dec, nog niet live).** publito.nl/google-updates
+  en /en/google-updates: alle 42 Google-updates sinds feb 2022 (core, spam,
+  linkspam, reviews, …) met start, einde en duur, filter per soort, melding
+  "Nu bezig" als er een update uitrolt, uitleg per soort, FAQ (met
+  FAQPage-gegevens), afsluiter naar de marktplaats; in sitemap, footer,
+  CMS (NL/EN) en dus ook IndexNow/llms.txt. Data: tabel `GoogleUpdate`,
+  geschiedenis in `src/lib/googleUpdates.ts`, elk uur bijgewerkt uit Google's
+  Search Status Dashboard (incidents.json; wij bewaren ook wat Google na 12
+  maanden weghaalt). Nieuw CMS-veldvlag `noTranslate` voor codes.
 
 - **Concurrenten volgen in de nieuwsrondes (16 dec).** `scripts/nieuws.py`
   toont onder "Concurrenten" wat 12 concurrenten publiceren (eigen feed,

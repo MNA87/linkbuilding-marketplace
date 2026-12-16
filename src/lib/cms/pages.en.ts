@@ -324,6 +324,112 @@ export const EN_PAGES: Record<CmsSlug, EnPage> = {
     },
   },
 
+  "google-updates": {
+    seo: {
+      title: "Every Google update in one place (core, spam) · Publito",
+      description:
+        "Every Google update since 2022 with start, end and duration, updated hourly. With what a core, spam or link spam update means for your site.",
+      keyword: "google update",
+    },
+    blocks: {
+      header: {
+        eyebrow: "Google updates",
+        title: "Every Google update in one place.",
+        intro:
+          "Every update to Google's search results since 2022, with start, end and how long the rollout took. Updated hourly from Google's own status page, with an explanation of what it means for your site.",
+      },
+      status: {
+        activeLabel: "Rolling out",
+        activeText:
+          "Google is rolling out the {update}, since {datum} ({dagen} days). Ranking swings are normal until the rollout ends: don't draw conclusions yet.",
+        calmLabel: "Quiet",
+        calmText: "No update is rolling out right now. The latest was the {update}, completed on {datum}.",
+      },
+      list: {
+        eyebrow: "Timeline",
+        title: "Every update, newest first.",
+        note: "Source: Google Search Status Dashboard. Times in Amsterdam time; for updates before December 2025 Google only gives the day.",
+      },
+      kinds: {
+        eyebrow: "Explained",
+        title: "What does each update mean?",
+        items: [
+          {
+            key: "core",
+            title: "Core update",
+            text: "A broad change to how Google weighs quality and relevance. Not a penalty for one mistake: pages that better match what searchers want rise, others drop. Wait until the rollout is complete, then compare your rankings with the period before and improve the pages that dropped.",
+          },
+          {
+            key: "spam",
+            title: "Spam update",
+            text: "Google improves the systems that detect spam, such as automatically generated junk, expired domain abuse and links bought to manipulate rankings. Dropped along with it? Review Google's spam policies. Paid links should be marked with rel=\"sponsored\".",
+          },
+          {
+            key: "link-spam",
+            title: "Link spam update",
+            text: "Aimed specifically at links meant to manipulate rankings. Google often prefers to ignore such links rather than penalise: their value disappears. So choose sites with real visitors and their own editorial team, and keep your link profile natural.",
+          },
+          {
+            key: "helpful-content",
+            title: "Helpful content update",
+            text: "Rewards content written for people rather than primarily for search engines. Since the March 2024 core update this is part of Google's regular ranking and no longer appears as a separate update.",
+          },
+          {
+            key: "reviews",
+            title: "Reviews update",
+            text: "Aimed at reviews and comparisons: first-hand experience, your own photos and measurements beat summaries of other people's reviews.",
+          },
+          {
+            key: "discover",
+            title: "Discover update",
+            text: "Concerns Google Discover, the article feed in the Google app, not the regular search results.",
+          },
+          {
+            key: "page-experience",
+            title: "Page experience update",
+            text: "Made signals such as loading speed (Core Web Vitals), mobile-friendliness and https count; in February 2022 on desktop too.",
+          },
+          {
+            key: "issue",
+            title: "Incident",
+            text: "Not an update but an incident at Google that affected rankings. Swings during that period say little about your own site.",
+          },
+        ],
+      },
+      faq: faq("FAQ", "Questions about Google updates", [
+        {
+          q: "What is a Google core update?",
+          a: "A broad change to the systems Google uses to rank pages. Google announces them and runs them a few times a year. They don't target one site or one mistake: Google re-weighs quality and relevance, so some pages rise and others drop.",
+        },
+        {
+          q: "How long does a rollout take?",
+          a: "Usually one to three weeks. The list above shows how long each update took; the longest was the March 2024 core update, at 45 days.",
+        },
+        {
+          q: "My traffic dropped during an update. What now?",
+          a: "Wait until the rollout is complete: rankings often swing in between. Then compare a week after the end with a week before the start, per page and per query (Search Console). See which pages dropped and who ranks on top now, and make your page better than theirs. Making lots of quick changes during the rollout rarely helps.",
+        },
+        {
+          q: "Do backlinks matter during an update?",
+          a: "Yes. Links remain an important signal, but spam and link spam updates make links from link networks and from sites without real visitors worthless. Links from real, relevant sites with their own editorial team keep their value.",
+        },
+        {
+          q: "How often is there an update?",
+          a: "Announced updates come several times a year: core updates usually three or four times, spam updates in between. On top of that Google makes small changes every day without announcing them.",
+        },
+        {
+          q: "Where does this list come from?",
+          a: "From Google's own Search Status Dashboard. We check every hour whether a new update has started or completed. Google only shows the last twelve months there; we keep everything, so you'll find older updates here too.",
+        },
+      ]),
+      cta: {
+        title: "Links that survive an update.",
+        text: "Real sites with real visitors and their own editorial team: an update changes little there. See each site's metrics and price before you order.",
+        button: { label: "View the marketplace", href: "/register?lang=en" },
+      },
+    },
+  },
+
   privacy: {
     seo: { title: "Privacy policy · Publito", description: "", keyword: "" },
     blocks: {

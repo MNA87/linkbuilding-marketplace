@@ -28,6 +28,7 @@ export const PUBLIC_ROUTES = {
   about: { nl: "/over-ons", en: "/en/about-us" },
   contact: { nl: "/contact", en: "/en/contact" },
   blog: { nl: "/blog", en: null },
+  googleUpdates: { nl: "/google-updates", en: "/en/google-updates" },
   privacy: { nl: "/privacy", en: "/en/privacy" },
   terms: { nl: "/voorwaarden", en: "/en/terms" },
 } as const satisfies Record<string, Record<Locale, string | null>>;
@@ -42,6 +43,7 @@ export const CMS_ROUTE: Record<string, RouteKey> = {
   "over-ons": "about",
   contact: "contact",
   blog: "blog",
+  "google-updates": "googleUpdates",
   privacy: "privacy",
   voorwaarden: "terms",
 };

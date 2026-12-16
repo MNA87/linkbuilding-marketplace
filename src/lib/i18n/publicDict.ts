@@ -83,6 +83,7 @@ const nl: PublicDict = {
         links: [
           { href: PUBLIC_ROUTES.about.nl, label: "Over ons" },
           { href: PUBLIC_ROUTES.blog.nl, label: "Blog" },
+          { href: PUBLIC_ROUTES.googleUpdates.nl, label: "Google-updates" },
           { href: PUBLIC_ROUTES.contact.nl, label: "Contact" },
         ],
       },
@@ -155,6 +156,7 @@ const en: PublicDict = {
         title: "Company",
         links: [
           { href: PUBLIC_ROUTES.about.en, label: "About us" },
+          { href: PUBLIC_ROUTES.googleUpdates.en, label: "Google updates" },
           { href: PUBLIC_ROUTES.contact.en, label: "Contact" },
         ],
       },

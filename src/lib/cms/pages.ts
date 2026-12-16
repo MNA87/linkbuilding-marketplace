@@ -543,6 +543,145 @@ export const blogPage = definePage({
   },
 });
 
+// ---------------------------------------------------------------- google-updates
+
+export const googleUpdatesPage = definePage({
+  slug: "google-updates",
+  title: "Google-updates",
+  path: "/google-updates",
+  canUnpublish: true,
+  isPage: true,
+  seo: {
+    title: "Alle Google-updates op een rij (core, spam) · Publito",
+    description:
+      "Elke Google-update sinds 2022 met start, einde en duur, elk uur bijgewerkt. Met uitleg wat een core-, spam- of linkspam-update voor je site betekent.",
+    keyword: "google update",
+  },
+  blocks: {
+    header: block("Kop van de pagina", [...heading, area("intro", "Introtekst")], {
+      eyebrow: "Google-updates",
+      title: "Alle Google-updates op een rij.",
+      intro:
+        "Elke update van Google's zoekresultaten sinds 2022, met start, einde en hoe lang het uitrollen duurde. Elk uur bijgewerkt vanuit Google's eigen statuspagina, met uitleg wat het voor jouw site betekent.",
+    }),
+    status: block(
+      "Melding: is er nu een update bezig?",
+      [
+        text("activeLabel", "Label als er een update bezig is"),
+        area("activeText", "Tekst als er een update bezig is", "Tokens: {update} (naam), {datum} (start), {dagen} (dagen bezig)."),
+        text("calmLabel", "Label als er geen update bezig is"),
+        area("calmText", "Tekst als er geen update bezig is", "Tokens: {update} (laatste update), {datum} (afgerond op)."),
+      ],
+      {
+        activeLabel: "Nu bezig",
+        activeText:
+          "Google rolt de {update} uit, sinds {datum} ({dagen} dagen). Schommelingen in je posities zijn tot het einde van het uitrollen normaal: trek nog geen conclusies.",
+        calmLabel: "Rustig",
+        calmText: "Er is op dit moment geen update bezig. De laatste was de {update}, afgerond op {datum}.",
+      }
+    ),
+    list: block("Lijst met updates", [...heading, area("note", "Regel onder de lijst")], {
+      eyebrow: "Tijdlijn",
+      title: "Elke update, nieuwste eerst.",
+      note: "Bron: Google Search Status Dashboard. Datums in Nederlandse tijd; bij updates van vóór december 2025 noemt Google alleen de dag.",
+    }),
+    kinds: block(
+      "Soorten updates",
+      [
+        ...heading,
+        items(
+          "items",
+          "Soorten",
+          "Soort",
+          [
+            { ...text("key", "Code (niet wijzigen)", "core, spam, link-spam, helpful-content, reviews, discover, page-experience of issue."), noTranslate: true },
+            text("title", "Naam"),
+            area("text", "Uitleg"),
+          ],
+          "De uitleg staat ook bij elke update van die soort in de lijst."
+        ),
+      ],
+      {
+        eyebrow: "Uitleg",
+        title: "Wat betekent welke update?",
+        items: [
+          {
+            key: "core",
+            title: "Core-update",
+            text: "Een brede aanpassing van hoe Google kwaliteit en relevantie weegt. Geen straf voor één fout: pagina's die beter aansluiten bij wat zoekers willen stijgen, andere dalen. Wacht tot het uitrollen klaar is, vergelijk dan je posities met de periode ervoor en verbeter de pagina's die daalden.",
+          },
+          {
+            key: "spam",
+            title: "Spam-update",
+            text: "Google verbetert de systemen die spam herkennen, zoals automatisch gegenereerde rommel, misbruik van verlopen domeinen en links die gekocht zijn om de ranking te beïnvloeden. Daalde je mee? Loop Google's spambeleid na. Betaalde links horen gemarkeerd te zijn met rel=\"sponsored\".",
+          },
+          {
+            key: "link-spam",
+            title: "Linkspam-update",
+            text: "Specifiek gericht op links die bedoeld zijn om de ranking te beïnvloeden. Google negeert zulke links vaak liever dan dat het straft: hun waarde valt weg. Kies daarom sites met echte bezoekers en een eigen redactie, en houd je linkprofiel natuurlijk.",
+          },
+          {
+            key: "helpful-content",
+            title: "Helpful content-update",
+            text: "Beloont inhoud die voor mensen is geschreven en niet in de eerste plaats voor zoekmachines. Sinds de core-update van maart 2024 is dit onderdeel van Google's gewone ranking en verschijnt het niet meer als losse update.",
+          },
+          {
+            key: "reviews",
+            title: "Reviews-update",
+            text: "Gericht op reviews en vergelijkingen: eigen ervaring, eigen foto's en metingen winnen het van samenvattingen van andermans reviews.",
+          },
+          {
+            key: "discover",
+            title: "Discover-update",
+            text: "Gaat over Google Discover, de artikelfeed in de Google-app, en niet over de gewone zoekresultaten.",
+          },
+          {
+            key: "page-experience",
+            title: "Page experience-update",
+            text: "Liet signalen zoals laadsnelheid (Core Web Vitals), mobielvriendelijkheid en https meetellen; in februari 2022 ook op desktop.",
+          },
+          {
+            key: "issue",
+            title: "Storing",
+            text: "Geen update maar een storing bij Google die de ranking raakte. Schommelingen in die periode zeggen weinig over je eigen site.",
+          },
+        ],
+      }
+    ),
+    faq: faqBlock("FAQ", "Vragen over Google-updates", [
+      {
+        q: "Wat is een Google core-update?",
+        a: "Een brede aanpassing van de systemen waarmee Google pagina's rangschikt. Google kondigt ze aan en doet ze enkele keren per jaar. Ze zijn niet gericht op één site of één fout: Google weegt kwaliteit en relevantie opnieuw, waardoor sommige pagina's stijgen en andere dalen.",
+      },
+      {
+        q: "Hoe lang duurt het uitrollen van een update?",
+        a: "Meestal één tot drie weken. In de lijst hierboven zie je per update hoe lang het duurde; de langste was de core-update van maart 2024, met 45 dagen.",
+      },
+      {
+        q: "Mijn verkeer daalde tijdens een update. Wat nu?",
+        a: "Wacht tot het uitrollen klaar is: tussendoor schommelen posities vaak. Vergelijk daarna een week na het einde met een week vóór de start, per pagina en per zoekwoord (Search Console). Kijk welke pagina's daalden en wie er nu bovenaan staat, en maak jouw pagina beter dan die. Snel veel aanpassen tijdens het uitrollen helpt meestal niet.",
+      },
+      {
+        q: "Hebben backlinks invloed bij een update?",
+        a: "Ja. Links blijven een belangrijk signaal, maar spam- en linkspam-updates maken links uit linknetwerken en van sites zonder echte bezoekers waardeloos. Links van echte, relevante sites met een eigen redactie houden hun waarde.",
+      },
+      {
+        q: "Hoe vaak komt er een update?",
+        a: "Aangekondigde updates komen meerdere keren per jaar: core-updates meestal drie à vier keer, spam-updates daartussen. Daarnaast past Google dagelijks kleine dingen aan zonder aankondiging.",
+      },
+      {
+        q: "Waar komt deze lijst vandaan?",
+        a: "Uit Google's eigen Search Status Dashboard. We kijken elk uur of er een nieuwe update is gestart of afgerond. Google toont daar alleen de laatste twaalf maanden; wij bewaren alles, zodat je hier ook de oudere updates vindt.",
+      },
+    ]),
+    cta: block("Afsluiter met knop", [text("title", "Kop"), area("text", "Tekst"), link("button", "Knop")], {
+      title: "Links die een update overleven.",
+      text: "Echte sites met echte bezoekers en een eigen redactie: daar verandert een update weinig aan. Bekijk per site de cijfers en de prijs voordat je bestelt.",
+      button: { label: "Bekijk het aanbod", href: "/register" },
+    }),
+  },
+});
+
 // ---------------------------------------------------------------- juridisch
 
 const legal = (slug: string, title: string, pageTitle: string, notice: string, body: string) =>
@@ -592,6 +731,7 @@ export const CMS_PAGES = {
   "over-ons": aboutPage,
   contact: contactPage,
   blog: blogPage,
+  "google-updates": googleUpdatesPage,
   privacy: privacyPage,
   voorwaarden: termsPage,
 } as const;

@@ -18,6 +18,7 @@ export const translateConfigured = () => Boolean(process.env.OPENAI_API_KEY);
 export function collectTexts(fields: FieldDef[], data: Record<string, unknown>, path: Path, out: Piece[]) {
   for (const f of fields) {
     const v = data?.[f.key];
+    if (f.noTranslate) continue;
     if (f.type === "text" || f.type === "textarea") {
       if (typeof v === "string" && v.trim()) out.push({ path: [...path, f.key], text: v });
     } else if (f.type === "tags") {

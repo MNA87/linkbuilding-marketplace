@@ -1009,3 +1009,24 @@ model BlogPost {
 
   @@index([status, publishedAt])
 }
+
+// Google's ranking-updates (core, spam, reviews, …) voor de publieke pagina
+// publito.nl/google-updates (src/lib/googleUpdates.ts). De geschiedenis staat
+// in de code; nieuwe updates en het einde van het uitrollen komen elk uur uit
+// Google's Search Status Dashboard (incidents.json, alleen de laatste 12
+// maanden: wij bewaren alles). id = het incident-id van dat dashboard.
+model GoogleUpdate {
+  id        String    @id
+  name      String // Google's eigen (Engelse) naam, bv. "December 2026 core update"
+  kind      String // core | spam | link-spam | reviews | helpful-content | discover | page-experience | issue | other
+  startedAt DateTime
+  endedAt   DateTime? // null = nog bezig
+  // Eigen uitleg per update (leeg = de algemene uitleg van die soort uit het CMS).
+  noteNl    String?   @db.Text
+  noteEn    String?   @db.Text
+  hidden    Boolean   @default(false)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([startedAt])
+}

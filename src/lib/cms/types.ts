@@ -16,6 +16,8 @@ export type FieldDef = {
   itemFields?: FieldDef[];
   /** Alleen bij type "items": hoe één item heet in de editor ("Vraag", "Kaart"). */
   itemLabel?: string;
+  /** Een code, geen tekst: niet vertalen (AI-vertaalknop) en in beide talen gelijk. */
+  noTranslate?: boolean;
 };
 
 export type LinkValue = { label: string; href: string };
