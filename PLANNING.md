@@ -116,6 +116,13 @@ wat jij kiest. Afgeronde punten mogen hieruit (of naar "Gedaan").
 
 ## Gedaan (recent)
 
+- **Google-updates: inhoud live gezet (16 dec, op verzoek van de eigenaar).**
+  Via migratie 20261216180000: eigen uitleg (NL/EN) bij de core-updates van
+  november en december, "Publiek tonen" en "Sitenamen publiek" aan, en het
+  blogartikel "Core-update november 2026: zo reageerden 54 Nederlandse
+  sites". Overschrijft niets dat er al stond. Terugzetten: in Admin →
+  Google-updates de schakelaars uit, en het artikel in Admin → Blog.
+
 - **Google-updates: aangekondigd ≠ gestart (16 dec).** Google kondigde de
   core-update van december op 24 nov alleen aan ("Preannounced …, scheduled
   to be released in December 2026"); de site toonde dat als "Nu bezig sinds
