@@ -258,8 +258,8 @@ export default async function GoogleUpdateDetailView({
             </>
           )}
         </div>
-        <div className="mt-12 max-w-[760px]">
-          <UpdateSubscribeForm texts={b.subscribe as unknown as SubscribeTexts} locale={locale} compact />
+        <div className="mt-12">
+          <UpdateSubscribeForm texts={b.subscribe as unknown as SubscribeTexts} locale={locale} id="u" />
         </div>
       </Section>
 

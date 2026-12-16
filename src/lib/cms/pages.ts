@@ -596,11 +596,11 @@ export const googleUpdatesPage = definePage({
         area("done", "Melding na aanmelden"),
       ],
       {
-        title: "Als eerste weten wanneer Google een update start?",
-        text: "Je krijgt een korte mail zodra Google een nieuwe update begint, met wat het voor je site betekent. Gemiddeld een paar keer per jaar, verder niets.",
+        title: "Mail me als Google een update start",
+        text: "Eén korte mail per update, met wat het voor je site betekent. Een paar keer per jaar, verder niets.",
         placeholder: "jij@bedrijf.nl",
         button: "Mail me",
-        note: "Je krijgt eerst een mail om je aanmelding te bevestigen. Afmelden kan in elke mail met één klik.",
+        note: "Je bevestigt eerst via een mail. Afmelden kan altijd.",
         done: "Bijna klaar: we hebben je een mail gestuurd. Klik op de knop in die mail om je aanmelding te bevestigen.",
       }
     ),

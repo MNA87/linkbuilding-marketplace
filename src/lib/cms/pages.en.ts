@@ -349,11 +349,11 @@ export const EN_PAGES: Record<CmsSlug, EnPage> = {
         calmText: "No update is rolling out right now. The latest was the {update}, completed on {datum}.",
       },
       subscribe: {
-        title: "Want to know first when Google starts an update?",
-        text: "You'll get a short email as soon as Google begins a new update, with what it means for your site. A few times a year on average, nothing else.",
+        title: "Email me when Google starts an update",
+        text: "One short email per update, with what it means for your site. A few times a year, nothing else.",
         placeholder: "you@company.com",
         button: "Email me",
-        note: "You'll first get an email to confirm your sign-up. You can unsubscribe with one click in every email.",
+        note: "You confirm by email first. Unsubscribe any time.",
         done: "Almost done: we've sent you an email. Click the button in that email to confirm your sign-up.",
       },
       list: {
