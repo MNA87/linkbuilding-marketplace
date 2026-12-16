@@ -216,6 +216,14 @@ export async function runScheduledJobs(): Promise<void> {
   } catch (err) {
     await jobFailed("Google-updates mailen", err);
   }
+  // Verdacht veel aanmeldingen (bots)? Dan een melding aan de admins.
+  try {
+    const { checkSignups } = await import("@/lib/updateSubscribers");
+    const reason = await checkSignups();
+    if (reason) console.warn(`scheduled jobs: verdachte aanmeldingen: ${reason}`);
+  } catch (err) {
+    console.error("scheduled jobs: aanmeldingen controleren mislukt", err);
+  }
   try {
     const { refreshPanel } = await import("@/lib/updatePanel");
     const n = await refreshPanel();

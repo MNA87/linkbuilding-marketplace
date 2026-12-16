@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { displayName, durationDays } from "@/lib/googleUpdates";
 import { panelStatus, unitBudget, updateEffects, type UpdateEffect } from "@/lib/updatePanel";
-import { subscriberCounts } from "@/lib/updateSubscribers";
+import { signupActivity, subscriberCounts, suspiciousSignups } from "@/lib/updateSubscribers";
 import { enormailStatus, fetchLists, type EnormailList } from "@/lib/enormail";
 import { getApiKey } from "@/lib/apiCredentials";
 import {
@@ -86,6 +86,8 @@ export default async function GoogleUpdatesAdminPage() {
     subscriberCounts().catch(() => ({ confirmed: 0, waiting: 0 })),
   ]);
   const enormail = await enormailStatus().catch(() => null);
+  const activity = await signupActivity().catch(() => null);
+  const suspicious = activity ? suspiciousSignups(activity) : null;
   let lists: EnormailList[] = [];
   let listsError = "";
   if (enormail?.hasKey) {
@@ -115,7 +117,18 @@ export default async function GoogleUpdatesAdminPage() {
         <h2 className="text-base font-semibold text-ink">Mail bij een nieuwe update</h2>
         <p className="mt-1 text-sm text-ink">
           <strong>{subs.confirmed}</strong> aangemeld (bevestigd) · {subs.waiting} wacht nog op bevestiging.
+          {activity && (
+            <span className="text-inkSoft">
+              {" "}
+              · laatste 24 uur: {activity.lastDay} bevestigingsmail(s), {activity.confirmedLastDay} bevestigd
+            </span>
+          )}
         </p>
+        {suspicious && (
+          <p className="mt-2 rounded-md bg-amber-50 p-2 text-sm text-amber-900">
+            <strong>Verdacht:</strong> {suspicious} Waarschijnlijk bots; je krijgt hier ook een mail over.
+          </p>
+        )}
         <p className="mt-1 text-xs text-inkSoft">
           Elk uur, na het ophalen bij Google: start er een nieuwe update, dan krijgen de bevestigde aanmeldingen een mail (Admin → E-mails →
           &quot;Google-updates: nieuwe update gestart&quot;). Een verborgen update wordt niet gemaild.

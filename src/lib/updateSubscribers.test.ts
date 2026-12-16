@@ -31,3 +31,14 @@ describe("firstParagraph", () => {
     expect(firstParagraph("woord ".repeat(200)).length).toBeLessThanOrEqual(600);
   });
 });
+
+describe("verdachte aanmeldingen", () => {
+  it("meldt een piek per uur of veel onbevestigde aanmeldingen per dag", async () => {
+    const { suspiciousSignups } = await import("./updateSubscribers");
+    expect(suspiciousSignups({ lastHour: 2, lastDay: 5, confirmedLastDay: 3 })).toBeNull();
+    expect(suspiciousSignups({ lastHour: 20, lastDay: 20, confirmedLastDay: 0 })).toMatch(/20 bevestigingsmails/);
+    expect(suspiciousSignups({ lastHour: 5, lastDay: 45, confirmedLastDay: 2 })).toMatch(/maar 2 bevestigd/);
+    // Veel echte, bevestigde aanmeldingen (bv. na een nieuwsbrief) is geen bot-piek.
+    expect(suspiciousSignups({ lastHour: 5, lastDay: 60, confirmedLastDay: 30 })).toBeNull();
+  });
+});

@@ -124,7 +124,12 @@ wat jij kiest. Afgeronde punten mogen hieruit (of naar "Gedaan").
   afgemeld via Publito → meteen ook in Enormail; afgemeld of bounce in
   Enormail → elk uur (vóór het mailen) ook bij Publito gestopt
   (`src/lib/enormail.ts`). Nog te doen door de eigenaar: sleutel en lijst
-  instellen.
+  instellen. Waarschuwing bij verdacht veel aanmeldingen (bots): elk uur
+  gecheckt (≥ 20 bevestigingsmails in een uur, of ≥ 40 in 24 uur met < 10%
+  bevestigd) → systeemmelding per mail aan de admins (hooguit eens per 6
+  uur) en een geel blok in Admin → Google-updates. Nog niet gebouwd (op
+  afroep): plafond op bevestigingsmails per uur en tijdcheck op het
+  formulier.
 
 - **Google-updates beter vindbaar (16 dec).** In het hoofdmenu (NL en EN);
   op het overzicht is de naam van elke update direct een link naar zijn

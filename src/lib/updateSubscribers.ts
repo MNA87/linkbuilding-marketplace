@@ -134,3 +134,51 @@ export async function notifySubscribers(now = new Date()): Promise<number> {
   }
   return sent;
 }
+
+// ---- Verdachte aanmeldingen (bots) ----
+//
+// Een bot kan geen bevestiging klikken, dus bots zie je aan veel
+// bevestigingsmails die niemand bevestigt. Elk uur gecheckt; bij een piek
+// een systeemmelding aan de admins (src/lib/systemAlerts.ts) en een melding
+// in Admin → Google-updates.
+
+export const SPIKE_HOUR = 20;
+export const SPIKE_DAY = 40;
+export const SPIKE_CONFIRM_RATE = 0.1;
+
+export type SignupActivity = { lastHour: number; lastDay: number; confirmedLastDay: number };
+
+export async function signupActivity(now = new Date()): Promise<SignupActivity> {
+  const hour = new Date(now.getTime() - 3_600_000);
+  const day = new Date(now.getTime() - 86_400_000);
+  const [lastHour, lastDay, confirmedLastDay] = await Promise.all([
+    prisma.updateSubscriber.count({ where: { confirmMailAt: { gte: hour } } }),
+    prisma.updateSubscriber.count({ where: { confirmMailAt: { gte: day } } }),
+    prisma.updateSubscriber.count({ where: { confirmMailAt: { gte: day }, confirmedAt: { not: null } } }),
+  ]);
+  return { lastHour, lastDay, confirmedLastDay };
+}
+
+/** Een korte uitleg als de aanmeldingen verdacht zijn, anders null. */
+export function suspiciousSignups(a: SignupActivity): string | null {
+  if (a.lastHour >= SPIKE_HOUR)
+    return `${a.lastHour} bevestigingsmails voor de Google-update-mail in het afgelopen uur (normaal een paar per dag).`;
+  if (a.lastDay >= SPIKE_DAY && a.confirmedLastDay < a.lastDay * SPIKE_CONFIRM_RATE)
+    return `${a.lastDay} aanmeldingen voor de Google-update-mail in 24 uur, waarvan maar ${a.confirmedLastDay} bevestigd.`;
+  return null;
+}
+
+/** Na de uurlijkse sync: bij een verdachte piek een melding aan de admins. */
+export async function checkSignups(now = new Date()): Promise<string | null> {
+  const reason = suspiciousSignups(await signupActivity(now));
+  if (reason) {
+    const { warn } = await import("@/lib/systemAlerts");
+    await warn(
+      "update-signups",
+      "Let op: verdacht veel aanmeldingen voor de Google-update-mail",
+      `${reason} Dat zijn waarschijnlijk bots. In Enormail komt niets (alleen bevestigde adressen), maar het kost verzendcapaciteit. ` +
+        "Kijk in Admin → Google-updates en vraag Claude om het plafond en de tijdcheck aan te zetten."
+    );
+  }
+  return reason;
+}

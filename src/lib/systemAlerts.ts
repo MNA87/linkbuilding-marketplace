@@ -106,6 +106,18 @@ export function pageErrorMail(state: AlertState, path: string, err: unknown, now
   };
 }
 
+// Something unusual that isn't a failure (e.g. a surge of sign-ups that
+// looks like bots): mails at once, then at most every WARN_HOURS per key.
+const WARN_HOURS = 6;
+
+export function warningMail(state: AlertState, key: string, mail: Mail, now: number): Mail | null {
+  const last = state.pages[`warn:${key}`];
+  if (last !== undefined && now - last < WARN_HOURS * HOUR_MS) return null;
+  if (!underCap(state, now)) return null;
+  state.pages[`warn:${key}`] = now;
+  return mail;
+}
+
 // ---- Sending ----
 
 // Read from the database once per server start, then kept in memory and
@@ -169,6 +181,14 @@ export async function pageError(path: string, err: unknown): Promise<void> {
   if (!(await enabled())) return;
   const state = await load();
   const mail = pageErrorMail(state, path, err, Date.now());
+  if (mail) await save(state);
+  await send(mail);
+}
+
+export async function warn(key: string, subject: string, text: string): Promise<void> {
+  if (!(await enabled())) return;
+  const state = await load();
+  const mail = warningMail(state, key, { subject, message: text }, Date.now());
   if (mail) await save(state);
   await send(mail);
 }

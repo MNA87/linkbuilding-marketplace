@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 vi.mock("@/lib/email", () => ({ sendSystemAlertEmail: vi.fn() }));
 
-import { jobFailedMail, jobOkMail, newAlertState, pageErrorMail } from "./systemAlerts";
+import { jobFailedMail, jobOkMail, newAlertState, pageErrorMail, warningMail } from "./systemAlerts";
 
 const MIN = 60_000;
 const HOUR = 60 * MIN;
@@ -53,5 +53,16 @@ describe("system alerts", () => {
     for (let i = 0; i < 30; i++) if (pageErrorMail(s, `/page-${i}`, new Error("x"), i * MIN)) mails++;
     expect(mails).toBe(10);
     expect(pageErrorMail(s, "/later", new Error("x"), 25 * HOUR)).not.toBeNull();
+  });
+});
+
+describe("warningMail", () => {
+  it("mailt meteen en daarna hooguit eens per 6 uur per soort", () => {
+    const s = newAlertState();
+    const mail = { subject: "Let op", message: "x" };
+    expect(warningMail(s, "a", mail, 0)).toEqual(mail);
+    expect(warningMail(s, "a", mail, 5 * HOUR)).toBeNull();
+    expect(warningMail(s, "b", mail, 5 * HOUR)).toEqual(mail);
+    expect(warningMail(s, "a", mail, 6 * HOUR)).toEqual(mail);
   });
 });
