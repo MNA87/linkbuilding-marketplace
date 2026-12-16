@@ -254,6 +254,9 @@ model SiteSettings {
   // Google-updates: het effect op het panel (src/lib/updatePanel.ts) ook op
   // de publieke pagina tonen. Uit tot Ahrefs akkoord is met publiek tonen.
   updateEffectPublic Boolean @default(false)
+  // Ook de grootste stijgers en dalers met naam tonen (update-pagina).
+  // Staat los van updateEffectPublic; standaard uit.
+  updateSitesPublic  Boolean @default(false)
   // Maandgrens voor de Ahrefs-units van dat panel (Admin → Google-updates).
   // Periode = Ahrefs' factuurmaand (vanaf de 16e), bv. "2026-12".
   panelUnitLimit  Int    @default(40000)
@@ -1039,6 +1042,10 @@ model GoogleUpdate {
   hidden    Boolean   @default(false)
   // Wanneer de abonnees een mail kregen over deze update (null = nog niet).
   notifiedAt DateTime?
+  // Alleen aangekondigd, nog niet begonnen (Google: "Preannounced …").
+  // startedAt is dan de datum van de aankondiging; bij de start wordt het
+  // de echte starttijd.
+  announcedOnly Boolean @default(false)
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
 

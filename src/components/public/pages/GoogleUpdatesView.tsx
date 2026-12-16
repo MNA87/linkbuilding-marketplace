@@ -24,6 +24,7 @@ const UI: Record<
     started: string;
     ended: string;
     running: string;
+    announced: string;
     day: string;
     days: string;
     atGoogle: string;
@@ -39,6 +40,7 @@ const UI: Record<
     started: "Gestart",
     ended: "Afgerond",
     running: "Nog bezig",
+    announced: "Aangekondigd",
     day: "dag",
     days: "dagen",
     atGoogle: "Bekijk bij Google",
@@ -53,6 +55,7 @@ const UI: Record<
     started: "Started",
     ended: "Completed",
     running: "Still rolling out",
+    announced: "Announced",
     day: "day",
     days: "days",
     atGoogle: "View at Google",
@@ -114,11 +117,12 @@ export default async function GoogleUpdatesView({
 
   // Is er nu een update bezig? Storingen tellen niet als update.
   const now = new Date();
-  const active = updates.find((u) => !u.endedAt && u.kind !== "issue");
+  const active = updates.find((u) => !u.endedAt && !u.announced && u.kind !== "issue");
+  const announced = updates.find((u) => u.announced);
   const lastDone = updates.find((u) => u.endedAt && u.kind !== "issue");
   const status = active
     ? {
-        on: true,
+        tone: "active" as const,
         label: asStr(b.status.activeLabel),
         text: fillTokens(asStr(b.status.activeText), {
           update: nameInSentence(active.name, locale),
@@ -126,9 +130,18 @@ export default async function GoogleUpdatesView({
           dagen: String(Math.max(1, Math.ceil((now.getTime() - active.startedAt.getTime()) / 86_400_000))),
         }),
       }
-    : lastDone
+    : announced
       ? {
-          on: false,
+          tone: "announced" as const,
+          label: asStr(b.status.announcedLabel),
+          text: fillTokens(asStr(b.status.announcedText), {
+            update: nameInSentence(announced.name, locale),
+            datum: fmt.format(announced.startedAt),
+          }),
+        }
+      : lastDone
+      ? {
+          tone: "calm" as const,
           label: asStr(b.status.calmLabel),
           text: fillTokens(asStr(b.status.calmText), { update: nameInSentence(lastDone.name, locale), datum: fmt.format(lastDone.endedAt!) }),
         }
@@ -176,15 +189,18 @@ export default async function GoogleUpdatesView({
                 <div
                   role="status"
                   className={`flex flex-col gap-3 rounded-2xl border p-5 sm:flex-row sm:items-center sm:gap-5 sm:p-6 ${
-                    status.on ? "border-[#f5c99b] bg-[#fff7ed]" : "border-pub-line bg-white"
+                    status.tone === "active" ? "border-[#f5c99b] bg-[#fff7ed]" : status.tone === "announced" ? "border-[#fcd34d] bg-[#fffbeb]" : "border-pub-line bg-white"
                   }`}
                 >
                   <span
                     className={`inline-flex shrink-0 items-center gap-2 self-start rounded-full px-3 py-1 text-[12px] font-bold uppercase tracking-[.06em] ${
-                      status.on ? "bg-[#c2410c] text-white" : "bg-pub-mint text-pub-greenDark"
+                      status.tone === "active" ? "bg-[#c2410c] text-white" : status.tone === "announced" ? "bg-[#fef3c7] text-[#92400e]" : "bg-pub-mint text-pub-greenDark"
                     }`}
                   >
-                    <span className={`h-2 w-2 rounded-full ${status.on ? "animate-pulse bg-white" : "bg-pub-green"}`} aria-hidden />
+                    <span
+                      className={`h-2 w-2 rounded-full ${status.tone === "active" ? "animate-pulse bg-white" : status.tone === "announced" ? "bg-[#d97706]" : "bg-pub-green"}`}
+                      aria-hidden
+                    />
                     {status.label}
                   </span>
                   <p className="text-[15.5px] leading-relaxed text-pub-ink">{status.text}</p>
@@ -237,7 +253,7 @@ export default async function GoogleUpdatesView({
                                 <span className="min-w-0 flex-1 text-[15.5px] font-semibold text-pub-ink">{u.name}</span>
                                 <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13.5px] text-[#4b5563]">
                                   <span>
-                                    <span className="text-pub-soft">{t.started}</span> {fmt.format(u.startedAt)}
+                                    <span className="text-pub-soft">{u.announced ? t.announced : t.started}</span> {fmt.format(u.startedAt)}
                                   </span>
                                   {u.endedAt ? (
                                     <span>
@@ -249,7 +265,7 @@ export default async function GoogleUpdatesView({
                                       )}
                                     </span>
                                   ) : (
-                                    <span className="font-semibold text-[#c2410c]">{t.running}</span>
+                                    u.announced ? null : <span className="font-semibold text-[#c2410c]">{t.running}</span>
                                   )}
                                   {effect && (
                                     <span

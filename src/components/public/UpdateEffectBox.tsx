@@ -45,6 +45,9 @@ const NICHE_EN: Record<string, string> = {
   Marketing: "Marketing",
 };
 
+/** Nichenaam in de taal van de pagina. */
+export const nicheName = (n: string, locale: Locale) => (locale === "en" ? NICHE_EN[n] ?? n : n);
+
 /** "+2,6%" / "−4,1%" in de taal van de pagina. */
 export const effectPct = (x: number, locale: Locale) =>
   `${x > 0 ? "+" : x < 0 ? "−" : ""}${Math.abs(x * 100).toLocaleString(locale === "en" ? "en-GB" : "nl-NL", { maximumFractionDigits: 1 })}%`;

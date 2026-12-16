@@ -44,6 +44,14 @@ export async function setEffectPublicAction(formData: FormData): Promise<void> {
   refresh();
 }
 
+/** Ook de grootste stijgers en dalers met naam publiek tonen (aan/uit). */
+export async function setSitesPublicAction(formData: FormData): Promise<void> {
+  if (!(await isAdmin())) return;
+  const on = formData.get("on") === "1";
+  await prisma.siteSettings.upsert({ where: { id: 1 }, create: { id: 1, updateSitesPublic: on }, update: { updateSitesPublic: on } });
+  refresh();
+}
+
 /** Nu een ronde panelcijfers ophalen (anders gebeurt dat elk uur vanzelf). */
 export async function refreshPanelAction(): Promise<void> {
   if (!(await isAdmin())) return;

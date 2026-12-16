@@ -116,6 +116,18 @@ wat jij kiest. Afgeronde punten mogen hieruit (of naar "Gedaan").
 
 ## Gedaan (recent)
 
+- **Google-updates: aangekondigd ≠ gestart (16 dec).** Google kondigde de
+  core-update van december op 24 nov alleen aan ("Preannounced …, scheduled
+  to be released in December 2026"); de site toonde dat als "Nu bezig sinds
+  24 november". Nu: status "Aangekondigd" (overzicht, update-pagina, Admin)
+  tot Google "Released …" meldt; dan wordt de starttijd die melding, gaat
+  de update naar "Nu bezig" en pas dan gaat de mail naar de abonnees. De
+  mail neemt van een eigen uitleg alleen de eerste alinea.
+  Plus: blok "Winnaars en verliezers" (grootste stijgers en dalers met
+  naam, zonder interne sites) op de update-pagina, achter een eigen
+  schakelaar "Sitenamen publiek" in Admin (standaard uit; alleen samen met
+  "Publiek tonen").
+
 - **Pagina per Google-update + mail bij een nieuwe update (16 dec, nog niet
   live).** Elke update (behalve storingen) heeft een eigen pagina:
   /google-updates/<update> (bv. core-update-december-2026) en

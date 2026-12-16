@@ -11,6 +11,7 @@ import { ButtonLink, Eyebrow, Faq, Section, SectionTitle } from "@/components/pu
 import { asItems, asLink, asStr, Paragraphs } from "@/components/public/cms";
 import UpdateSubscribeForm, { type SubscribeTexts } from "@/components/public/UpdateSubscribeForm";
 import UpdateEffectBox from "@/components/public/UpdateEffectBox";
+import UpdateWinnersLosers from "@/components/public/UpdateWinnersLosers";
 
 // publito.nl/google-updates/<update>: één Google-update met status, uitleg,
 // eigen toelichting (Admin → Google-updates), effect op het panel (als dat
@@ -23,7 +24,10 @@ const UI: Record<
   {
     running: string;
     done: string;
+    announced: string;
     statusRunning: string;
+    statusAnnounced: string;
+    durAnnounced: string;
     statusDone: string;
     durRunning: string;
     durDone: string;
@@ -34,8 +38,11 @@ const UI: Record<
   nl: {
     running: "Nog bezig",
     done: "Afgerond",
-    statusRunning: "Het uitrollen loopt nog: vandaag is dag {dagen}.",
-    statusDone: "Het uitrollen was klaar op {einde}.",
+    announced: "Aangekondigd",
+    statusRunning: "Google begon op {datum} met de {update}. Het uitrollen loopt nog: vandaag is dag {dagen}.",
+    statusDone: "Google begon op {datum} met de {update}; het uitrollen was klaar op {einde}.",
+    statusAnnounced: "Nog niet. Google kondigde de {update} aan op {datum}; het uitrollen is nog niet begonnen.",
+    durAnnounced: "Het uitrollen is nog niet begonnen. Core-updates duren meestal één tot drie weken; zodra Google het einde meldt, staat het hier.",
     durRunning:
       "Hij loopt nu {dagen} dagen. De meeste updates zijn binnen één tot drie weken klaar; zodra Google het einde meldt, staat het hier.",
     durDone: "Het uitrollen duurde {dagen} dagen: van {datum} tot {einde}.",
@@ -45,8 +52,11 @@ const UI: Record<
   en: {
     running: "Rolling out",
     done: "Completed",
-    statusRunning: "The rollout is still running: today is day {dagen}.",
-    statusDone: "The rollout was complete on {einde}.",
+    announced: "Announced",
+    statusRunning: "Google started the {update} on {datum}. The rollout is still running: today is day {dagen}.",
+    statusDone: "Google started the {update} on {datum}; the rollout was complete on {einde}.",
+    statusAnnounced: "Not yet. Google announced the {update} on {datum}; the rollout hasn't started yet.",
+    durAnnounced: "The rollout hasn't started yet. Core updates usually take one to three weeks; as soon as Google reports the end, you'll see it here.",
     durRunning:
       "It has been running for {dagen} days. Most updates complete within one to three weeks; as soon as Google reports the end, you'll see it here.",
     durDone: "The rollout took {dagen} days: from {datum} to {einde}.",
@@ -76,8 +86,8 @@ function tokensFor(u: PublicGoogleUpdate, locale: Locale, kindTitle: string) {
   const base = { update: nameInSentence(u.name, locale), Update: u.name, datum: fmt.format(u.startedAt), einde: u.endedAt ? fmt.format(u.endedAt) : "", dagen: String(days), soort };
   return {
     ...base,
-    status: fillTokens(u.endedAt ? t.statusDone : t.statusRunning, base),
-    duur: fillTokens(u.endedAt ? t.durDone : t.durRunning, base),
+    status: fillTokens(u.announced ? t.statusAnnounced : u.endedAt ? t.statusDone : t.statusRunning, base),
+    duur: fillTokens(u.announced ? t.durAnnounced : u.endedAt ? t.durDone : t.durRunning, base),
   };
 }
 
@@ -122,7 +132,7 @@ export default async function GoogleUpdateDetailView({
   const [{ update, updates }, page, settings] = await Promise.all([
     findUpdate(slug, locale),
     getPublicPage("google-updates", preview, locale),
-    prisma.siteSettings.findUnique({ where: { id: 1 }, select: { updateEffectPublic: true } }).catch(() => null),
+    prisma.siteSettings.findUnique({ where: { id: 1 }, select: { updateEffectPublic: true, updateSitesPublic: true } }).catch(() => null),
   ]);
   if (!update || !page) notFound();
   const b = page.blocks;
@@ -186,18 +196,21 @@ export default async function GoogleUpdateDetailView({
           <div
             role="status"
             className={`mt-6 flex flex-col gap-3 rounded-2xl border p-5 sm:flex-row sm:items-center sm:gap-5 ${
-              update.endedAt ? "border-pub-line bg-white" : "border-[#f5c99b] bg-[#fff7ed]"
+              update.endedAt || update.announced ? "border-pub-line bg-white" : "border-[#f5c99b] bg-[#fff7ed]"
             }`}
           >
             <span
               className={`inline-flex shrink-0 items-center gap-2 self-start rounded-full px-3 py-1 text-[12px] font-bold uppercase tracking-[.06em] ${
-                update.endedAt ? "bg-pub-mint text-pub-greenDark" : "bg-[#c2410c] text-white"
+                update.endedAt ? "bg-pub-mint text-pub-greenDark" : update.announced ? "bg-[#fef3c7] text-[#92400e]" : "bg-[#c2410c] text-white"
               }`}
             >
-              <span className={`h-2 w-2 rounded-full ${update.endedAt ? "bg-pub-green" : "animate-pulse bg-white"}`} aria-hidden />
-              {update.endedAt ? t.done : t.running}
+              <span
+                className={`h-2 w-2 rounded-full ${update.endedAt ? "bg-pub-green" : update.announced ? "bg-[#d97706]" : "animate-pulse bg-white"}`}
+                aria-hidden
+              />
+              {update.endedAt ? t.done : update.announced ? t.announced : t.running}
             </span>
-            <p className="text-[15.5px] leading-relaxed text-pub-ink">{fill(update.endedAt ? d.done : d.running)}</p>
+            <p className="text-[15.5px] leading-relaxed text-pub-ink">{fill(update.endedAt ? d.done : update.announced ? d.announced : d.running)}</p>
           </div>
           <p className="mt-3 text-[13px] text-pub-soft">
             <a href={update.url} className="underline hover:text-pub-ink" rel="noopener noreferrer" target="_blank">
@@ -225,6 +238,7 @@ export default async function GoogleUpdateDetailView({
             </>
           )}
           {effect && <UpdateEffectBox effect={effect} locale={locale} className="mt-8 text-[14.5px]" />}
+          {effect && settings?.updateSitesPublic && <UpdateWinnersLosers effect={effect} locale={locale} />}
           {steps.length > 0 && (
             <>
               <h2 className="mt-10 font-display text-[28px] tracking-[-.02em] text-pub-ink">{fill(d.stepsTitle)}</h2>

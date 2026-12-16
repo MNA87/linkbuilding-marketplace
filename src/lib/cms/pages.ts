@@ -569,6 +569,8 @@ export const googleUpdatesPage = definePage({
       [
         text("activeLabel", "Label als er een update bezig is"),
         area("activeText", "Tekst als er een update bezig is", "Tokens: {update} (naam), {datum} (start), {dagen} (dagen bezig)."),
+        text("announcedLabel", "Label als een update alleen is aangekondigd"),
+        area("announcedText", "Tekst als een update alleen is aangekondigd", "Tokens: {update}, {datum} (aangekondigd op)."),
         text("calmLabel", "Label als er geen update bezig is"),
         area("calmText", "Tekst als er geen update bezig is", "Tokens: {update} (laatste update), {datum} (afgerond op)."),
       ],
@@ -576,6 +578,9 @@ export const googleUpdatesPage = definePage({
         activeLabel: "Nu bezig",
         activeText:
           "Google rolt de {update} uit, sinds {datum} ({dagen} dagen). Schommelingen in je posities zijn tot het einde van het uitrollen normaal: trek nog geen conclusies.",
+        announcedLabel: "Aangekondigd",
+        announcedText:
+          "Google heeft op {datum} de {update} aangekondigd. Het uitrollen is nog niet begonnen; zodra dat gebeurt, staat het hier en krijg je een mail als je je hebt aangemeld.",
         calmLabel: "Rustig",
         calmText: "Er is op dit moment geen update bezig. De laatste was de {update}, afgerond op {datum}.",
       }
@@ -697,10 +702,11 @@ export const googleUpdatesPage = definePage({
       "Pagina per update (/google-updates/<update>)",
       [
         text("seoTitle", "SEO-titel", "Tokens: {Update} (met hoofdletter, voor het begin van een zin), {update}."),
-        area("seoDescription", "Meta-omschrijving", "Tokens: {update}, {datum}."),
+        area("seoDescription", "Meta-omschrijving", "Tokens: {update}."),
         text("back", "Link terug naar het overzicht"),
         area("running", "Tekst als de update nog loopt", "Tokens: {update}, {datum}, {dagen}."),
         area("done", "Tekst als de update klaar is", "Tokens: {update}, {datum}, {einde}, {dagen}."),
+        area("announced", "Tekst als de update alleen is aangekondigd", "Tokens: {update}, {datum} (aangekondigd op)."),
         text("meaningTitle", "Kop boven de uitleg", "Tokens: {soort}."),
         text("noteTitle", "Kop boven de eigen uitleg (als die er is)"),
         text("stepsTitle", "Kop boven het stappenplan", "Tokens: {update}."),
@@ -712,11 +718,13 @@ export const googleUpdatesPage = definePage({
       {
         seoTitle: "{Update}: wat je moet weten · Publito",
         seoDescription:
-          "De {update} begon op {datum}. Wat Google veranderde, hoe lang het uitrollen duurt en wat je nu doet als je posities schuiven.",
+          "Alles over de {update}: wat Google verandert, hoe lang het uitrollen duurt en wat je doet als je posities schuiven.",
         back: "Alle Google-updates",
         running:
           "Google rolt de {update} uit, sinds {datum} ({dagen} dagen). Schommelingen in je posities zijn tot het einde van het uitrollen normaal: trek nog geen conclusies.",
         done: "De {update} liep van {datum} tot {einde} ({dagen} dagen). Het uitrollen is klaar: nu zie je het echte effect.",
+        announced:
+          "Google heeft de {update} op {datum} aangekondigd. Het uitrollen is nog niet begonnen; zodra Google het start, staat het hier.",
         meaningTitle: "Wat is een {soort}?",
         noteTitle: "Wat we weten over deze update",
         stepsTitle: "Wat je nu doet",
@@ -744,7 +752,7 @@ export const googleUpdatesPage = definePage({
         ],
         faqTitle: "Vragen over de {update}",
         faq: [
-          { q: "Wanneer begon de {update}?", a: "Google begon op {datum} met de {update}. {status}" },
+          { q: "Wanneer begon de {update}?", a: "{status}" },
           { q: "Hoe lang duurt de {update}?", a: "{duur}" },
           {
             q: "Moet ik iets doen tijdens de {update}?",

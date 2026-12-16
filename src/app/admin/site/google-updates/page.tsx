@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { displayName, durationDays } from "@/lib/googleUpdates";
 import { panelStatus, unitBudget, updateEffects, type UpdateEffect } from "@/lib/updatePanel";
 import { subscriberCounts } from "@/lib/updateSubscribers";
-import { refreshPanelAction, saveUpdateAction, setEffectPublicAction, setUnitLimitAction } from "./actions";
+import { refreshPanelAction, saveUpdateAction, setEffectPublicAction, setSitesPublicAction, setUnitLimitAction } from "./actions";
 
 export const metadata: Metadata = { title: "Google-updates" };
 
@@ -70,12 +70,13 @@ export default async function GoogleUpdatesAdminPage() {
   const [updates, status, settings, budget, subs] = await Promise.all([
     prisma.googleUpdate.findMany({ orderBy: { startedAt: "desc" } }).catch(() => []),
     panelStatus(),
-    prisma.siteSettings.findUnique({ where: { id: 1 }, select: { updateEffectPublic: true } }).catch(() => null),
+    prisma.siteSettings.findUnique({ where: { id: 1 }, select: { updateEffectPublic: true, updateSitesPublic: true } }).catch(() => null),
     unitBudget().catch(() => ({ period: "", limit: 40000, used: 0 })),
     subscriberCounts().catch(() => ({ confirmed: 0, waiting: 0 })),
   ]);
   const effects = await updateEffects(updates);
   const isPublic = Boolean(settings?.updateEffectPublic);
+  const sitesPublic = Boolean(settings?.updateSitesPublic);
 
   return (
     <div className="max-w-5xl">
@@ -164,10 +165,20 @@ export default async function GoogleUpdatesAdminPage() {
               {isPublic ? "Uitzetten" : "Aanzetten"}
             </button>
           </form>
+          <form action={setSitesPublicAction} className="flex items-center gap-2">
+            <input type="hidden" name="on" value={sitesPublic ? "0" : "1"} />
+            <span className="text-sm text-ink">
+              Sitenamen publiek: <strong>{sitesPublic ? "aan" : "uit"}</strong>
+            </span>
+            <button className="rounded-md border border-line bg-surface px-3 py-1.5 text-sm font-medium text-ink hover:bg-gray-50">
+              {sitesPublic ? "Uitzetten" : "Aanzetten"}
+            </button>
+          </form>
         </div>
         <p className="mt-2 text-xs text-inkSoft">
-          Publiek staan alleen groepscijfers (aantal stijgers/dalers, mediaan, per niche) met &quot;Data: Ahrefs&quot;, nooit een site met
-          haar daling. Zet dit pas aan als Ahrefs akkoord is met publiek tonen.
+          &quot;Publiek tonen&quot;: groepscijfers (stijgers/dalers, mediaan, per niche) met &quot;Data: Ahrefs&quot;. &quot;Sitenamen
+          publiek&quot; (werkt alleen samen met Publiek tonen): ook de grootste stijgers en dalers met naam, zonder de interne sites. Zet
+          dit pas aan als Ahrefs akkoord is met publiek tonen.
         </p>
       </section>
 
@@ -182,7 +193,7 @@ export default async function GoogleUpdatesAdminPage() {
                 <span className="text-xs text-inkSoft">{u.name}</span>
                 <span className="flex-1" />
                 <span className="text-sm text-inkSoft">
-                  {fmt(u.startedAt)} – {u.endedAt ? `${fmt(u.endedAt)} (${days} ${days === 1 ? "dag" : "dagen"})` : "nog bezig"}
+                  {fmt(u.startedAt)} – {u.endedAt ? `${fmt(u.endedAt)} (${days} ${days === 1 ? "dag" : "dagen"})` : u.announcedOnly ? "aangekondigd, nog niet begonnen" : "nog bezig"}
                 </span>
               </div>
               {e ? (

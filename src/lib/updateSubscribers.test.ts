@@ -4,7 +4,7 @@ vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 vi.mock("@/lib/email", () => ({ sendUpdateNewEmail: vi.fn(), sendUpdateSubscribeConfirmEmail: vi.fn(), mailDate: vi.fn() }));
 vi.mock("@/lib/cms/content", () => ({ getPublicPage: vi.fn() }));
 
-import { CONFIRM_PATH, newToken, shouldNotify, UNSUBSCRIBE_PATH } from "./updateSubscribers";
+import { CONFIRM_PATH, firstParagraph, newToken, shouldNotify, UNSUBSCRIBE_PATH } from "./updateSubscribers";
 
 describe("mail bij een nieuwe update", () => {
   const now = new Date("2026-12-16T10:00:00Z");
@@ -20,5 +20,13 @@ describe("mail bij een nieuwe update", () => {
     expect(a).not.toBe(newToken());
     expect(CONFIRM_PATH.nl).toBe("/google-updates/bevestigen");
     expect(UNSUBSCRIBE_PATH.en).toBe("/en/google-updates/unsubscribe");
+  });
+});
+
+describe("firstParagraph", () => {
+  it("neemt de eerste alinea, ingekort", () => {
+    expect(firstParagraph("Eerste alinea.\n\nTweede.")).toBe("Eerste alinea.");
+    expect(firstParagraph("")).toBe("");
+    expect(firstParagraph("woord ".repeat(200)).length).toBeLessThanOrEqual(600);
   });
 });

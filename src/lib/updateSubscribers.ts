@@ -67,6 +67,12 @@ export async function subscriberCounts() {
   return { confirmed, waiting };
 }
 
+/** De eerste alinea van een tekst (lege regel = nieuwe alinea), hooguit 600 tekens. */
+export function firstParagraph(text: string): string {
+  const p = text.split(/\n\s*\n/).map((s) => s.trim()).find(Boolean) ?? "";
+  return p.length > 600 ? `${p.slice(0, 597).replace(/\s+\S*$/, "")}…` : p;
+}
+
 /** Is deze update de moeite van een mail waard (net gestart, geen storing)? */
 export function shouldNotify(u: { kind: string; startedAt: Date; notifiedAt: Date | null }, now = new Date()): boolean {
   return !u.notifiedAt && u.kind !== "issue" && now.getTime() - u.startedAt.getTime() <= NOTIFY_WITHIN;
@@ -78,7 +84,8 @@ export function shouldNotify(u: { kind: string; startedAt: Date; notifiedAt: Dat
  * genoteerd. Geeft het aantal verstuurde mails terug.
  */
 export async function notifySubscribers(now = new Date()): Promise<number> {
-  const pending = await prisma.googleUpdate.findMany({ where: { notifiedAt: null, hidden: false }, orderBy: { startedAt: "asc" } });
+  // Een alleen aangekondigde update wacht: de mail gaat bij de echte start.
+  const pending = await prisma.googleUpdate.findMany({ where: { notifiedAt: null, hidden: false, announcedOnly: false }, orderBy: { startedAt: "asc" } });
   if (!pending.length) return 0;
   const subs = await prisma.updateSubscriber.findMany({ where: { confirmedAt: { not: null }, unsubscribedAt: null } });
   const explanations: Partial<Record<Locale, Map<string, string>>> = {};
@@ -104,7 +111,8 @@ export async function notifySubscribers(now = new Date()): Promise<number> {
           {
             updateName: nameInSentence(displayName(u.name, locale), locale),
             startDate: mailDate(u.startedAt, locale, "long"),
-            explanation: (locale === "en" ? u.noteEn : u.noteNl) || (await explain(locale, kind)),
+            // Van een eigen uitleg alleen de eerste alinea: de mail blijft kort.
+            explanation: firstParagraph((locale === "en" ? u.noteEn : u.noteNl) ?? "") || (await explain(locale, kind)),
             updateUrl: `${SITE_URL}${OVERVIEW_PATH[locale]}${slug ? `/${slug}` : ""}`,
             unsubscribeUrl: link(UNSUBSCRIBE_PATH[locale], s.token),
           },

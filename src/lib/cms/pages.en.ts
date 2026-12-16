@@ -342,6 +342,9 @@ export const EN_PAGES: Record<CmsSlug, EnPage> = {
         activeLabel: "Rolling out",
         activeText:
           "Google is rolling out the {update}, since {datum} ({dagen} days). Ranking swings are normal until the rollout ends: don't draw conclusions yet.",
+        announcedLabel: "Announced",
+        announcedText:
+          "Google announced the {update} on {datum}. The rollout hasn't started yet; as soon as it does, you'll see it here and get an email if you signed up.",
         calmLabel: "Quiet",
         calmText: "No update is rolling out right now. The latest was the {update}, completed on {datum}.",
       },
@@ -433,11 +436,12 @@ export const EN_PAGES: Record<CmsSlug, EnPage> = {
       detail: {
         seoTitle: "{Update}: what you need to know · Publito",
         seoDescription:
-          "The {update} started on {datum}. What Google changed, how long the rollout takes and what to do now if your rankings move.",
+          "All about the {update}: what Google changes, how long the rollout takes and what to do if your rankings move.",
         back: "All Google updates",
         running:
           "Google is rolling out the {update}, since {datum} ({dagen} days). Ranking swings are normal until the rollout ends: don't draw conclusions yet.",
         done: "The {update} ran from {datum} to {einde} ({dagen} days). The rollout is complete: now you see the real effect.",
+        announced: "Google announced the {update} on {datum}. The rollout hasn't started yet; as soon as Google starts it, you'll see it here.",
         meaningTitle: "What is a {soort}?",
         noteTitle: "What we know about this update",
         stepsTitle: "What to do now",
@@ -465,7 +469,7 @@ export const EN_PAGES: Record<CmsSlug, EnPage> = {
         ],
         faqTitle: "Questions about the {update}",
         faq: [
-          { q: "When did the {update} start?", a: "Google started the {update} on {datum}. {status}" },
+          { q: "When did the {update} start?", a: "{status}" },
           { q: "How long does the {update} take?", a: "{duur}" },
           {
             q: "Should I do anything during the {update}?",

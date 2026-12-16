@@ -167,19 +167,41 @@ type Incident = {
   begin?: string;
   end?: string | null;
   service_name?: string;
+  updates?: { when?: string; text?: string }[];
 };
 
-/** Updates uit incidents.json: alleen de dienst "Ranking" en met een naam en start. */
-export function rankingIncidents(data: unknown): { id: string; name: string; startedAt: Date; endedAt: Date | null }[] {
+const PREANNOUNCED = /^\s*pre-?announced\b/i;
+const RELEASED = /^\s*(released|began|started|we (have )?(released|started|began))\b|\brollout (has|is) (started|begun|underway)\b/i;
+
+export type RankingIncident = { id: string; name: string; startedAt: Date; endedAt: Date | null; announcedOnly: boolean };
+
+/**
+ * Updates uit incidents.json: alleen de dienst "Ranking" en met een naam en
+ * start. Google kondigt een update soms vooraf aan ("Preannounced the …
+ * update … scheduled to be released in …"): dan is "begin" de aankondiging,
+ * niet de start. Zo'n update is announcedOnly tot er een bericht "Released …"
+ * bij komt; de starttijd is dan dat bericht.
+ */
+export function rankingIncidents(data: unknown): RankingIncident[] {
   if (!Array.isArray(data)) return [];
   return (data as Incident[])
     .filter((i) => i && i.service_name === "Ranking" && i.id && i.external_desc && i.begin)
-    .map((i) => ({
-      id: i.id,
-      name: i.external_desc!.trim().replace(/\.$/, ""),
-      startedAt: new Date(i.begin!),
-      endedAt: i.end ? new Date(i.end) : null,
-    }))
+    .map((i) => {
+      const notes = (Array.isArray(i.updates) ? i.updates : [])
+        .filter((u) => u && typeof u.text === "string" && u.when)
+        .sort((a, b) => String(a.when).localeCompare(String(b.when)));
+      const preannounced = notes.some((u) => PREANNOUNCED.test(u.text!));
+      const released = notes.find((u) => RELEASED.test(u.text!));
+      const begin = new Date(i.begin!);
+      const releasedAt = released ? new Date(released.when!) : null;
+      return {
+        id: i.id,
+        name: i.external_desc!.trim().replace(/\.$/, ""),
+        startedAt: preannounced && releasedAt && !Number.isNaN(releasedAt.getTime()) ? releasedAt : begin,
+        endedAt: i.end ? new Date(i.end) : null,
+        announcedOnly: preannounced && !releasedAt && !i.end,
+      };
+    })
     .filter((i) => !Number.isNaN(i.startedAt.getTime()));
 }
 
@@ -217,9 +239,22 @@ export async function syncGoogleUpdates(fetchImpl: typeof fetch = fetch): Promis
     } else if (
       old.name !== i.name ||
       old.startedAt.getTime() !== i.startedAt.getTime() ||
-      (old.endedAt?.getTime() ?? null) !== (i.endedAt?.getTime() ?? null)
+      (old.endedAt?.getTime() ?? null) !== (i.endedAt?.getTime() ?? null) ||
+      old.announcedOnly !== i.announcedOnly
     ) {
-      await prisma.googleUpdate.update({ where: { id: i.id }, data: { name: i.name, kind: kindOf(i.name), startedAt: i.startedAt, endedAt: i.endedAt } });
+      // Van aangekondigd naar gestart: dan pas gaat de mail naar de abonnees.
+      const started = old.announcedOnly && !i.announcedOnly;
+      await prisma.googleUpdate.update({
+        where: { id: i.id },
+        data: {
+          name: i.name,
+          kind: kindOf(i.name),
+          startedAt: i.startedAt,
+          endedAt: i.endedAt,
+          announcedOnly: i.announcedOnly,
+          ...(started ? { notifiedAt: null } : {}),
+        },
+      });
       updated++;
     }
   }
@@ -232,8 +267,11 @@ export type PublicGoogleUpdate = {
   /** Google's eigen (Engelse) naam. */
   googleName: string;
   kind: UpdateKind;
+  /** Bij een aangekondigde update: de datum van de aankondiging. */
   startedAt: Date;
   endedAt: Date | null;
+  /** Alleen aangekondigd, nog niet begonnen. */
+  announced: boolean;
   updatedAt: Date;
   note: string | null;
   url: string;
@@ -257,6 +295,7 @@ export async function listGoogleUpdates(locale: Locale): Promise<PublicGoogleUpd
       kind,
       startedAt: r.startedAt,
       endedAt: r.endedAt,
+      announced: r.announcedOnly,
       updatedAt: r.updatedAt,
       note: (locale === "en" ? r.noteEn : r.noteNl) || null,
       url: `${STATUS_URL}/incidents/${r.id}`,
