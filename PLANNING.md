@@ -112,9 +112,18 @@ wat jij kiest. Afgeronde punten mogen hieruit (of naar "Gedaan").
 - [ ] **Engelse versie: restpunten.** Publieke site, klantplatform, mails en
   leveranciers zijn Engels (fase 1–2c, zie "Gedaan"). Nog: Engelse
   schermafbeeldingen op /en (nu tonen ze het Nederlandse platform),
-  eventueel een Engelse blog, Engelse namen voor niches/onderwerpen
+  Engelse namen voor niches/onderwerpen
   (database), en eventueel de factuur-pdf in het Engels. Admin en mails aan
   admins blijven Nederlands.
+  - **Engelse blog (/en/blog) — gebouwd, wacht op sein (16 dec).** Per
+    bericht een taal, en bij Engels "Vertaling van" een Nederlands bericht
+    (hreflang over en weer, ook in de sitemap); "Blog" in het Engelse menu
+    en de footer. Eerste bericht klaar: de Engelse versie van het
+    core-update-artikel met Engelse grafieken
+    (/en/blog/november-2026-core-update-dutch-websites). Code en migratie
+    staan op branch `claude/engelse-blog` (nog niet in main). Bij
+    oppakken: branch bijwerken met main, migratie een nieuwe datum geven,
+    cijfers/teksten nalopen, dan live.
 
 ## Gedaan (recent)
 
