@@ -23,6 +23,7 @@ import argparse
 import html
 import re
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -63,14 +64,35 @@ BRONNEN: list[dict] = [
     {"naam": "Marketingfacts", "pagina": None, "feeds": ["https://www.marketingfacts.nl/feed"], "google": "site:marketingfacts.nl"},
     {"naam": "NOS (tech, gefilterd)", "pagina": None, "feeds": ["https://feeds.nos.nl/nosnieuwstech", "https://feeds.nos.nl/nosnieuwsalgemeen"], "google": None, "filter": True},
     {"naam": "NU.nl (tech, gefilterd)", "pagina": None, "feeds": ["https://www.nu.nl/rss/Tech"], "google": None, "filter": True},
+    # Concurrenten (getest 16 dec 2026; lijst uit Ahrefs, Google NL): wat ze
+    # posten. Eigen feed, anders de sitemap (nieuwe of gewijzigde pagina's).
+    {"naam": "Backlinks.nl", "soort": "concurrent", "pagina": None, "feeds": ["https://backlinks.nl/feed/"], "google": None},
+    {"naam": "Backlink.nl", "soort": "concurrent", "pagina": None, "feeds": [], "sitemap": "https://www.backlink.nl/sitemap.xml", "google": None},
+    {"naam": "BacklinksWinkel", "soort": "concurrent", "pagina": None, "feeds": [], "sitemap": "https://backlinkswinkel.nl/sitemap.xml", "google": None},
+    {"naam": "Popi", "soort": "concurrent", "pagina": None, "feeds": [], "sitemap": "https://popi.nl/sitemap.xml", "google": None},
+    # WhitePress en Ploko verversen de datum van hun hele sitemap elke dag → Google Nieuws.
+    {"naam": "WhitePress (NL)", "soort": "concurrent", "pagina": None, "feeds": [], "google": "site:whitepress.com/nl"},
+    {"naam": "Prensarank (NL)", "soort": "concurrent", "pagina": None, "feeds": [], "sitemap": "https://prensarank.com/sitemap.xml", "pad": "/nl/", "google": None},
+    {"naam": "Linkbuilding.amsterdam", "soort": "concurrent", "pagina": None, "feeds": ["https://linkbuilding.amsterdam/feed/"], "google": None},
+    {"naam": "Rankingmasters", "soort": "concurrent", "pagina": None, "feeds": ["https://rankingmasters.nl/feed/"], "google": None},
+    {"naam": "Roxtar", "soort": "concurrent", "pagina": None, "feeds": ["https://roxtar.nl/feed/"], "google": None},
+    {"naam": "Growing Lemon", "soort": "concurrent", "pagina": None, "feeds": ["https://growinglemon.nl/feed"], "google": None},
+    {"naam": "Ploko", "soort": "concurrent", "pagina": None, "feeds": [], "google": "site:ploko.nl"},
+    {"naam": "Linkbuildingmasters", "soort": "concurrent", "pagina": None, "feeds": ["https://linkbuildingmasters.nl/feed/"], "google": None},
 ]
 
 
-def fetch(url: str) -> str:
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/rss+xml, application/atom+xml, text/xml, text/html;q=0.8"})
-    with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
-        raw = r.read(3_000_000)
-        charset = r.headers.get_content_charset() or "utf-8"
+def fetch(url: str, accept: str = "application/rss+xml, application/atom+xml, text/xml, text/html;q=0.8") -> str:
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": accept})
+    try:
+        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+            raw = r.read(3_000_000)
+            charset = r.headers.get_content_charset() or "utf-8"
+    except urllib.error.HTTPError as e:
+        # Sommige servers (o.a. backlinks.nl) weigeren een lijst Accept-types (415).
+        if e.code == 415 and accept != "*/*":
+            return fetch(url, "*/*")
+        raise
     return raw.decode(charset, errors="replace")
 
 
@@ -138,6 +160,37 @@ def discover(page: str) -> list[str]:
     return found
 
 
+def sitemap_items(url: str, pad: str | None = None, diepte: int = 0) -> list[dict]:
+    """Pagina's uit een sitemap (of sitemap-index) met hun lastmod als datum.
+
+    Een sitemap noemt geen titels: de titel is het pad van de pagina. Alleen
+    pagina's met een lastmod tellen; die kan "nieuw" of "gewijzigd" betekenen.
+    """
+    root = ET.fromstring(fetch(url).encode("utf-8", errors="replace"))
+    strip = lambda t: re.sub(r"\{.*?\}", "", t)  # noqa: E731
+    items: list[dict] = []
+    for el in root:
+        tag = strip(el.tag)
+        loc = lastmod = None
+        for c in el:
+            if strip(c.tag) == "loc":
+                loc = (c.text or "").strip()
+            elif strip(c.tag) == "lastmod":
+                lastmod = (c.text or "").strip()
+        if not loc:
+            continue
+        if tag == "sitemap" and diepte < 2:
+            try:
+                items += sitemap_items(loc, pad, diepte + 1)
+            except Exception:
+                pass
+        elif tag == "url" and lastmod and (not pad or pad in loc):
+            datum = parse_date(lastmod if "T" in lastmod else lastmod + "T23:59:59+00:00")
+            pad_tekst = urllib.parse.urlparse(loc).path.strip("/") or "(home)"
+            items.append({"titel": pad_tekst, "link": loc, "datum": datum})
+    return items
+
+
 def google_news(query: str, dagen: int, editie: str = "nl") -> str:
     q = urllib.parse.quote_plus(f"{query} when:{max(1, dagen)}d")
     land = "hl=en-US&gl=US&ceid=US:en" if editie == "en" else "hl=nl&gl=NL&ceid=NL:nl"
@@ -158,6 +211,14 @@ def bron_items(bron: dict, dagen: int) -> tuple[str | None, list[dict], str]:
             fouten.append(f"{url}: leeg")
         except Exception as e:  # netwerk, 403, geen XML
             fouten.append(f"{url}: {type(e).__name__} {str(e)[:60]}")
+    if bron.get("sitemap"):
+        try:
+            items = sitemap_items(bron["sitemap"], bron.get("pad"))
+            if items:
+                return bron["sitemap"], items, ""
+            fouten.append(f"{bron['sitemap']}: geen pagina's met datum")
+        except Exception as e:
+            fouten.append(f"{bron['sitemap']}: {type(e).__name__} {str(e)[:60]}")
     if bron.get("google"):
         url = google_news(bron["google"], dagen, bron.get("editie", "nl"))
         try:
@@ -179,6 +240,7 @@ def main() -> int:
     else:
         sinds = datetime.now(timezone.utc) - timedelta(days=args.dagen)
     mislukt = []
+    kop = None
     for bron in BRONNEN:
         url, items, fout = bron_items(bron, args.dagen)
         if bron.get("filter"):
@@ -194,9 +256,19 @@ def main() -> int:
             mislukt.append(f"{bron['naam']} ({fout})")
             continue
         if recent:
-            print(f"\n## {bron['naam']}")
+            blok = "Concurrenten" if bron.get("soort") == "concurrent" else "Nieuws"
+            if blok != kop:
+                print(f"\n# {blok}")
+                kop = blok
+            uit_sitemap = url == bron.get("sitemap")
+            if uit_sitemap and len(recent) > 30 and len(recent) > 0.8 * len(items):
+                # De hele sitemap kreeg een nieuwe datum: geen bruikbaar signaal.
+                mislukt.append(f"{bron['naam']} (sitemap ververst alles: {len(recent)} pagina's)")
+                continue
+            print(f"\n## {bron['naam']}" + (" (sitemap: nieuw of gewijzigd)" if uit_sitemap else ""))
             for i in sorted(recent, key=lambda i: i["datum"], reverse=True):
-                print(f"- {i['datum']:%Y-%m-%d %H:%M} {i['titel']}\n  {i['link']}")
+                wanneer = f"{i['datum']:%Y-%m-%d}" if uit_sitemap else f"{i['datum']:%Y-%m-%d %H:%M}"
+                print(f"- {wanneer} {i['titel']}\n  {i['link']}")
     if mislukt and not args.test:
         print("\nNiet gelukt: " + "; ".join(mislukt))
     return 0

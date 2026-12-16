@@ -80,9 +80,13 @@ Lees dit voor je begint. Deze afspraken gelden bovenop de rest.
     wijzigingen.
   Zoektermen: linkbuilding, backlinks, gesponsorde links, advertorial,
   Google core/spam update, link spam, AI Overviews, btw verlegd.
-  Data ophalen: `python3 scripts/nieuws.py` (eigen feed, anders Google
-  Nieuws RSS; nooit een botcontrole omzeilen); adressen en testdatum in
-  `docs/werkwijze-nieuws.md`.
+  - concurrenten (sinds 16 dec): Backlinks.nl, Backlink.nl, BacklinksWinkel,
+    Popi, WhitePress, Prensarank, Linkbuilding.amsterdam, Rankingmasters,
+    Roxtar, Growing Lemon, Ploko, Linkbuildingmasters: wat ze posten, en
+    kan Publito iets beters maken (nooit hun tekst overnemen).
+  Data ophalen: `python3 scripts/nieuws.py` (eigen feed, anders sitemap of
+  Google Nieuws RSS; nooit een botcontrole omzeilen); adressen en testdatum
+  in `docs/werkwijze-nieuws.md`.
   Werkwijze (afspraak 11 dec, alle sites; vervangt de ene ochtendronde):
   drie rondes per dag, ook in het weekend (afspraak 11 dec), 07:41, 12:41
   en 16:41 (Amsterdam), elk over alles sinds de vorige ronde (`--uren`;

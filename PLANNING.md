@@ -76,6 +76,28 @@ wat jij kiest. Afgeronde punten mogen hieruit (of naar "Gedaan").
   domeinen, geen spam/PBN-sporen), oude onderwerp en de open data die daar
   logisch bij past. De sites daarna als exclusieve sites in de marktplaats.
 
+- [ ] **Later: eigen Publito-score (0–100) + prijs-kwaliteit.** Plan van de
+  eigenaar ("komt wel", geparkeerd 16 dec). Eigen maat zoals DR/DA/TF, uit
+  wat we al per site opslaan (`WebsiteMetric`: DR, DA, verkeer, verwijzende
+  domeinen, TF/CF, spamscore, AI-geciteerd) plus wat alleen een marktplaats
+  kent: de prijs (score en verkeer per euro). Eerst intern in de
+  marktplaats (sorteren/filteren, formule bijstellen), daarna een gratis
+  publieke check op publito.nl en een openbare uitlegpagina over de
+  opbouw (geloofwaardigheid; daar linken anderen en AI-assistenten naar).
+  Let op: units van Ahrefs/Majestic (limiet per bezoeker + cache), en een
+  stabiele score.
+
+- [ ] **Gratis tools die bezoekers trekken (voorstel 16 dec).** Eigen pagina
+  per tool met uitleg en vragen en antwoorden: ankertekst-checker
+  (natuurlijke verdeling?), check op herkenbare reclame (`rel="sponsored"`
+  + vermelding, Reclamecode), "staat mijn site goed in Bing?" (sitemap,
+  IndexNow, robots.txt), btw-nummercheck via VIES (publishers, btw
+  verlegd). Plus blog "Bing Webmaster Tools: het verkeer dat je laat
+  liggen" (Bing voedt ook ChatGPT-zoeken en Copilot); Publito zelf
+  aanmelden bij Bing Webmaster Tools zodra noindex uit staat. Concurrenten
+  winnen bezoekers met kennis en tools, niet met de marktplaats zelf
+  (Ahrefs, dec: rankingmasters ~7.300/mnd, roxtar ~6.300, backlink.nl ~430).
+
 - [ ] **Engelse versie: restpunten.** Publieke site, klantplatform, mails en
   leveranciers zijn Engels (fase 1–2c, zie "Gedaan"). Nog: Engelse
   schermafbeeldingen op /en (nu tonen ze het Nederlandse platform),
@@ -84,6 +106,11 @@ wat jij kiest. Afgeronde punten mogen hieruit (of naar "Gedaan").
   admins blijven Nederlands.
 
 ## Gedaan (recent)
+
+- **Concurrenten volgen in de nieuwsrondes (16 dec).** `scripts/nieuws.py`
+  toont onder "Concurrenten" wat 12 concurrenten publiceren (eigen feed,
+  sitemap of Google Nieuws; zie `docs/werkwijze-nieuws.md`), met een
+  bewaking voor sitemaps die alles opnieuw dateren.
 
 - **IndexNow en llms.txt (dec).** De site meldt nieuwe, gewijzigde en
   verdwenen pagina's zelf bij IndexNow (Bing, Yandex, Seznam, Naver, Yep;

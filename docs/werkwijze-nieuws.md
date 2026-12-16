@@ -54,3 +54,36 @@ en **EU-VIES** (geen nieuwsfeed).
 
 NOS en NU.nl worden gefilterd op trefwoorden (Google, AI, ACM, privacy, btw,
 reclame, influencer, …); zie `ALGEMEEN` in het script.
+
+## Concurrenten volgen (sinds 16 december 2026)
+
+Het script toont onder `# Concurrenten` wat concurrenten sinds de vorige
+ronde publiceerden. Lijst uit Ahrefs (sites die in Google NL op dezelfde
+zoekwoorden scoren als backlinks.nl, 15 dec 2026) plus bekende marktplaatsen.
+
+| Concurrent | Soort | Via |
+| --- | --- | --- |
+| Backlinks.nl | marktplaats | eigen feed |
+| Backlink.nl | marktplaats | sitemap |
+| BacklinksWinkel | marktplaats | sitemap (kennisbank, blog, "website roast") |
+| Popi | marktplaats | sitemap |
+| WhitePress (NL) | marktplaats | Google Nieuws (`site:whitepress.com/nl`) |
+| Prensarank (NL) | marktplaats | sitemap, alleen `/nl/` |
+| Linkbuilding.amsterdam | bureau | eigen feed |
+| Rankingmasters | bureau | eigen feed |
+| Roxtar | bureau | eigen feed |
+| Growing Lemon | bureau | eigen feed |
+| Ploko | bureau | Google Nieuws (`site:ploko.nl`) |
+| Linkbuildingmasters | bureau | eigen feed |
+
+- Een sitemap noemt geen titel en geen verschil tussen nieuw en gewijzigd:
+  open de pagina zelf voordat je iets meldt. Een sitemapdatum is soms alleen
+  een dag, dus dezelfde pagina kan in meer rondes van die dag opduiken: meld
+  hem één keer.
+- WhitePress en Ploko geven hun hele sitemap elke dag een nieuwe datum;
+  daarom Google Nieuws. Gebeurt dat bij een andere sitemap (meer dan 30
+  pagina's en 80% van alles), dan meldt het script dat onder "Niet gelukt".
+- Per opvallend stuk: wat doen ze (onderwerp, vorm: kennisbank, tool,
+  programmatische pagina's per branche), en kan Publito iets béters maken?
+  Dat gaat als voorstel mee met het oordeel "Plaatsen", "Bestaande pagina
+  bijwerken" of "Overslaan". Nooit hun tekst overnemen.
