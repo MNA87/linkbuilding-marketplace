@@ -259,6 +259,9 @@ model SiteSettings {
   panelUnitLimit  Int    @default(40000)
   panelUnitPeriod String @default("")
   panelUnitsUsed  Int    @default(0)
+  // Laatste weigering van Ahrefs bij het panel (bv. geen rechten), voor
+  // Admin; leeg zodra het ophalen weer lukt.
+  panelError      String @default("")
 }
 
 // An admin-edited override for one of the system's outgoing emails (see

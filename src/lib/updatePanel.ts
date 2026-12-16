@@ -75,6 +75,13 @@ export async function unitBudget(now = new Date()) {
   return { period, limit: s?.panelUnitLimit ?? 40000, used: s?.panelUnitPeriod === period ? s.panelUnitsUsed : 0 };
 }
 
+/** Een weigering van Ahrefs die niet vanzelf overgaat (sleutel zonder rechten of ongeldig). */
+export const isRefusal = (err: unknown) => /Ahrefs [^:]+: (401|403)\b/.test(String(err instanceof Error ? err.message : err));
+
+async function setPanelError(message: string) {
+  await prisma.siteSettings.upsert({ where: { id: 1 }, create: { id: 1, panelError: message }, update: { panelError: message } });
+}
+
 async function addUnits(period: string, units: number) {
   const s = await prisma.siteSettings.findUnique({ where: { id: 1 }, select: { panelUnitPeriod: true, panelUnitsUsed: true } });
   const used = (s?.panelUnitPeriod === period ? s.panelUnitsUsed : 0) + units;
@@ -144,7 +151,19 @@ export async function refreshPanel(limit = PER_RUN): Promise<number> {
       console.log(`panel: maandgrens bereikt (${used} van ${budget.limit} units), rest volgt in de volgende periode`);
       break;
     }
-    const points = await fetchWeeks(site.domain, from, key);
+    let points: { week: Date; traffic: number }[];
+    try {
+      points = await fetchWeeks(site.domain, from, key);
+    } catch (err) {
+      // Geen rechten of ongeldige sleutel: geen foutmail elk uur, maar een
+      // melding in Admin; een geweigerde vraag kost geen units.
+      if (isRefusal(err)) {
+        await setPanelError(String(err instanceof Error ? err.message : err).slice(0, 300));
+        return done;
+      }
+      throw err;
+    }
+    if (done === 0) await setPanelError("");
     const cost = unitsFor(points.length);
     used += cost;
     await addUnits(budget.period, cost);
@@ -260,9 +279,10 @@ export async function updateEffects(
 
 /** Stand van het panel, voor Admin. */
 export async function panelStatus() {
-  const [hasKey, rows] = await Promise.all([
+  const [hasKey, rows, settings] = await Promise.all([
     getApiKey("ahrefs").then(Boolean),
     prisma.panelTraffic.groupBy({ by: ["domain"], _count: { _all: true }, _max: { fetchedAt: true }, _min: { week: true } }).catch(() => []),
+    prisma.siteSettings.findUnique({ where: { id: 1 }, select: { panelError: true } }).catch(() => null),
   ]);
   const lastFetch = rows.reduce<Date | null>((m, r) => (r._max.fetchedAt && (!m || r._max.fetchedAt > m) ? r._max.fetchedAt : m), null);
   return {
@@ -271,5 +291,6 @@ export async function panelStatus() {
     sitesWithData: rows.length,
     weeks: rows.reduce((n, r) => n + r._count._all, 0),
     lastFetch,
+    error: settings?.panelError || "",
   };
 }

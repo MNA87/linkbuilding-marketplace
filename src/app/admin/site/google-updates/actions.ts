@@ -47,7 +47,9 @@ export async function setEffectPublicAction(formData: FormData): Promise<void> {
 /** Nu een ronde panelcijfers ophalen (anders gebeurt dat elk uur vanzelf). */
 export async function refreshPanelAction(): Promise<void> {
   if (!(await isAdmin())) return;
-  await refreshPanel(12);
+  // Een andere fout dan een weigering (die staat al in Admin) mag de pagina
+  // niet laten vastlopen: in de log, en de pagina laat de stand zien.
+  await refreshPanel(12).catch((err) => console.error("panel: ophalen mislukt", err));
   refresh();
 }
 

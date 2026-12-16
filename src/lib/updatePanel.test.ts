@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PANEL_SITES, parseHistory, siteEffect, summarize, unitPeriod, unitsFor, type SiteEffect } from "./updatePanel";
+import { PANEL_SITES, isRefusal, parseHistory, siteEffect, summarize, unitPeriod, unitsFor, type SiteEffect } from "./updatePanel";
 
 const w = (d: string, traffic: number) => ({ week: new Date(d + "T00:00:00Z"), traffic });
 // Weekcijfers van rankingmasters.nl rond de core-update november 2026 (Ahrefs, 16 dec).
@@ -74,5 +74,14 @@ describe("maandgrens", () => {
     expect(unitPeriod(new Date("2027-01-15T23:00:00Z"))).toBe("2026-12");
     expect(unitPeriod(new Date("2027-01-16T00:00:00Z"))).toBe("2027-01");
     expect(unitPeriod(new Date("2026-01-03T00:00:00Z"))).toBe("2025-12");
+  });
+});
+
+describe("isRefusal", () => {
+  it("herkent een weigering (401/403) van Ahrefs", () => {
+    expect(isRefusal(new Error('Ahrefs site-explorer/metrics-history: 403 { "error": "Insufficient permissions" }'))).toBe(true);
+    expect(isRefusal(new Error("Ahrefs site-explorer/metrics-history: 401 Unauthorized"))).toBe(true);
+    expect(isRefusal(new Error("Ahrefs site-explorer/metrics-history: 500 boom"))).toBe(false);
+    expect(isRefusal(new Error("fetch failed"))).toBe(false);
   });
 });

@@ -131,7 +131,11 @@ wat jij kiest. Afgeronde punten mogen hieruit (of naar "Gedaan").
   Publiek alleen groepscijfers met "Data: Ahrefs". Maandgrens voor de
   Ahrefs-units van het panel (standaard 40.000 per Ahrefs-maand vanaf de
   16e, aan te passen in Admin); Lite heeft 200.000 units per maand voor
-  alles samen.
+  alles samen. Let op (16 dec): Ahrefs weigert de API v3-sleutels van het
+  account met "403 Insufficient permissions" (ook een nieuwe sleutel); de
+  eigenaar vraagt Ahrefs-support om API v3-toegang. Niet via de
+  MCP-sleutel ophalen: Ahrefs verbiedt dat voor scripts/websites. Een
+  weigering staat als melding in Admin (geen foutpagina, geen foutmails).
 
 - **Pagina Google-updates (16 dec, nog niet live).** publito.nl/google-updates
   en /en/google-updates: alle 42 Google-updates sinds feb 2022 (core, spam,

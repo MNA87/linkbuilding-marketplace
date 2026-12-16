@@ -97,10 +97,21 @@ export default async function GoogleUpdatesAdminPage() {
           vóór de start tegenover de eerste week na het einde. Elk uur worden een paar sites bijgewerkt.
         </p>
         <p className="mt-2 text-sm text-ink">
-          {status.hasKey ? "Ahrefs-sleutel: ingesteld." : "Ahrefs-sleutel: niet ingesteld (Instellingen → API-sleutels); er wordt niets opgehaald."}{" "}
+          {status.hasKey ? "Ahrefs-sleutel: ingesteld." : "Ahrefs-sleutel: niet ingesteld (Instellingen → Koppelingen); er wordt niets opgehaald."}{" "}
           Cijfers van {status.sitesWithData} van {status.sites} sites, {status.weeks} weken
           {status.lastFetch ? `, laatst opgehaald ${status.lastFetch.toLocaleString("nl-NL", { timeZone: "Europe/Amsterdam" })}` : ""}.
         </p>
+        {status.error && (
+          <div className="mt-3 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-900">
+            <p className="font-semibold">Ahrefs weigert het ophalen.</p>
+            <p className="mt-1">
+              {/\b403\b/.test(status.error)
+                ? "De Ahrefs-sleutel heeft geen rechten voor de verkeersgeschiedenis (403 Insufficient permissions). Er worden geen units verbruikt; het panel probeert het elk uur opnieuw."
+                : "De Ahrefs-sleutel wordt niet geaccepteerd (401). Controleer de sleutel bij Instellingen → Koppelingen."}
+            </p>
+            <p className="mt-1 font-mono text-xs text-red-800">{status.error}</p>
+          </div>
+        )}
         <div className="mt-3 flex flex-wrap items-center gap-3 rounded-md bg-gray-50 p-3 text-sm">
           <span className="text-ink">
             Ahrefs-units deze maand (vanaf de 16e): <strong>{budget.used.toLocaleString("nl-NL")}</strong> van de grens{" "}
