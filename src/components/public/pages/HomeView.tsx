@@ -20,6 +20,7 @@ import stapInvullenMobiel from "@/app/(public)/_assets/stap-invullen-mobiel.png"
 import stapBevestigen from "@/app/(public)/_assets/stap-bevestigen.png";
 import stapBevestigenTablet from "@/app/(public)/_assets/stap-bevestigen-tablet.png";
 import stapBevestigenMobiel from "@/app/(public)/_assets/stap-bevestigen-mobiel.png";
+import UpdateNowBar from "@/components/public/UpdateNowBar";
 
 // Per stap een schermafbeelding voor desktop, tablet en telefoon; de pagina
 // toont de versie die bij het schermformaat van de bezoeker past.
@@ -66,7 +67,9 @@ export default async function HomeView({
   const cards = asItems<PriceCard>(settings.prijskaarten.cards);
 
   return (
-    <Blocks
+    <>
+      <UpdateNowBar locale={locale} />
+      <Blocks
       page={page}
       preview={preview}
       render={{
@@ -243,6 +246,7 @@ export default async function HomeView({
           </Section>
         ),
       }}
-    />
+      />
+    </>
   );
 }

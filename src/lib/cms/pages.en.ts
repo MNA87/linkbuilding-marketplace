@@ -347,6 +347,9 @@ export const EN_PAGES: Record<CmsSlug, EnPage> = {
           "Google announced the {update} on {datum}. The rollout hasn't started yet; as soon as it does, you'll see it here and get an email if you signed up.",
         calmLabel: "Quiet",
         calmText: "No update is rolling out right now. The latest was the {update}, completed on {datum}.",
+        barActive: "The {update} is rolling out, since {datum} ({dagen} days). Ranking swings are normal for now.",
+        barAnnounced: "Google has announced the {update}. The rollout hasn't started yet.",
+        barLink: "What does it mean?",
       },
       subscribe: {
         title: "Email me when Google starts an update",

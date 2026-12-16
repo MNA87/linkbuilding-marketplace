@@ -573,6 +573,9 @@ export const googleUpdatesPage = definePage({
         area("announcedText", "Tekst als een update alleen is aangekondigd", "Tokens: {update}, {datum} (aangekondigd op)."),
         text("calmLabel", "Label als er geen update bezig is"),
         area("calmText", "Tekst als er geen update bezig is", "Tokens: {update} (laatste update), {datum} (afgerond op)."),
+        area("barActive", "Balk op home en blog: update bezig", "Smalle balk bovenaan de homepage en de blog. Tokens: {Update} (naam met hoofdletter), {update}, {datum}, {dagen}."),
+        area("barAnnounced", "Balk op home en blog: update aangekondigd", "Tokens: {Update}, {update}, {datum}. Leeg laten = geen balk bij een aankondiging."),
+        text("barLink", "Balk: linktekst"),
       ],
       {
         activeLabel: "Nu bezig",
@@ -583,6 +586,9 @@ export const googleUpdatesPage = definePage({
           "Google heeft op {datum} de {update} aangekondigd. Het uitrollen is nog niet begonnen; zodra dat gebeurt, staat het hier en krijg je een mail als je je hebt aangemeld.",
         calmLabel: "Rustig",
         calmText: "Er is op dit moment geen update bezig. De laatste was de {update}, afgerond op {datum}.",
+        barActive: "{Update} rolt nu uit, sinds {datum} ({dagen} dagen). Schommelingen in je posities zijn normaal.",
+        barAnnounced: "Google heeft de {update} aangekondigd. Het uitrollen is nog niet begonnen.",
+        barLink: "Wat betekent dit?",
       }
     ),
     subscribe: block(

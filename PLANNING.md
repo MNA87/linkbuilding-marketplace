@@ -100,8 +100,8 @@ wat jij kiest. Afgeronde punten mogen hieruit (of naar "Gedaan").
 
 - [ ] **Google-updates: vervolg.** (1) ~~Privacyverklaring~~ (gedaan: volledig
   concept, zie Gedaan; nog juridisch laten nalezen); (2) de nieuwsronde levert bij een nieuwe update een concepttekst voor de
-  eigen uitleg (Admin → Google-updates); (3) "Nu bezig"-balk ook op de
-  homepage en de blog; (4) Ahrefs vragen of afgeleide
+  eigen uitleg (Admin → Google-updates); (3) ~~"Nu bezig"-balk op home en
+  blog~~ (gedaan); (4) Ahrefs vragen of afgeleide
   groepscijfers publiek mogen (dan in Admin "publiek tonen" aan); (5) ±15
   kleinere niche-sites aan het panel toevoegen (kleine sites schommelen
   sterker).
@@ -114,6 +114,13 @@ wat jij kiest. Afgeronde punten mogen hieruit (of naar "Gedaan").
   admins blijven Nederlands.
 
 ## Gedaan (recent)
+
+- **"Nu bezig"-balk op home en blog (16 dec).** Smalle balk bovenaan de
+  homepage (NL en EN) en de blog zodra Google een update uitrolt (oranje,
+  "Nu bezig", met het aantal dagen) of heeft aangekondigd (geel); geen balk
+  bij rust of storingen. Link naar de pagina van die update. Teksten in het
+  CMS: Google-updates → blok "Melding" (barActive, barAnnounced, barLink;
+  barAnnounced leeg = geen balk bij een aankondiging).
 
 - **Privacyverklaring, afbeelding blog, planning (16 dec).** Op
   publito.nl/privacy stond alleen een placeholder; nu een volledig concept

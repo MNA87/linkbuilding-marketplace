@@ -92,7 +92,7 @@ export default function MediaLibrary({ initial }: { initial: MediaItem[] }) {
               <div>
                 <Upload className="mx-auto mb-2 text-gray-400" size={22} />
                 Sleep hier afbeeldingen naartoe of klik op <b>Uploaden</b>.
-                <div className="mt-1 text-xs">PNG, JPG, WEBP of GIF, max 8 MB. Grote foto's worden automatisch verkleind.</div>
+                <div className="mt-1 text-xs">PNG, JPG, WEBP of GIF, max 8 MB. Grote foto&apos;s worden automatisch verkleind.</div>
               </div>
             </div>
           ) : (

@@ -7,6 +7,7 @@ import { listCategories, listPublishedPosts } from "@/lib/cms/blogContent";
 import { Eyebrow, Section } from "@/components/public/ui";
 import { Blocks, asStr } from "@/components/public/cms";
 import PostCard from "@/components/public/PostCard";
+import UpdateNowBar from "@/components/public/UpdateNowBar";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -29,7 +30,9 @@ export default async function BlogIndex({ searchParams }: Props) {
   const chips = categories.filter((c) => allPosts.some((p) => p.categories.some((x) => x.slug === c.slug)) || used.has(c.slug));
 
   return (
-    <Blocks
+    <>
+      <UpdateNowBar locale={"nl"} />
+      <Blocks
       page={page}
       preview={preview}
       render={{
@@ -72,6 +75,7 @@ export default async function BlogIndex({ searchParams }: Props) {
           </Section>
         ),
       }}
-    />
+      />
+    </>
   );
 }
