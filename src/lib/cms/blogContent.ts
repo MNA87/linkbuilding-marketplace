@@ -16,6 +16,8 @@ export type PostSummary = {
   excerpt: string;
   categories: Category[];
   image: { url: string; alt: string; width: number | null; height: number | null } | null;
+  /** Staande versie voor telefoons (alleen op de berichtpagina). */
+  imageMobile: { url: string; alt: string; width: number | null; height: number | null } | null;
   authorName: string;
   publishedAt: string | null;
   updatedAt: string;
@@ -28,6 +30,7 @@ export type PostFull = PostSummary & {
   seoDescription: string;
   focusKeyword: string;
   featuredImageId: string | null;
+  featuredImageMobileId: string | null;
 };
 
 const parseBlocks = (v: unknown): Block[] => {
@@ -59,6 +62,7 @@ function editable(row: Row, useDraft: boolean): PostInput {
     content: parseBlocks(row.content),
     categories: row.categories,
     featuredImageId: row.featuredImageId,
+    featuredImageMobileId: row.featuredImageMobileId,
     seoTitle: row.seoTitle,
     seoDescription: row.seoDescription,
     focusKeyword: row.focusKeyword,
@@ -79,6 +83,7 @@ function toFull(row: Row, input: PostInput, cats: Map<string, Category>, images:
     excerpt: input.excerpt || autoExcerpt(input.content),
     categories: input.categories.map((s) => cats.get(s)).filter((c): c is Category => Boolean(c)),
     image: input.featuredImageId ? images.get(input.featuredImageId) ?? null : null,
+    imageMobile: input.featuredImageId && input.featuredImageMobileId ? images.get(input.featuredImageMobileId) ?? null : null,
     authorName: input.authorName,
     publishedAt: input.publishedAt,
     updatedAt: row.updatedAt.toISOString(),
@@ -88,6 +93,7 @@ function toFull(row: Row, input: PostInput, cats: Map<string, Category>, images:
     seoDescription: input.seoDescription,
     focusKeyword: input.focusKeyword,
     featuredImageId: input.featuredImageId,
+    featuredImageMobileId: input.featuredImageMobileId,
   };
 }
 
@@ -119,7 +125,7 @@ export async function getPublishedPost(slug: string, preview = false): Promise<P
     if (!row) return null;
     if (!preview && (row.status !== "published" || (row.publishedAt && row.publishedAt > new Date()))) return null;
     const input = editable(row, preview);
-    const [cats, images] = await Promise.all([categoriesBySlug(), imagesById([input.featuredImageId, ...input.content.map((b) => (b.type === "image" ? b.mediaId : null))])]);
+    const [cats, images] = await Promise.all([categoriesBySlug(), imagesById([input.featuredImageId, input.featuredImageMobileId, ...input.content.map((b) => (b.type === "image" ? b.mediaId : null))])]);
     return toFull(row, input, cats, images);
   } catch (err) {
     console.error("blog: bericht lezen mislukt", err);
@@ -156,7 +162,7 @@ export async function getPostForEditor(id: string): Promise<EditorPost | null> {
   const row = await prisma.blogPost.findUnique({ where: { id } });
   if (!row) return null;
   const input = editable(row, true);
-  const images = await imagesById([input.featuredImageId, ...input.content.map((b) => (b.type === "image" ? b.mediaId : null))]);
+  const images = await imagesById([input.featuredImageId, input.featuredImageMobileId, ...input.content.map((b) => (b.type === "image" ? b.mediaId : null))]);
   return {
     id: row.id,
     status: row.status === "published" ? "published" : "draft",

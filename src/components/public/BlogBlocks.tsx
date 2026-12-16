@@ -97,14 +97,24 @@ export default function BlogBlocks({ blocks, images }: { blocks: Block[]; images
             if (!head?.some(Boolean)) return null;
             // Getallen (ook +4,1 / −12 / 35%) rechts uitlijnen, zodat ze onder elkaar staan.
             const num = (c: string) => /^[+\-−]?\d[\d.,]*\s*(%|procent)?$/.test(c);
+            const STICKY = "sticky left-0 z-[1] after:absolute after:inset-y-0 after:right-0 after:w-px after:bg-pub-line sm:after:hidden";
             return (
               <figure key={b.id} className="my-2 min-w-0">
-                <div className="overflow-x-auto rounded-xl border border-pub-line">
+                {/* Past de tabel niet (telefoon), dan blijft de eerste kolom staan bij
+                    vegen en geeft een schaduw rechts aan dat er meer is. De witte
+                    "local"-laag schuift mee en dekt de schaduw aan het eind af. */}
+                <div
+                  className="overflow-x-auto rounded-xl border border-pub-line"
+                  style={{
+                    background:
+                      "linear-gradient(to left, #fff 45%, rgba(255,255,255,0)) right center / 40px 100% no-repeat local, radial-gradient(farthest-side at 100% 50%, rgba(43,42,38,.18), rgba(43,42,38,0)) right center / 14px 100% no-repeat scroll, #fff",
+                  }}
+                >
                   <table className="w-full border-collapse text-left text-[15px] leading-snug text-[#374151]">
                     <thead className="bg-pub-mist text-[13px] font-semibold uppercase tracking-[.04em] text-pub-soft">
                       <tr>
                         {head.map((c, i) => (
-                          <th key={i} scope="col" className={`px-4 py-3 align-bottom ${i > 0 && body.some((r) => num(r[i] ?? "")) ? "text-right" : ""}`}>
+                          <th key={i} scope="col" className={`px-4 py-3 align-bottom ${i > 0 && body.some((r) => num(r[i] ?? "")) ? "text-right" : ""} ${i === 0 ? STICKY + " bg-pub-mist" : ""}`}>
                             <Text text={c} />
                           </th>
                         ))}
@@ -116,7 +126,7 @@ export default function BlogBlocks({ blocks, images }: { blocks: Block[]; images
                         .map((r, ri) => (
                           <tr key={ri} className="border-t border-pub-line">
                             {head.map((_, i) => (
-                              <td key={i} className={`px-4 py-2.5 ${num(r[i] ?? "") ? "whitespace-nowrap text-right tabular-nums" : ""} ${i === 0 ? "min-w-[10rem] font-medium text-pub-ink" : ""}`}>
+                              <td key={i} className={`px-4 py-2.5 ${num(r[i] ?? "") ? "whitespace-nowrap text-right tabular-nums" : ""} ${i === 0 ? STICKY + " min-w-[8.5rem] bg-white font-medium text-pub-ink sm:min-w-[10rem]" : ""}`}>
                                 <Text text={r[i] ?? ""} />
                               </td>
                             ))}

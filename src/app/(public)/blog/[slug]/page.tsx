@@ -88,8 +88,13 @@ export default async function BlogPostPage({ params, searchParams }: Props) {
       <Section className="!pt-10">
         <div className="mx-auto max-w-[760px]">
           {post.image && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={post.image.url} alt={post.image.alt} width={post.image.width ?? undefined} height={post.image.height ?? undefined} className="mb-10 w-full rounded-2xl border border-pub-line" />
+            // Met een staande versie voor telefoons (bv. een grafiek) kiest de
+            // browser die onder 640px; anders overal de gewone afbeelding.
+            <picture>
+              {post.imageMobile && <source media="(max-width: 639px)" srcSet={post.imageMobile.url} width={post.imageMobile.width ?? undefined} height={post.imageMobile.height ?? undefined} />}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={post.image.url} alt={post.image.alt} width={post.image.width ?? undefined} height={post.image.height ?? undefined} className="mb-10 h-auto w-full rounded-2xl border border-pub-line" />
+            </picture>
           )}
           <BlogBlocks blocks={post.content} images={images} />
         </div>

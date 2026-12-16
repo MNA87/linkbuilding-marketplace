@@ -133,6 +133,12 @@ wat jij kiest. Afgeronde punten mogen hieruit (of naar "Gedaan").
   update (zoals de december-core-update, aangekondigd op 24 nov) telt niet
   meer als "liep in dezelfde periode".
 
+- **Blog op mobiel (16 dec).** Tabelblok: op een telefoon blijft de eerste
+  kolom staan bij vegen, met een schaduw rechts zolang er meer kolommen
+  zijn. Uitgelichte afbeelding kan een **versie voor telefoons** krijgen
+  (blog-editor, onder de afbeelding; bv. een staande grafiek), die de
+  berichtpagina onder 640px toont. Het core-update-artikel heeft er een.
+
 - **"Nu bezig"-balk op home en blog (16 dec).** Smalle balk bovenaan de
   homepage (NL en EN) en de blog zodra Google een update uitrolt (oranje,
   "Nu bezig", met het aantal dagen) of heeft aangekondigd (geel); geen balk

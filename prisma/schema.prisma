@@ -1019,6 +1019,8 @@ model BlogPost {
   content         Json
   categories      String[]  @default([])
   featuredImageId String?
+  // Optionele staande versie voor telefoons (bv. een grafiek); leeg = de gewone.
+  featuredImageMobileId String?
   seoTitle        String    @default("")
   seoDescription  String    @default("")
   focusKeyword    String    @default("")

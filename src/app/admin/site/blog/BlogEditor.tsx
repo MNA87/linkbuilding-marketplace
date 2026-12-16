@@ -352,6 +352,7 @@ export default function BlogEditor({ post: initial, categories: initialCats }: P
   const onPick = (m: MediaItem) => {
     setImages((prev) => ({ ...prev, [m.id]: { url: m.url, alt: m.alt } }));
     if (picker?.target === "featured") update((d) => void (d.featuredImageId = m.id));
+    else if (picker?.target === "featuredMobile") update((d) => void (d.featuredImageMobileId = m.id));
     else if (picker) setBlock(picker.target, { mediaId: m.id, alt: m.alt } as Partial<Block>);
     setPicker(null);
   };
@@ -633,6 +634,30 @@ export default function BlogEditor({ post: initial, categories: initialCats }: P
                     <button type="button" onClick={() => setPicker({ target: "featured" })} className="flex w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed border-gray-300 py-6 text-[13.5px] text-inkSoft hover:border-[var(--btn-pay-bg)] hover:text-ink">
                       <ImageIcon size={16} /> Afbeelding kiezen
                     </button>
+                  )}
+                  {post.featuredImageId && (
+                    <div className="mt-4 border-t border-line pt-3">
+                      <div className="text-[13px] font-semibold text-ink">Versie voor telefoons</div>
+                      <p className="mt-0.5 text-[12.5px] text-inkSoft">Optioneel, bv. een staande grafiek. Alleen op de berichtpagina, onder 640 pixels breed.</p>
+                      {post.featuredImageMobileId && images[post.featuredImageMobileId] ? (
+                        <div className="mt-2 flex items-start gap-3">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={images[post.featuredImageMobileId].url} alt="" className="w-16 rounded border border-line bg-[#f3f4f3]" />
+                          <div className="flex flex-col gap-1 text-[13px]">
+                            <button type="button" className="text-left font-semibold text-[var(--btn-pay-bg)]" onClick={() => setPicker({ target: "featuredMobile" })}>
+                              Vervangen
+                            </button>
+                            <button type="button" className="text-left text-red-700" onClick={() => update((d) => void (d.featuredImageMobileId = null))}>
+                              Verwijderen
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <button type="button" onClick={() => setPicker({ target: "featuredMobile" })} className="mt-2 text-[13px] font-semibold text-[var(--btn-pay-bg)]">
+                          + Kiezen
+                        </button>
+                      )}
+                    </div>
                   )}
                 </Panel>
                 <Panel title="SEO" right={<SeoDot seo={seo} />}>

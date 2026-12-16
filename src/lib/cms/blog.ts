@@ -35,6 +35,8 @@ export const postInputSchema = z.object({
   content: z.array(blockSchema).max(500),
   categories: z.array(z.string().max(60)).max(20),
   featuredImageId: z.string().max(60).nullable(),
+  // Oudere concepten hebben dit veld nog niet.
+  featuredImageMobileId: z.string().max(60).nullable().default(null),
   seoTitle: z.string().max(200),
   seoDescription: z.string().max(400),
   focusKeyword: z.string().max(120),

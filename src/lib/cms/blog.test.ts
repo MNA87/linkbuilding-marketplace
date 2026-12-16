@@ -69,6 +69,8 @@ describe("blokken", () => {
       publishedAt: null,
     });
     expect(ok.success).toBe(true);
+    // Oudere concepten zonder mobiele afbeelding blijven geldig.
+    expect(ok.data?.featuredImageMobileId).toBeNull();
     expect(postInputSchema.safeParse({ ...ok.data, slug: "Foute Slug" }).success).toBe(false);
     expect(postInputSchema.safeParse({ ...ok.data, content: [{ id: "z", type: "script", text: "x" }] }).success).toBe(false);
     expect(postInputSchema.safeParse({ ...ok.data, content: [{ id: "z", type: "heading", level: 5, text: "x" }] }).success).toBe(false);

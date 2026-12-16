@@ -106,10 +106,10 @@ export async function updateMediaAlt(id: string, alt: string): Promise<void> {
 
 /** Waar wordt dit bestand gebruikt? (Zodat verwijderen geen kapotte afbeeldingen oplevert.) */
 export async function mediaUsage(id: string): Promise<string[]> {
-  const posts = await prisma.blogPost.findMany({ select: { title: true, featuredImageId: true, content: true, draft: true } });
+  const posts = await prisma.blogPost.findMany({ select: { title: true, featuredImageId: true, featuredImageMobileId: true, content: true, draft: true } });
   const needle = `"${id}"`;
   return posts
-    .filter((p) => p.featuredImageId === id || JSON.stringify(p.content).includes(needle) || (p.draft && JSON.stringify(p.draft).includes(needle)))
+    .filter((p) => p.featuredImageId === id || p.featuredImageMobileId === id || JSON.stringify(p.content).includes(needle) || (p.draft && JSON.stringify(p.draft).includes(needle)))
     .map((p) => p.title || "(zonder titel)");
 }
 
