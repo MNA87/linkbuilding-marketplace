@@ -29,6 +29,7 @@ const UI: Record<
     days: string;
     atGoogle: string;
     readMore: (name: string) => string;
+    more: string;
     meaning: string;
     count: (n: number) => string;
     median: string;
@@ -46,6 +47,7 @@ const UI: Record<
     atGoogle: "Bekijk bij Google",
     meaning: "Wat betekent dit?",
     readMore: (name) => `Alles over de ${name}`,
+    more: "Lees meer",
     count: (n) => (n === 1 ? "1 update" : `${n} updates`),
     median: "mediaan",
   },
@@ -61,6 +63,7 @@ const UI: Record<
     atGoogle: "View at Google",
     meaning: "What does this mean?",
     readMore: (name) => `All about the ${name}`,
+    more: "Read more",
     count: (n) => (n === 1 ? "1 update" : `${n} updates`),
     median: "median",
   },
@@ -123,6 +126,7 @@ export default async function GoogleUpdatesView({
   const status = active
     ? {
         tone: "active" as const,
+        slug: active.slug,
         label: asStr(b.status.activeLabel),
         text: fillTokens(asStr(b.status.activeText), {
           update: nameInSentence(active.name, locale),
@@ -133,6 +137,7 @@ export default async function GoogleUpdatesView({
     : announced
       ? {
           tone: "announced" as const,
+          slug: announced.slug,
           label: asStr(b.status.announcedLabel),
           text: fillTokens(asStr(b.status.announcedText), {
             update: nameInSentence(announced.name, locale),
@@ -142,6 +147,7 @@ export default async function GoogleUpdatesView({
       : lastDone
       ? {
           tone: "calm" as const,
+          slug: lastDone.slug,
           label: asStr(b.status.calmLabel),
           text: fillTokens(asStr(b.status.calmText), { update: nameInSentence(lastDone.name, locale), datum: fmt.format(lastDone.endedAt!) }),
         }
@@ -203,7 +209,12 @@ export default async function GoogleUpdatesView({
                     />
                     {status.label}
                   </span>
-                  <p className="text-[15.5px] leading-relaxed text-pub-ink">{status.text}</p>
+                  <p className="min-w-0 flex-1 text-[15.5px] leading-relaxed text-pub-ink">{status.text}</p>
+                  {status.slug && (
+                    <Link href={`${base}/${status.slug}`} className="shrink-0 self-start text-[14.5px] font-semibold text-pub-greenDark hover:underline sm:self-center">
+                      {t.more} →
+                    </Link>
+                  )}
                 </div>
               </Section>
             ) : null,
@@ -250,7 +261,13 @@ export default async function GoogleUpdatesView({
                                 <span className={`self-start rounded-full px-2.5 py-0.5 text-[11.5px] font-bold sm:self-auto ${KIND_STYLE[u.kind]}`}>
                                   {kindTitle(u.kind)}
                                 </span>
-                                <span className="min-w-0 flex-1 text-[15.5px] font-semibold text-pub-ink">{u.name}</span>
+                                {u.slug ? (
+                                  <Link href={`${base}/${u.slug}`} className="min-w-0 flex-1 text-[15.5px] font-semibold text-pub-ink hover:text-pub-greenDark hover:underline">
+                                    {u.name}
+                                  </Link>
+                                ) : (
+                                  <span className="min-w-0 flex-1 text-[15.5px] font-semibold text-pub-ink">{u.name}</span>
+                                )}
                                 <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13.5px] text-[#4b5563]">
                                   <span>
                                     <span className="text-pub-soft">{u.announced ? t.announced : t.started}</span> {fmt.format(u.startedAt)}

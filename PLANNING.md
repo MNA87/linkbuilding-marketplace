@@ -116,6 +116,11 @@ wat jij kiest. Afgeronde punten mogen hieruit (of naar "Gedaan").
 
 ## Gedaan (recent)
 
+- **Google-updates beter vindbaar (16 dec).** In het hoofdmenu (NL en EN);
+  op het overzicht is de naam van elke update direct een link naar zijn
+  pagina, en de melding bovenaan (Nu bezig / Aangekondigd / Rustig) heeft
+  een link "Lees meer".
+
 - **Google-updates: inhoud live gezet (16 dec, op verzoek van de eigenaar).**
   Via migratie 20261216180000: eigen uitleg (NL/EN) bij de core-updates van
   november en december, "Publiek tonen" en "Sitenamen publiek" aan, en het
