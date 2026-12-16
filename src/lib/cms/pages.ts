@@ -791,7 +791,7 @@ const legal = (slug: string, title: string, pageTitle: string, notice: string, b
           text("eyebrow", "Klein label boven de kop"),
           text("title", "Kop"),
           area("notice", "Gele melding bovenaan", "Leeg laten om de melding te verbergen."),
-          area("text", "Tekst", "Een lege regel begint een nieuwe alinea."),
+          area("text", "Tekst", 'Een lege regel begint een nieuwe alinea. Begin een regel met "## " voor een tussenkop en met "- " voor een opsomming.'),
         ],
         { eyebrow: "Juridisch", title: pageTitle, notice, text: body }
       ),
@@ -802,8 +802,75 @@ export const privacyPage = legal(
   "privacy",
   "Privacybeleid",
   "Privacybeleid",
-  "TODO: dit is een placeholder. De daadwerkelijke, juridisch correcte privacyverklaring moet nog door de platformeigenaar (eventueel met een jurist) worden opgesteld en hier worden geplaatst, vóórdat het platform live gaat met echte gebruikers.",
-  "Hier komt te staan welke persoonsgegevens Publito verwerkt, met welk doel, op welke rechtsgrond, hoe lang ze worden bewaard, en welke rechten gebruikers hebben (inzage, correctie, verwijdering — zie ook de accountverwijdering onder Account-instellingen). Vragen over privacy: {email}."
+  "Concept: deze privacyverklaring wordt vóór de lancering nog juridisch nagekeken.",
+  // Opgesteld op basis van wat het platform doet (dec 2026); nog laten
+  // nalezen. "## " = tussenkop, "- " = opsomming (zie LegalPage).
+  `Publito (publito.nl) is een marktplaats voor gesponsorde artikelen en links op Nederlandse en Belgische websites. In deze privacyverklaring lees je welke persoonsgegevens we verwerken, waarom, hoe lang we ze bewaren en welke rechten je hebt. Vragen over privacy stuur je naar {email}.
+
+## Wie is verantwoordelijk
+
+Publito is verantwoordelijk voor de verwerking van je persoonsgegevens zoals in deze verklaring beschreven. Je bereikt ons via {email} of via de contactpagina.
+
+## Welke gegevens we verwerken
+
+- Account: je naam, e-mailadres, wachtwoord (alleen versleuteld opgeslagen), taalkeuze, telefoonnummer als je dat invult, en de instellingen voor tweestapsverificatie.
+- Bedrijf en facturatie: bedrijfsnaam, factuuradres, e-mailadres voor facturen en btw-nummer. Het btw-nummer controleren we bij de Europese Commissie (VIES).
+- Bestellingen en publicaties: wat je bestelt of aanbiedt, de teksten en links van een bestelling, berichten met ons over een bestelling, en mails die je naar ons bestellingenadres stuurt.
+- Betalingen en uitbetalingen: bedragen, facturen en de status van een betaling. Kaart- en bankgegevens voert Stripe zelf af; die zien wij niet volledig.
+- Websites van publishers: domeinnaam, prijzen en de koppeling met je WordPress-site als je die maakt.
+- Contactformulier: je naam, e-mailadres en bericht. Dat bericht mailen we naar ons team; we slaan het niet apart op in het platform.
+- Mail bij een nieuwe Google-update: je e-mailadres, je taal en wanneer je je aan- of afmeldde.
+- Techniek en beveiliging: je IP-adres, browsergegevens en tijdstippen in serverlogboeken en bij foutmeldingen, en mislukte inlogpogingen (om je account te beschermen).
+
+## Waarom en op welke grond
+
+- Om je account, bestellingen, betalingen en uitbetalingen te regelen: nodig voor de overeenkomst met jou.
+- Om facturen en de administratie te bewaren: een wettelijke plicht.
+- Om je te mailen over een nieuwe Google-update en, als je je daarvoor aanmeldt, onze nieuwsbrief: met jouw toestemming. Die kun je altijd intrekken met de afmeldlink in elke mail.
+- Om het platform veilig en werkend te houden (inlogbeveiliging, misbruik tegengaan, fouten opsporen) en vragen via het contactformulier te beantwoorden: ons gerechtvaardigd belang.
+
+## Met wie we gegevens delen
+
+We verkopen geen persoonsgegevens. We schakelen deze dienstverleners in, die gegevens alleen voor ons verwerken:
+
+- Railway: hosting van het platform en de database (servers in Nederland).
+- Stripe: betalingen van klanten en uitbetalingen aan publishers.
+- Resend: het versturen van e-mails van het platform.
+- Enormail (Nederland): de verzendlijst voor de Google-update-mail en de nieuwsbrief. Alleen adressen die hun aanmelding hebben bevestigd gaan naar Enormail; afmelden werkt in beide richtingen.
+- Sentry: het opsporen van technische fouten.
+- OpenAI: hulp bij het schrijven en vertalen van teksten. We sturen daar geen gegevens heen om jou als persoon te herkennen.
+- Een beveiligde opslagdienst voor reservekopieën van de database.
+
+Voor gegevens over websites (zoals Domain Rating en verkeer) gebruiken we Ahrefs en SEO Metrics Checker; daarvoor delen we alleen domeinnamen, geen persoonsgegevens.
+
+Sommige van deze diensten zitten (ook) buiten de Europese Economische Ruimte, zoals in de Verenigde Staten. Dan gebruiken we de waarborgen die de AVG voorschrijft, zoals het EU-VS Data Privacy Framework of de standaardcontractbepalingen van de Europese Commissie.
+
+## Hoe lang we gegevens bewaren
+
+- Account: zolang je account bestaat. Verwijder je je account (Account-instellingen), dan halen we je naam, e-mailadres en andere persoonsgegevens er meteen uit.
+- Facturen en administratie: 7 jaar, omdat de wet dat vraagt. Bestellingen en facturen blijven daarom bestaan, zonder dat ze nog naar jou als persoon leiden.
+- Mail bij een nieuwe Google-update: tot je je afmeldt. Een aanmelding die niet binnen 30 dagen is bevestigd, en een afmelding na 30 dagen, verwijderen we.
+- Serverlogboeken en foutmeldingen: korte tijd, alleen zolang nodig om problemen op te lossen.
+
+## Cookies
+
+We gebruiken alleen functionele cookies, om je ingelogd te houden. Je keuze in de cookiemelding bewaren we in je eigen browser. We gebruiken geen analytische of marketingcookies; gaan we dat wel doen, dan vragen we eerst je toestemming.
+
+## Beveiliging
+
+Wachtwoorden en koppelingssleutels slaan we versleuteld op, de site werkt alleen via een beveiligde verbinding (https), en je kunt tweestapsverificatie aanzetten. Voor beheerders is die verplicht.
+
+## Je rechten
+
+Je mag je gegevens inzien, laten verbeteren of laten verwijderen, bezwaar maken tegen een verwerking, de verwerking laten beperken en je gegevens in een gangbaar bestand meekrijgen. Een toestemming kun je altijd intrekken. Stuur je verzoek naar {email}; we reageren binnen een maand. Veel gegevens pas je ook zelf aan in je account.
+
+Ben je het niet eens met hoe we met je gegevens omgaan? Laat het ons eerst weten. Je kunt ook een klacht indienen bij de Autoriteit Persoonsgegevens (autoriteitpersoonsgegevens.nl).
+
+## Wijzigingen
+
+We passen deze verklaring aan als het platform verandert. De nieuwste versie staat altijd op deze pagina.
+
+Laatst bijgewerkt: 16 december 2026.`
 );
 
 export const termsPage = legal(

@@ -98,9 +98,8 @@ wat jij kiest. Afgeronde punten mogen hieruit (of naar "Gedaan").
   winnen bezoekers met kennis en tools, niet met de marktplaats zelf
   (Ahrefs, dec: rankingmasters ~7.300/mnd, roxtar ~6.300, backlink.nl ~430).
 
-- [ ] **Google-updates: vervolg.** (1) Privacyverklaring: de mail bij een
-  nieuwe update vermelden (wat we bewaren: e-mailadres en taal; afmelden);
-  (2) de nieuwsronde levert bij een nieuwe update een concepttekst voor de
+- [ ] **Google-updates: vervolg.** (1) ~~Privacyverklaring~~ (gedaan: volledig
+  concept, zie Gedaan; nog juridisch laten nalezen); (2) de nieuwsronde levert bij een nieuwe update een concepttekst voor de
   eigen uitleg (Admin → Google-updates); (3) "Nu bezig"-balk ook op de
   homepage en de blog; (4) Ahrefs vragen of afgeleide
   groepscijfers publiek mogen (dan in Admin "publiek tonen" aan); (5) ±15
@@ -115,6 +114,17 @@ wat jij kiest. Afgeronde punten mogen hieruit (of naar "Gedaan").
   admins blijven Nederlands.
 
 ## Gedaan (recent)
+
+- **Privacyverklaring, afbeelding blog, planning (16 dec).** Op
+  publito.nl/privacy stond alleen een placeholder; nu een volledig concept
+  (NL en EN, `pages.ts`/`pages.en.ts`) op basis van wat het platform echt
+  doet (Stripe, Resend, Enormail, Railway, Sentry, OpenAI, VIES, cookies,
+  bewaartermijnen, rechten), met de gele melding "Concept". Juridische
+  pagina's tonen nu tussenkoppen ("## ") en opsommingen ("- "). Aanmeldingen
+  voor de update-mail die niet bevestigd zijn, en afmeldingen, gaan na 30
+  dagen weg (uurlijks). Het blogartikel over de core-update van november
+  kreeg een eigen grafiek per niche als afbeelding, en de punten van vandaag
+  staan op Admin → Planning (migratie 20261216200000).
 
 - **Google-update-mail: één klik bevestigt, Enormail gekoppeld (16 dec).**
   De link in de bevestigings- of afmeldmail doet het meteen (in de browser,

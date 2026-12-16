@@ -221,8 +221,12 @@ export async function runScheduledJobs(): Promise<void> {
     const { checkSignups } = await import("@/lib/updateSubscribers");
     const reason = await checkSignups();
     if (reason) console.warn(`scheduled jobs: verdachte aanmeldingen: ${reason}`);
+    // Privacyverklaring: niet bevestigd of afgemeld → na 30 dagen weg.
+    const { cleanupSubscribers } = await import("@/lib/updateSubscribers");
+    const removed = await cleanupSubscribers();
+    if (removed > 0) console.log(`scheduled jobs: ${removed} oude aanmelding(en) voor de update-mail verwijderd`);
   } catch (err) {
-    console.error("scheduled jobs: aanmeldingen controleren mislukt", err);
+    console.error("scheduled jobs: aanmeldingen controleren of opruimen mislukt", err);
   }
   try {
     const { refreshPanel } = await import("@/lib/updatePanel");

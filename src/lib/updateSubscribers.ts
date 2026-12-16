@@ -182,3 +182,25 @@ export async function checkSignups(now = new Date()): Promise<string | null> {
   }
   return reason;
 }
+
+// ---- Opruimen (privacyverklaring: na 30 dagen weg) ----
+
+export const CLEANUP_AFTER_DAYS = 30;
+
+/**
+ * Niet bevestigde aanmeldingen en afmeldingen ouder dan 30 dagen
+ * verwijderen. Een afmelding die Enormail nog niet kreeg (enormailAt staat
+ * nog) blijft tot die is doorgegeven. Geeft het aantal verwijderde terug.
+ */
+export async function cleanupSubscribers(now = new Date()): Promise<number> {
+  const before = new Date(now.getTime() - CLEANUP_AFTER_DAYS * 86_400_000);
+  const res = await prisma.updateSubscriber.deleteMany({
+    where: {
+      OR: [
+        { confirmedAt: null, unsubscribedAt: null, OR: [{ confirmMailAt: { lt: before } }, { confirmMailAt: null, createdAt: { lt: before } }] },
+        { unsubscribedAt: { lt: before }, enormailAt: null },
+      ],
+    },
+  });
+  return res.count;
+}

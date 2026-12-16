@@ -496,9 +496,73 @@ export const EN_PAGES: Record<CmsSlug, EnPage> = {
       content: {
         eyebrow: "Legal",
         title: "Privacy policy",
-        notice:
-          "TODO: this is a placeholder. The actual, legally correct privacy statement still has to be drawn up by the platform owner (possibly with a lawyer) and published here before the platform goes live with real users.",
-        text: "This page will describe which personal data Publito processes, for what purpose, on which legal basis, how long it is kept and which rights users have (access, correction, deletion — see also account deletion under Account settings). Questions about privacy: {email}.",
+        notice: "Draft: this privacy statement will be reviewed by a lawyer before launch.",
+        text: `Publito (publito.nl) is a marketplace for sponsored articles and links on Dutch and Belgian websites. This privacy statement explains which personal data we process, why, how long we keep it and which rights you have. Questions about privacy can be sent to {email}.
+
+## Who is responsible
+
+Publito is the controller for the processing of your personal data as described in this statement. You can reach us at {email} or through the contact page.
+
+## Which data we process
+
+- Account: your name, email address, password (stored encrypted only), language, phone number if you enter one, and your two-factor authentication settings.
+- Company and billing: company name, billing address, invoice email address and VAT number. We check the VAT number with the European Commission (VIES).
+- Orders and publications: what you order or offer, the texts and links of an order, messages with us about an order, and emails you send to our orders address.
+- Payments and payouts: amounts, invoices and the status of a payment. Card and bank details are handled by Stripe; we never see them in full.
+- Publishers' websites: domain name, prices and the connection to your WordPress site if you set one up.
+- Contact form: your name, email address and message. We email that message to our team; we don't store it separately in the platform.
+- Email about a new Google update: your email address, your language and when you signed up or unsubscribed.
+- Technical and security data: your IP address, browser details and times in server logs and error reports, and failed login attempts (to protect your account).
+
+## Why, and on what legal basis
+
+- To manage your account, orders, payments and payouts: necessary for our contract with you.
+- To keep invoices and our accounts: a legal obligation.
+- To email you about a new Google update and, if you sign up for it, our newsletter: with your consent. You can withdraw it at any time with the unsubscribe link in every email.
+- To keep the platform secure and working (login security, preventing abuse, finding errors) and to answer questions sent through the contact form: our legitimate interest.
+
+## Who we share data with
+
+We don't sell personal data. We use these service providers, which only process data on our behalf:
+
+- Railway: hosting of the platform and the database (servers in the Netherlands).
+- Stripe: payments from customers and payouts to publishers.
+- Resend: sending the platform's emails.
+- Enormail (the Netherlands): the mailing list for the Google update email and the newsletter. Only addresses that confirmed their sign-up are sent to Enormail; unsubscribing works both ways.
+- Sentry: finding technical errors.
+- OpenAI: help with writing and translating texts. We don't send it any data to identify you as a person.
+- A secure storage service for database backups.
+
+For website data (such as Domain Rating and traffic) we use Ahrefs and SEO Metrics Checker; we only share domain names with them, no personal data.
+
+Some of these services are (also) located outside the European Economic Area, for example in the United States. In that case we rely on the safeguards the GDPR requires, such as the EU-US Data Privacy Framework or the European Commission's standard contractual clauses.
+
+## How long we keep data
+
+- Account: as long as your account exists. If you delete your account (Account settings), we remove your name, email address and other personal data straight away.
+- Invoices and accounts: 7 years, as required by law. Orders and invoices therefore remain, without leading back to you as a person.
+- Email about a new Google update: until you unsubscribe. A sign-up that isn't confirmed within 30 days, and an unsubscribed address after 30 days, are deleted.
+- Server logs and error reports: a short time, only as long as needed to fix problems.
+
+## Cookies
+
+We only use functional cookies, to keep you logged in. Your choice in the cookie notice is stored in your own browser. We don't use analytics or marketing cookies; if we start doing so, we'll ask for your consent first.
+
+## Security
+
+Passwords and connection keys are stored encrypted, the site only works over a secure connection (https), and you can turn on two-factor authentication. It is mandatory for administrators.
+
+## Your rights
+
+You have the right to access, correct or delete your data, to object to processing, to restrict processing and to receive your data in a common file format. You can withdraw consent at any time. Send your request to {email}; we'll respond within one month. You can also change much of your data yourself in your account.
+
+Not happy with how we handle your data? Please let us know first. You can also file a complaint with the Dutch Data Protection Authority (Autoriteit Persoonsgegevens, autoriteitpersoonsgegevens.nl).
+
+## Changes
+
+We update this statement when the platform changes. The latest version is always on this page.
+
+Last updated: 16 December 2026.`,
       },
     },
   },
