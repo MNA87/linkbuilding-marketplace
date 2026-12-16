@@ -1,5 +1,6 @@
 import type { Locale } from "@/lib/i18n/locale";
 import type { UpdateEffect } from "@/lib/updatePanel";
+import { nameInSentence } from "@/lib/googleUpdates";
 
 // Wat een Google-update deed met het panel Nederlandse sites
 // (src/lib/updatePanel.ts): alleen groepscijfers, nooit een site met haar
@@ -61,7 +62,7 @@ export default function UpdateEffectBox({ effect, locale, className = "" }: { ef
       {effect.niches.length > 1 && (
         <p className="mt-1">{t.niches(`${niche(best.niche)} (${pct(best.median)})`, `${niche(worst.niche)} (${pct(worst.median)})`)}</p>
       )}
-      {effect.overlaps.length > 0 && <p className="mt-1">{t.overlap(effect.overlaps.join(", "))}</p>}
+      {effect.overlaps.length > 0 && <p className="mt-1">{t.overlap(effect.overlaps.map((n) => nameInSentence(n, locale)).join(", "))}</p>}
       <p className="mt-2 text-[12.5px] text-pub-soft">
         {t.source}{" "}
         <a href="https://ahrefs.com" className="underline" rel="noopener noreferrer" target="_blank">
