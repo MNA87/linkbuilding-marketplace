@@ -116,8 +116,8 @@ const nl: PublicDict = {
   },
 };
 
-// De Engelse site heeft (nog) geen blog: die staat er dus niet in, zodat er
-// geen links naar Nederlandse pagina's tussen de Engelse staan.
+// Alleen Engelse adressen, zodat er geen links naar Nederlandse pagina's
+// tussen de Engelse staan (de Engelse blog staat op /en/blog).
 const EN_LOGIN = `${PUBLIC_LINKS.login}?lang=en`;
 const EN_REGISTER = `${PUBLIC_LINKS.register}?lang=en`;
 
@@ -128,6 +128,7 @@ const en: PublicDict = {
     { href: EN_REGISTER, label: "Marketplace" },
     { href: PUBLIC_ROUTES.outsource.en, label: "Outsourcing" },
     { href: PUBLIC_ROUTES.prices.en, label: "Pricing" },
+    { href: PUBLIC_ROUTES.blog.en, label: "Blog" },
     { href: PUBLIC_ROUTES.googleUpdates.en, label: "Google updates" },
     { href: PUBLIC_ROUTES.about.en, label: "About us" },
     { href: PUBLIC_ROUTES.contact.en, label: "Contact" },
@@ -158,6 +159,7 @@ const en: PublicDict = {
         title: "Company",
         links: [
           { href: PUBLIC_ROUTES.about.en, label: "About us" },
+          { href: PUBLIC_ROUTES.blog.en, label: "Blog" },
           { href: PUBLIC_ROUTES.googleUpdates.en, label: "Google updates" },
           { href: PUBLIC_ROUTES.contact.en, label: "Contact" },
         ],

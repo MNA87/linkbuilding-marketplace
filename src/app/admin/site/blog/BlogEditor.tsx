@@ -38,7 +38,7 @@ import { createCategoryAction, deleteCategoryAction, discardPostDraftAction, pub
 // instellingen van het bericht en van het gekozen blok. Elke wijziging wordt
 // na een korte pauze als concept opgeslagen; "Publiceren" zet het live.
 
-type Props = { post: EditorPost; categories: Category[] };
+type Props = { post: EditorPost; categories: Category[]; translationTargets: { id: string; title: string }[] };
 type Img = { url: string; alt: string };
 
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
@@ -74,7 +74,7 @@ const ART = {
   quote: "border-l-4 border-pub-green pl-5 text-[19px] italic leading-[1.6] text-pub-ink",
 };
 
-export default function BlogEditor({ post: initial, categories: initialCats }: Props) {
+export default function BlogEditor({ post: initial, categories: initialCats, translationTargets }: Props) {
   const [post, setPost] = useState<PostInput>(initial.input);
   const [status, setStatus] = useState(initial.status);
   const [hasDraft, setHasDraft] = useState(initial.hasDraft);
@@ -401,7 +401,7 @@ export default function BlogEditor({ post: initial, categories: initialCats }: P
             {busy === "unpublish" ? "Bezig…" : "Offline halen"}
           </button>
         )}
-        <a href={`/blog/${savedSlug}?cms=preview`} target="_blank" rel="noreferrer" className={`${BTN} border border-line bg-white text-ink hover:bg-gray-50`}>
+        <a href={`${post.locale === "en" ? "/en/blog" : "/blog"}/${savedSlug}?cms=preview`} target="_blank" rel="noreferrer" className={`${BTN} border border-line bg-white text-ink hover:bg-gray-50`}>
           <Eye size={15} /> Voorbeeld
         </a>
         <button type="button" onClick={doPublish} disabled={busy !== null || saveState === "saving"} className={`${BTN} bg-[var(--btn-pay-bg)] text-white hover:brightness-95`}>
@@ -563,7 +563,7 @@ export default function BlogEditor({ post: initial, categories: initialCats }: P
                   <div className="mt-3">
                     <label className={LABEL}>Adres</label>
                     <div className="flex items-center gap-1 text-[13px] text-inkSoft">
-                      <span className="shrink-0">publito.nl/blog/</span>
+                      <span className="shrink-0">publito.nl{post.locale === "en" ? "/en" : ""}/blog/</span>
                       <input
                         className={`${INPUT} !py-1.5`}
                         value={post.slug}
@@ -578,6 +578,38 @@ export default function BlogEditor({ post: initial, categories: initialCats }: P
                     <label className={LABEL}>Auteur</label>
                     <input className={INPUT} value={post.authorName} onChange={(e) => update((d) => void (d.authorName = e.target.value))} />
                   </div>
+                  <div className="mt-3">
+                    <label className={LABEL}>Taal</label>
+                    <select
+                      className={INPUT}
+                      value={post.locale}
+                      onChange={(e) =>
+                        update((d) => {
+                          d.locale = e.target.value === "en" ? "en" : "nl";
+                          if (d.locale === "nl") d.translationOfId = null;
+                        })
+                      }
+                    >
+                      <option value="nl">Nederlands (publito.nl/blog)</option>
+                      <option value="en">Engels (publito.nl/en/blog)</option>
+                    </select>
+                  </div>
+                  {post.locale === "en" && (
+                    <div className="mt-3">
+                      <label className={LABEL}>Vertaling van</label>
+                      <select className={INPUT} value={post.translationOfId ?? ""} onChange={(e) => update((d) => void (d.translationOfId = e.target.value || null))}>
+                        <option value="">Geen (alleen Engels)</option>
+                        {translationTargets
+                          .filter((t) => t.id !== initial.id)
+                          .map((t) => (
+                            <option key={t.id} value={t.id}>
+                              {t.title}
+                            </option>
+                          ))}
+                      </select>
+                      <p className="mt-1 text-[11.5px] text-inkSoft">Dan verwijzen beide versies naar elkaar voor Google.</p>
+                    </div>
+                  )}
                 </Panel>
                 <Panel title="Samenvatting">
                   <textarea className={`${INPUT} min-h-[72px]`} placeholder={autoExcerpt(post.content) || "Korte samenvatting voor het overzicht en Google."} value={post.excerpt} onChange={(e) => update((d) => void (d.excerpt = e.target.value))} />

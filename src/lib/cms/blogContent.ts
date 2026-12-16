@@ -2,6 +2,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { autoExcerpt, blockSchema, postInputSchema, readingMinutes, slugify, type Block, type PostInput } from "./blog";
 import { mediaUrl } from "./media";
+import type { Locale } from "@/lib/i18n/locale";
 
 // Blogberichten en categorieën: lezen voor de publieke site, en het beheer
 // (concept, publiceren, verwijderen) voor Admin → Publieke site → Blog.
@@ -11,6 +12,7 @@ export type Category = { id: string; slug: string; name: string; position: numbe
 export type PostSummary = {
   id: string;
   slug: string;
+  locale: Locale;
   status: "published" | "draft";
   title: string;
   excerpt: string;
@@ -31,6 +33,7 @@ export type PostFull = PostSummary & {
   focusKeyword: string;
   featuredImageId: string | null;
   featuredImageMobileId: string | null;
+  translationOfId: string | null;
 };
 
 const parseBlocks = (v: unknown): Block[] => {
@@ -63,6 +66,8 @@ function editable(row: Row, useDraft: boolean): PostInput {
     categories: row.categories,
     featuredImageId: row.featuredImageId,
     featuredImageMobileId: row.featuredImageMobileId,
+    locale: row.locale === "en" ? "en" : "nl",
+    translationOfId: row.translationOfId,
     seoTitle: row.seoTitle,
     seoDescription: row.seoDescription,
     focusKeyword: row.focusKeyword,
@@ -78,6 +83,7 @@ function toFull(row: Row, input: PostInput, cats: Map<string, Category>, images:
   return {
     id: row.id,
     slug: input.slug,
+    locale: input.locale,
     status: row.status === "published" ? "published" : "draft",
     title: input.title,
     excerpt: input.excerpt || autoExcerpt(input.content),
@@ -94,6 +100,7 @@ function toFull(row: Row, input: PostInput, cats: Map<string, Category>, images:
     focusKeyword: input.focusKeyword,
     featuredImageId: input.featuredImageId,
     featuredImageMobileId: input.featuredImageMobileId,
+    translationOfId: input.translationOfId,
   };
 }
 
@@ -104,10 +111,10 @@ export async function listCategories(): Promise<Category[]> {
 }
 
 /** Gepubliceerde berichten, nieuwste eerst. Een databasefout geeft een lege lijst. */
-export async function listPublishedPosts(category?: string): Promise<PostSummary[]> {
+export async function listPublishedPosts(category?: string, locale: Locale = "nl"): Promise<PostSummary[]> {
   try {
     const rows = await prisma.blogPost.findMany({
-      where: { status: "published", publishedAt: { lte: new Date() }, ...(category ? { categories: { has: category } } : {}) },
+      where: { status: "published", locale, publishedAt: { lte: new Date() }, ...(category ? { categories: { has: category } } : {}) },
       orderBy: { publishedAt: "desc" },
       take: 60,
     });
@@ -119,12 +126,14 @@ export async function listPublishedPosts(category?: string): Promise<PostSummary
   }
 }
 
-export async function getPublishedPost(slug: string, preview = false): Promise<PostFull | null> {
+export async function getPublishedPost(slug: string, preview = false, locale: Locale = "nl"): Promise<PostFull | null> {
   try {
     const row = await prisma.blogPost.findUnique({ where: { slug } });
     if (!row) return null;
     if (!preview && (row.status !== "published" || (row.publishedAt && row.publishedAt > new Date()))) return null;
     const input = editable(row, preview);
+    // Een bericht staat alleen onder het adres van zijn eigen taal.
+    if (input.locale !== locale) return null;
     const [cats, images] = await Promise.all([categoriesBySlug(), imagesById([input.featuredImageId, input.featuredImageMobileId, ...input.content.map((b) => (b.type === "image" ? b.mediaId : null))])]);
     return toFull(row, input, cats, images);
   } catch (err) {
@@ -138,9 +147,35 @@ export async function imagesForBlocks(blocks: Block[]) {
   return imagesById(blocks.map((b) => (b.type === "image" ? b.mediaId : null)));
 }
 
-export async function relatedPosts(slug: string, take = 3): Promise<PostSummary[]> {
-  const all = await listPublishedPosts();
+export async function relatedPosts(slug: string, take = 3, locale: Locale = "nl"): Promise<PostSummary[]> {
+  const all = await listPublishedPosts(undefined, locale);
   return all.filter((p) => p.slug !== slug).slice(0, take);
+}
+
+/**
+ * Het adres (slug) van dit bericht in de andere taal, als die vertaling
+ * gepubliceerd is: een Engels bericht wijst met translationOfId naar het
+ * Nederlandse origineel. Voor hreflang en de sitemap.
+ */
+export async function translationSlugs(post: { id: string; locale: Locale; translationOfId: string | null }): Promise<Partial<Record<Locale, string>>> {
+  try {
+    const now = new Date();
+    const other =
+      post.locale === "en"
+        ? post.translationOfId
+          ? await prisma.blogPost.findFirst({ where: { id: post.translationOfId, locale: "nl", status: "published", publishedAt: { lte: now } }, select: { slug: true } })
+          : null
+        : await prisma.blogPost.findFirst({ where: { translationOfId: post.id, locale: "en", status: "published", publishedAt: { lte: now } }, select: { slug: true } });
+    return other ? { [post.locale === "en" ? "nl" : "en"]: other.slug } : {};
+  } catch {
+    return {};
+  }
+}
+
+/** Nederlandse berichten om een Engelse vertaling aan te koppelen (editor). */
+export async function listTranslationTargets(): Promise<{ id: string; title: string }[]> {
+  const rows = await prisma.blogPost.findMany({ where: { locale: "nl" }, select: { id: true, title: true }, orderBy: { updatedAt: "desc" }, take: 200 });
+  return rows.map((r) => ({ id: r.id, title: r.title || "(zonder titel)" }));
 }
 
 // ---------------------------------------------------------------- beheer
@@ -195,6 +230,11 @@ export async function createPost(by: string): Promise<string> {
 
 const json = (v: unknown): Prisma.InputJsonValue => v as Prisma.InputJsonValue;
 
+/** Alleen een Engels bericht kan een vertaling zijn, en niet van zichzelf. */
+function withValidTranslation(id: string, input: PostInput): PostInput {
+  return { ...input, translationOfId: input.locale === "en" && input.translationOfId && input.translationOfId !== id ? input.translationOfId : null };
+}
+
 /**
  * Concept opslaan. Een nog nooit gepubliceerd bericht schrijven we direct in
  * de kolommen (er is niets om te beschermen); een gepubliceerd bericht krijgt
@@ -203,6 +243,7 @@ const json = (v: unknown): Prisma.InputJsonValue => v as Prisma.InputJsonValue;
 export async function savePostDraft(id: string, input: PostInput, by: string): Promise<{ slug: string }> {
   const row = await prisma.blogPost.findUnique({ where: { id }, select: { status: true } });
   if (!row) throw new Error("Bericht bestaat niet.");
+  input = withValidTranslation(id, input);
   const slug = await uniqueSlug(input.slug || input.title || "bericht", id);
   const data = { ...input, slug, content: json(input.content), publishedAt: input.publishedAt ? new Date(input.publishedAt) : null };
   if (row.status === "published") {
@@ -214,6 +255,7 @@ export async function savePostDraft(id: string, input: PostInput, by: string): P
 }
 
 export async function publishPost(id: string, input: PostInput, by: string): Promise<{ slug: string }> {
+  input = withValidTranslation(id, input);
   const slug = await uniqueSlug(input.slug || input.title || "bericht", id);
   const publishedAt = input.publishedAt ? new Date(input.publishedAt) : new Date();
   await prisma.blogPost.update({

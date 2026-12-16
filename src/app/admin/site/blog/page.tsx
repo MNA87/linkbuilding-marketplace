@@ -89,13 +89,16 @@ export default async function BlogAdminPage({ searchParams }: { searchParams: Pr
                       {p.title || <span className="text-inkSoft">(zonder titel)</span>}
                     </Link>
                     {p.hasDraft && <span className="ml-2 text-xs text-amber-700">· niet-gepubliceerde wijzigingen</span>}
-                    <div className="mt-0.5 text-xs text-inkSoft">publito.nl/blog/{p.slug}</div>
+                    <div className="mt-0.5 text-xs text-inkSoft">
+                      {p.locale === "en" && <span className="mr-1.5 rounded bg-gray-100 px-1.5 py-0.5 font-semibold text-gray-700">EN</span>}
+                      publito.nl{p.locale === "en" ? "/en" : ""}/blog/{p.slug}
+                    </div>
                     <div className="mt-1.5 flex gap-2 text-xs text-inkSoft opacity-0 transition-opacity group-hover:opacity-100">
                       <Link href={`/admin/site/blog/${p.id}`} className="text-[var(--btn-pay-bg)] hover:underline">
                         Bewerken
                       </Link>
                       <span>|</span>
-                      <a href={`/blog/${p.slug}?cms=preview`} target="_blank" rel="noreferrer" className="text-[var(--btn-pay-bg)] hover:underline">
+                      <a href={`${p.locale === "en" ? "/en/blog" : "/blog"}/${p.slug}?cms=preview`} target="_blank" rel="noreferrer" className="text-[var(--btn-pay-bg)] hover:underline">
                         Bekijken
                       </a>
                       <span>|</span>

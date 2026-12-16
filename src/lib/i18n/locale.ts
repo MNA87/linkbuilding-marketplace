@@ -27,7 +27,7 @@ export const PUBLIC_ROUTES = {
   outsource: { nl: "/uitbesteden", en: "/en/outsourcing" },
   about: { nl: "/over-ons", en: "/en/about-us" },
   contact: { nl: "/contact", en: "/en/contact" },
-  blog: { nl: "/blog", en: null },
+  blog: { nl: "/blog", en: "/en/blog" },
   googleUpdates: { nl: "/google-updates", en: "/en/google-updates" },
   privacy: { nl: "/privacy", en: "/en/privacy" },
   terms: { nl: "/voorwaarden", en: "/en/terms" },
@@ -61,8 +61,8 @@ export function localeFromPath(pathname: string): Locale {
 
 /**
  * Het adres van dezelfde pagina in de andere taal. Een pagina die (nog) niet
- * in die taal bestaat (zoals de blog in het Engels), gaat naar de homepage van
- * die taal.
+ * in die taal bestaat, gaat naar de homepage van die taal; een blogbericht
+ * naar het blogoverzicht (niet elk bericht heeft een vertaling).
  */
 export function switchLocalePath(pathname: string, target: Locale): string {
   const clean = pathname.replace(/\/+$/, "") || "/";
@@ -73,6 +73,8 @@ export function switchLocalePath(pathname: string, target: Locale): string {
   // het overzicht in de andere taal (de adressen per update verschillen).
   const gu = PUBLIC_ROUTES.googleUpdates;
   if (clean.startsWith(`${gu.nl}/`) || clean.startsWith(`${gu.en}/`)) return gu[target];
+  const blog = PUBLIC_ROUTES.blog;
+  if (clean.startsWith(`${blog.nl}/`) || clean.startsWith(`${blog.en}/`)) return blog[target];
   return PUBLIC_ROUTES.home[target];
 }
 

@@ -57,14 +57,17 @@ export async function buildLlmsTxt(prisma: PrismaClient): Promise<string> {
   const posts = await prisma.blogPost
     .findMany({
       where: { status: "published", publishedAt: { lte: new Date() } },
-      select: { slug: true, title: true, seoTitle: true, excerpt: true, seoDescription: true },
+      select: { slug: true, locale: true, title: true, seoTitle: true, excerpt: true, seoDescription: true },
       orderBy: { publishedAt: "desc" },
     })
     .catch(() => []);
-  const blog = posts.map((p) => ({
+  // Nederlandse berichten onder "Blog", Engelse bij de Engelse pagina's.
+  const entry = (p: (typeof posts)[number]) => ({
     title: p.seoTitle || p.title,
-    url: absoluteUrl(`/blog/${p.slug}`),
+    url: absoluteUrl(`${PUBLIC_ROUTES.blog[p.locale === "en" ? "en" : "nl"]}/${p.slug}`),
     description: p.seoDescription || p.excerpt,
-  }));
+  });
+  const blog = posts.filter((p) => p.locale !== "en").map(entry);
+  if (await isPagePublished("blog", "en")) english.push(...posts.filter((p) => p.locale === "en").map(entry));
   return formatLlmsTxt({ summary: summary || "Linkbuilding via een marktplaats met gecontroleerde Nederlandse websites.", pages, english, blog });
 }

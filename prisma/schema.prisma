@@ -1021,6 +1021,11 @@ model BlogPost {
   featuredImageId String?
   // Optionele staande versie voor telefoons (bv. een grafiek); leeg = de gewone.
   featuredImageMobileId String?
+  // Taal van het bericht: "nl" (publito.nl/blog/…) of "en" (/en/blog/…).
+  locale          String    @default("nl")
+  // Bij een Engels bericht: het Nederlandse bericht waarvan het de vertaling
+  // is (id). Zo krijgen beide pagina's hreflang naar elkaar.
+  translationOfId String?
   seoTitle        String    @default("")
   seoDescription  String    @default("")
   focusKeyword    String    @default("")
@@ -1032,6 +1037,7 @@ model BlogPost {
   updatedBy       String?
 
   @@index([status, publishedAt])
+  @@index([translationOfId])
 }
 
 // Google's ranking-updates (core, spam, reviews, …) voor de publieke pagina

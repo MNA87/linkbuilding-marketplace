@@ -21,9 +21,11 @@ describe("switchLocalePath", () => {
     expect(switchLocalePath("/en", "nl")).toBe("/");
     expect(switchLocalePath("/voorwaarden/", "en")).toBe("/en/terms");
   });
-  it("sends pages without a translation to the homepage", () => {
-    expect(switchLocalePath("/blog", "en")).toBe("/en");
-    expect(switchLocalePath("/blog/een-bericht", "en")).toBe("/en");
+  it("sends a blog post to the blog overview of the other language", () => {
+    expect(switchLocalePath("/blog", "en")).toBe("/en/blog");
+    expect(switchLocalePath("/blog/een-bericht", "en")).toBe("/en/blog");
+    expect(switchLocalePath("/en/blog/a-post", "nl")).toBe("/blog");
+    expect(switchLocalePath("/bestaat-niet", "en")).toBe("/en");
   });
 });
 
@@ -42,7 +44,8 @@ describe("alternatesFor", () => {
   it("leaves out a language that is offline, and hreflang altogether when one language is left", () => {
     expect(alternatesFor("prices", "nl", { en: false })).toEqual({ canonical: "https://publito.nl/prijzen" });
   });
-  it("has no hreflang for the Dutch-only blog", () => {
-    expect(alternatesFor("blog", "nl")).toEqual({ canonical: "https://publito.nl/blog" });
+  it("has no hreflang for the blog while the English blog is offline", () => {
+    expect(alternatesFor("blog", "nl", { en: false })).toEqual({ canonical: "https://publito.nl/blog" });
+    expect(alternatesFor("blog", "en").canonical).toBe("https://publito.nl/en/blog");
   });
 });

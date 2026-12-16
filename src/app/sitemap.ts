@@ -11,7 +11,8 @@ export const dynamic = "force-dynamic";
 
 // De sitemap van publito.nl: elke publieke pagina in elke taal waarin ze
 // online staat, met de andere taal als alternatief (hreflang), plus alle
-// gepubliceerde blogberichten (alleen Nederlands). Altijd absolute URL's op
+// gepubliceerde blogberichten (Nederlands op /blog, Engels op /en/blog, met
+// hreflang tussen een vertaling en haar origineel). Altijd absolute URL's op
 // publito.nl, ook als de sitemap via mijn.publito.nl wordt opgevraagd.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entries: MetadataRoute.Sitemap = [];
@@ -35,15 +36,26 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   }
 
+  type PostRow = { id: string; slug: string; locale: string; translationOfId: string | null; updatedAt: Date };
   const posts = await prisma.blogPost
     .findMany({
       where: { status: "published", publishedAt: { lte: new Date() } },
-      select: { slug: true, updatedAt: true },
+      select: { id: true, slug: true, locale: true, translationOfId: true, updatedAt: true },
       orderBy: { publishedAt: "desc" },
     })
-    .catch(() => [] as { slug: string; updatedAt: Date }[]);
+    .catch(() => [] as PostRow[]);
+  const blogLive: Record<Locale, boolean> = { nl: await isPagePublished("blog", "nl"), en: await isPagePublished("blog", "en") };
+  const postUrl = (p: PostRow) => absoluteUrl(`${PUBLIC_ROUTES.blog[p.locale === "en" ? "en" : "nl"]}/${p.slug}`);
+  const nlById = new Map(posts.filter((p) => p.locale !== "en").map((p) => [p.id, p]));
+  const enByOriginal = new Map(posts.filter((p) => p.locale === "en" && p.translationOfId).map((p) => [p.translationOfId!, p]));
   for (const p of posts) {
-    entries.push({ url: absoluteUrl(`/blog/${p.slug}`), lastModified: p.updatedAt, changeFrequency: "monthly", priority: 0.6 });
+    const en = p.locale === "en";
+    // Een Engels bericht alleen zolang de Engelse blog online staat.
+    if (en && !blogLive.en) continue;
+    const nl = en ? (p.translationOfId ? nlById.get(p.translationOfId) : undefined) : p;
+    const enPost = en ? p : enByOriginal.get(p.id);
+    const languages = nl && enPost && blogLive.en ? { nl: postUrl(nl), en: postUrl(enPost), "x-default": postUrl(nl) } : undefined;
+    entries.push({ url: postUrl(p), lastModified: p.updatedAt, changeFrequency: "monthly", priority: 0.6, ...(languages ? { alternates: { languages } } : {}) });
   }
 
   // Een pagina per Google-update (alleen recente of toegelichte, zie
