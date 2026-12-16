@@ -11,6 +11,11 @@ export const PROVIDERS = {
     envVar: "SEOMETRICS_API_KEY",
     what: "Trust Flow en Citation Flow (Majestic), Domain Authority en spamscore (Moz)",
   },
+  enormail: {
+    label: "Enormail",
+    envVar: "ENORMAIL_API_KEY",
+    what: "Nieuwsbrief: bevestigde aanmeldingen voor de Google-update-mail en afmeldingen in beide richtingen (lijst kiezen in Admin → Google-updates)",
+  },
 } as const;
 
 export type Provider = keyof typeof PROVIDERS;
@@ -106,6 +111,11 @@ export async function testConnection(provider: Provider): Promise<{ ok: boolean;
         message: `Verbinding werkt · ${nl(Math.max(0, limit - used))} van ${nl(limit)} units over deze maand`,
       };
     }
+    if (provider === "enormail") {
+      const { fetchLists } = await import("@/lib/enormail");
+      const lists = await fetchLists(key);
+      return { ok: true, message: `Verbinding werkt · ${lists.length} ${lists.length === 1 ? "lijst" : "lijsten"} gevonden` };
+    }
     const res = await fetch(`https://www.seometricschecker.com/api/balance.php?key=${encodeURIComponent(key)}`, {
       signal: AbortSignal.timeout(15_000),
     });
@@ -117,7 +127,8 @@ export async function testConnection(provider: Provider): Promise<{ ok: boolean;
       return { ok: false, message: "SEO Metrics Checker weigert deze sleutel." };
     }
     return { ok: true, message: `Verbinding werkt · ${nl(credits)} credits over` };
-  } catch {
+  } catch (e) {
+    if (e instanceof Error && e.name === "EnormailError") return { ok: false, message: e.message };
     return { ok: false, message: "Geen verbinding. Probeer het zo nog eens." };
   }
 }

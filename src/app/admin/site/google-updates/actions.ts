@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { refreshPanel } from "@/lib/updatePanel";
+import { enormailKey, fetchLists, syncEnormail } from "@/lib/enormail";
 
 // Admin → Publieke site → Google-updates.
 
@@ -68,4 +69,35 @@ export async function setUnitLimitAction(formData: FormData): Promise<void> {
   if (!Number.isFinite(n) || n < 0 || n > 200000) return;
   await prisma.siteSettings.upsert({ where: { id: 1 }, create: { id: 1, panelUnitLimit: n }, update: { panelUnitLimit: n } });
   refresh();
+}
+
+/** Enormail: de lijst kiezen waar bevestigde aanmeldingen heen gaan. */
+export async function setEnormailListAction(formData: FormData): Promise<void> {
+  if (!(await isAdmin())) return;
+  const id = String(formData.get("listId") ?? "");
+  let list = { id: "", title: "" };
+  if (id) {
+    const key = await enormailKey();
+    if (!key) return;
+    const lists = await fetchLists(key).catch(() => []);
+    const found = lists.find((l) => l.id === id);
+    if (!found) return;
+    list = found;
+  }
+  await prisma.siteSettings.upsert({
+    where: { id: 1 },
+    create: { id: 1, enormailListId: list.id, enormailListName: list.title, enormailError: "" },
+    update: { enormailListId: list.id, enormailListName: list.title, enormailError: "" },
+  });
+  // Andere lijst: iedereen opnieuw doorgeven; daarna meteen een ronde.
+  await prisma.updateSubscriber.updateMany({ where: { enormailAt: { not: null } }, data: { enormailAt: null } });
+  if (list.id) await syncEnormail().catch((err) => console.error("Enormail: synchroniseren mislukt", err));
+  revalidatePath("/admin/site/google-updates");
+}
+
+/** Enormail nu bijwerken (anders elk uur vanzelf). */
+export async function syncEnormailAction(): Promise<void> {
+  if (!(await isAdmin())) return;
+  await syncEnormail().catch((err) => console.error("Enormail: synchroniseren mislukt", err));
+  revalidatePath("/admin/site/google-updates");
 }

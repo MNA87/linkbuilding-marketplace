@@ -197,6 +197,17 @@ export async function runScheduledJobs(): Promise<void> {
   } catch (err) {
     await jobFailed("Google-updates ophalen", err);
   }
+  // Vóór het mailen: wie zich in Enormail afmeldde, krijgt dan ook geen
+  // update-mail meer.
+  try {
+    const { syncEnormail } = await import("@/lib/enormail");
+    const r = await syncEnormail();
+    if (r && r.added + r.removed + r.stopped > 0)
+      console.log(`scheduled jobs: Enormail +${r.added} op de lijst, ${r.removed} afgemeld, ${r.stopped} gestopt vanuit Enormail`);
+    if (r) await jobOk("Enormail bijwerken");
+  } catch (err) {
+    await jobFailed("Enormail bijwerken", err);
+  }
   try {
     const { notifySubscribers } = await import("@/lib/updateSubscribers");
     const sent = await notifySubscribers();

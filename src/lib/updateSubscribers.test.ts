@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 vi.mock("@/lib/email", () => ({ sendUpdateNewEmail: vi.fn(), sendUpdateSubscribeConfirmEmail: vi.fn(), mailDate: vi.fn() }));
 vi.mock("@/lib/cms/content", () => ({ getPublicPage: vi.fn() }));
+vi.mock("@/lib/enormail", () => ({ pushSubscriber: vi.fn() }));
 
 import { CONFIRM_PATH, firstParagraph, newToken, shouldNotify, UNSUBSCRIBE_PATH } from "./updateSubscribers";
 

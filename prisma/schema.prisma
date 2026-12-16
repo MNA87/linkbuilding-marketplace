@@ -265,6 +265,13 @@ model SiteSettings {
   // Laatste weigering van Ahrefs bij het panel (bv. geen rechten), voor
   // Admin; leeg zodra het ophalen weer lukt.
   panelError      String @default("")
+  // Enormail (nieuwsbrief): de lijst waar bevestigde abonnees van de
+  // Google-update-mail heen gaan (src/lib/enormail.ts), de laatste
+  // synchronisatie en de laatste fout (leeg = goed).
+  enormailListId   String    @default("")
+  enormailListName String    @default("")
+  enormailSyncedAt DateTime?
+  enormailError    String    @default("")
 }
 
 // An admin-edited override for one of the system's outgoing emails (see
@@ -1064,6 +1071,9 @@ model UpdateSubscriber {
   confirmedAt    DateTime?
   unsubscribedAt DateTime?
   confirmMailAt  DateTime?
+  // Staat (ook) op de Enormail-lijst sinds dit moment; null = nog niet of
+  // niet meer (afgemeld), zie src/lib/enormail.ts.
+  enormailAt     DateTime?
   createdAt      DateTime  @default(now())
 }
 

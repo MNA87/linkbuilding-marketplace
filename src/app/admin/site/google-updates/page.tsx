@@ -3,7 +3,17 @@ import { prisma } from "@/lib/prisma";
 import { displayName, durationDays } from "@/lib/googleUpdates";
 import { panelStatus, unitBudget, updateEffects, type UpdateEffect } from "@/lib/updatePanel";
 import { subscriberCounts } from "@/lib/updateSubscribers";
-import { refreshPanelAction, saveUpdateAction, setEffectPublicAction, setSitesPublicAction, setUnitLimitAction } from "./actions";
+import { enormailStatus, fetchLists, type EnormailList } from "@/lib/enormail";
+import { getApiKey } from "@/lib/apiCredentials";
+import {
+  refreshPanelAction,
+  saveUpdateAction,
+  setEffectPublicAction,
+  setEnormailListAction,
+  setSitesPublicAction,
+  setUnitLimitAction,
+  syncEnormailAction,
+} from "./actions";
 
 export const metadata: Metadata = { title: "Google-updates" };
 
@@ -74,6 +84,13 @@ export default async function GoogleUpdatesAdminPage() {
     unitBudget().catch(() => ({ period: "", limit: 40000, used: 0 })),
     subscriberCounts().catch(() => ({ confirmed: 0, waiting: 0 })),
   ]);
+  const enormail = await enormailStatus().catch(() => null);
+  let lists: EnormailList[] = [];
+  let listsError = "";
+  if (enormail?.hasKey) {
+    const key = await getApiKey("enormail");
+    lists = key ? await fetchLists(key).catch((e: unknown) => ((listsError = e instanceof Error ? e.message : "Fout"), [])) : [];
+  }
   const effects = await updateEffects(updates);
   const isPublic = Boolean(settings?.updateEffectPublic);
   const sitesPublic = Boolean(settings?.updateSitesPublic);
@@ -102,6 +119,59 @@ export default async function GoogleUpdatesAdminPage() {
           Elk uur, na het ophalen bij Google: start er een nieuwe update, dan krijgen de bevestigde aanmeldingen een mail (Admin → E-mails →
           &quot;Google-updates: nieuwe update gestart&quot;). Een verborgen update wordt niet gemaild.
         </p>
+      </section>
+
+      <section className="mt-4 rounded-lg border border-line bg-surface p-4">
+        <h2 className="text-base font-semibold text-ink">Enormail (nieuwsbrief)</h2>
+        <p className="mt-1 text-xs text-inkSoft">
+          Bevestigde aanmeldingen gaan naar je Enormail-lijst. Afmelden werkt in beide richtingen: via Publito meteen, via Enormail (afmelding
+          of bounce) binnen een uur, vóór er een update-mail uitgaat.
+        </p>
+        {!enormail?.hasKey ? (
+          <p className="mt-2 text-sm text-ink">
+            Nog geen API-sleutel. Maak er een in Enormail (Account → API) en zet hem in{" "}
+            <a href="/admin/settings?tab=koppelingen" className="font-medium text-brand underline">
+              Instellingen → Koppelingen → Enormail
+            </a>
+            .
+          </p>
+        ) : (
+          <>
+            {listsError && <p className="mt-2 rounded-md bg-red-50 p-2 text-sm text-red-800">{listsError}</p>}
+            <form action={setEnormailListAction} className="mt-2 flex flex-wrap items-center gap-2">
+              <label htmlFor="enormail-list" className="text-sm text-ink">
+                Lijst
+              </label>
+              <select
+                id="enormail-list"
+                name="listId"
+                defaultValue={enormail.listId}
+                className="min-w-0 rounded-md border border-line bg-surface px-2 py-1.5 text-sm"
+              >
+                <option value="">Geen (niet koppelen)</option>
+                {lists.map((l) => (
+                  <option key={l.id} value={l.id}>
+                    {l.title || l.id}
+                  </option>
+                ))}
+              </select>
+              <button className="rounded-md border border-line bg-surface px-3 py-1.5 text-sm font-medium text-ink hover:bg-gray-50">Opslaan</button>
+            </form>
+            {enormail.listId && (
+              <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-ink">
+                <span>
+                  Gekoppeld aan <strong>{enormail.listName || enormail.listId}</strong> · {enormail.synced} op de lijst
+                  {enormail.waiting > 0 && <> · {enormail.waiting} nog door te geven</>}
+                  {enormail.syncedAt && <> · laatst bijgewerkt {enormail.syncedAt.toLocaleString("nl-NL", { timeZone: "Europe/Amsterdam" })}</>}
+                </span>
+                <form action={syncEnormailAction}>
+                  <button className="rounded-md border border-line bg-surface px-3 py-1.5 text-sm font-medium text-ink hover:bg-gray-50">Nu bijwerken</button>
+                </form>
+              </div>
+            )}
+            {enormail.error && <p className="mt-2 rounded-md bg-amber-50 p-2 text-sm text-amber-900">{enormail.error}</p>}
+          </>
+        )}
       </section>
 
       <section className="mt-4 rounded-lg border border-line bg-surface p-4">

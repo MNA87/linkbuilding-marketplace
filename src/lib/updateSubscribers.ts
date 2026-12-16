@@ -4,6 +4,7 @@ import { sendUpdateNewEmail, sendUpdateSubscribeConfirmEmail, mailDate } from "@
 import { displayName, nameInSentence, UPDATE_KINDS, updateSlug, type UpdateKind } from "@/lib/googleUpdates";
 import { getPublicPage } from "@/lib/cms/content";
 import { SITE_URL, type Locale } from "@/lib/i18n/locale";
+import { pushSubscriber } from "@/lib/enormail";
 
 // "Mail me bij een nieuwe Google-update" (publito.nl/google-updates).
 //
@@ -47,7 +48,10 @@ export async function subscribe(emailInput: string, locale: Locale): Promise<voi
 export async function confirmSubscription(token: string): Promise<boolean> {
   const sub = token ? await prisma.updateSubscriber.findUnique({ where: { token } }).catch(() => null) : null;
   if (!sub || sub.unsubscribedAt) return false;
-  if (!sub.confirmedAt) await prisma.updateSubscriber.update({ where: { id: sub.id }, data: { confirmedAt: new Date() } });
+  if (!sub.confirmedAt) {
+    await prisma.updateSubscriber.update({ where: { id: sub.id }, data: { confirmedAt: new Date() } });
+    void pushSubscriber(sub.id); // niet wachten: de ronde van het uur vangt een mislukte poging op
+  }
   return true;
 }
 
@@ -55,7 +59,10 @@ export async function confirmSubscription(token: string): Promise<boolean> {
 export async function unsubscribe(token: string): Promise<boolean> {
   const sub = token ? await prisma.updateSubscriber.findUnique({ where: { token } }).catch(() => null) : null;
   if (!sub) return false;
-  if (!sub.unsubscribedAt) await prisma.updateSubscriber.update({ where: { id: sub.id }, data: { unsubscribedAt: new Date() } });
+  if (!sub.unsubscribedAt) {
+    await prisma.updateSubscriber.update({ where: { id: sub.id }, data: { unsubscribedAt: new Date() } });
+    void pushSubscriber(sub.id); // niet wachten: de ronde van het uur vangt een mislukte poging op
+  }
   return true;
 }
 

@@ -116,6 +116,16 @@ wat jij kiest. Afgeronde punten mogen hieruit (of naar "Gedaan").
 
 ## Gedaan (recent)
 
+- **Google-update-mail: één klik bevestigt, Enormail gekoppeld (16 dec).**
+  De link in de bevestigings- of afmeldmail doet het meteen (in de browser,
+  zodat virusscanners die links openen niets bevestigen); geen tweede knop
+  meer. Enormail: sleutel in Instellingen → Koppelingen → Enormail, lijst
+  kiezen in Admin → Google-updates. Bevestigd → op de Enormail-lijst;
+  afgemeld via Publito → meteen ook in Enormail; afgemeld of bounce in
+  Enormail → elk uur (vóór het mailen) ook bij Publito gestopt
+  (`src/lib/enormail.ts`). Nog te doen door de eigenaar: sleutel en lijst
+  instellen.
+
 - **Google-updates beter vindbaar (16 dec).** In het hoofdmenu (NL en EN);
   op het overzicht is de naam van elke update direct een link naar zijn
   pagina, en de melding bovenaan (Nu bezig / Aangekondigd / Rustig) heeft
