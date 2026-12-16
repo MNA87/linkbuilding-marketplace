@@ -98,12 +98,11 @@ wat jij kiest. Afgeronde punten mogen hieruit (of naar "Gedaan").
   winnen bezoekers met kennis en tools, niet met de marktplaats zelf
   (Ahrefs, dec: rankingmasters ~7.300/mnd, roxtar ~6.300, backlink.nl ~430).
 
-- [ ] **Google-updates: vervolg.** (1) Knop "Mail me bij een nieuwe update"
-  (aanmelden met bevestigingsmail, afmeldlink; de uurlijkse sync geeft de
-  nieuwe updates al terug); (2) een eigen pagina per update
-  (/google-updates/<update>) met uitleg, effect en stappenplan; de
-  nieuwsronde levert bij een nieuwe update een concepttekst; (3) "Nu
-  bezig"-balk ook op de homepage en de blog; (4) Ahrefs vragen of afgeleide
+- [ ] **Google-updates: vervolg.** (1) Privacyverklaring: de mail bij een
+  nieuwe update vermelden (wat we bewaren: e-mailadres en taal; afmelden);
+  (2) de nieuwsronde levert bij een nieuwe update een concepttekst voor de
+  eigen uitleg (Admin → Google-updates); (3) "Nu bezig"-balk ook op de
+  homepage en de blog; (4) Ahrefs vragen of afgeleide
   groepscijfers publiek mogen (dan in Admin "publiek tonen" aan); (5) ±15
   kleinere niche-sites aan het panel toevoegen (kleine sites schommelen
   sterker).
@@ -116,6 +115,23 @@ wat jij kiest. Afgeronde punten mogen hieruit (of naar "Gedaan").
   admins blijven Nederlands.
 
 ## Gedaan (recent)
+
+- **Pagina per Google-update + mail bij een nieuwe update (16 dec, nog niet
+  live).** Elke update (behalve storingen) heeft een eigen pagina:
+  /google-updates/<update> (bv. core-update-december-2026) en
+  /en/google-updates/<update>, met status, uitleg van de soort, eigen uitleg
+  (Admin → Google-updates), effect op het panel (als publiek), stappenplan,
+  vragen en antwoorden (FAQPage), andere updates van die soort en de
+  afsluiter; Article- en BreadcrumbList-gegevens, canonical en hreflang.
+  Alleen updates van de laatste 12 maanden of met een eigen uitleg worden
+  geïndexeerd en staan in de sitemap; oudere staan op noindex. Knop "Mail
+  me" op het overzicht en elke update-pagina: dubbele bevestiging, afmelden
+  met een knop (geen automatische actie, i.v.m. virusscanners), afmeldlink
+  en List-Unsubscribe in elke mail; de uurlijkse sync mailt bevestigde
+  abonnees alleen over updates die < 3 dagen geleden begonnen (nooit een
+  stapel oude). Mails in Admin → E-mails ("Google-updates: …", NL/EN);
+  teksten in het CMS (blokken "Aanmelden" en "Pagina per update"); aantal
+  aanmeldingen in Admin → Google-updates.
 
 - **Google-updates: effect op een panel Nederlandse sites (16 dec, nog niet
   live).** Vast panel van 54 publieke sites in 14 niches + 4 SEO-concurrenten

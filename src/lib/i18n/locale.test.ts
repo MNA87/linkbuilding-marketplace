@@ -15,6 +15,8 @@ describe("switchLocalePath", () => {
   it("maps each page to the same page in the other language", () => {
     expect(switchLocalePath("/prijzen", "en")).toBe("/en/pricing");
     expect(switchLocalePath("/en/pricing", "nl")).toBe("/prijzen");
+    expect(switchLocalePath("/google-updates/core-update-december-2026", "en")).toBe("/en/google-updates");
+    expect(switchLocalePath("/en/google-updates/december-2026-core-update", "nl")).toBe("/google-updates");
     expect(switchLocalePath("/", "en")).toBe("/en");
     expect(switchLocalePath("/en", "nl")).toBe("/");
     expect(switchLocalePath("/voorwaarden/", "en")).toBe("/en/terms");

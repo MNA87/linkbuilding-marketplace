@@ -580,6 +580,25 @@ export const googleUpdatesPage = definePage({
         calmText: "Er is op dit moment geen update bezig. De laatste was de {update}, afgerond op {datum}.",
       }
     ),
+    subscribe: block(
+      "Aanmelden: mail bij een nieuwe update",
+      [
+        text("title", "Kop"),
+        area("text", "Tekst"),
+        text("placeholder", "Voorbeeldtekst in het veld"),
+        text("button", "Knop"),
+        area("note", "Regel onder het veld"),
+        area("done", "Melding na aanmelden"),
+      ],
+      {
+        title: "Als eerste weten wanneer Google een update start?",
+        text: "Je krijgt een korte mail zodra Google een nieuwe update begint, met wat het voor je site betekent. Gemiddeld een paar keer per jaar, verder niets.",
+        placeholder: "jij@bedrijf.nl",
+        button: "Mail me",
+        note: "Je krijgt eerst een mail om je aanmelding te bevestigen. Afmelden kan in elke mail met één klik.",
+        done: "Bijna klaar: we hebben je een mail gestuurd. Klik op de knop in die mail om je aanmelding te bevestigen.",
+      }
+    ),
     list: block("Lijst met updates", [...heading, area("note", "Regel onder de lijst")], {
       eyebrow: "Tijdlijn",
       title: "Elke update, nieuwste eerst.",
@@ -674,6 +693,71 @@ export const googleUpdatesPage = definePage({
         a: "Uit Google's eigen Search Status Dashboard. We kijken elk uur of er een nieuwe update is gestart of afgerond. Google toont daar alleen de laatste twaalf maanden; wij bewaren alles, zodat je hier ook de oudere updates vindt.",
       },
     ]),
+    detail: block(
+      "Pagina per update (/google-updates/<update>)",
+      [
+        text("seoTitle", "SEO-titel", "Tokens: {Update} (met hoofdletter, voor het begin van een zin), {update}."),
+        area("seoDescription", "Meta-omschrijving", "Tokens: {update}, {datum}."),
+        text("back", "Link terug naar het overzicht"),
+        area("running", "Tekst als de update nog loopt", "Tokens: {update}, {datum}, {dagen}."),
+        area("done", "Tekst als de update klaar is", "Tokens: {update}, {datum}, {einde}, {dagen}."),
+        text("meaningTitle", "Kop boven de uitleg", "Tokens: {soort}."),
+        text("noteTitle", "Kop boven de eigen uitleg (als die er is)"),
+        text("stepsTitle", "Kop boven het stappenplan", "Tokens: {update}."),
+        items("steps", "Stappen", "Stap", [text("title", "Titel"), area("text", "Tekst", "Tokens: {update}.")]),
+        text("faqTitle", "Kop boven de vragen", "Tokens: {update}."),
+        items("faq", "Vragen", "Vraag", [text("q", "Vraag"), area("a", "Antwoord")], "Tokens: {update}, {datum}, {einde}, {dagen}, {status}, {duur}."),
+        text("moreTitle", "Kop boven andere updates", "Tokens: {soort}."),
+      ],
+      {
+        seoTitle: "{Update}: wat je moet weten · Publito",
+        seoDescription:
+          "De {update} begon op {datum}. Wat Google veranderde, hoe lang het uitrollen duurt en wat je nu doet als je posities schuiven.",
+        back: "Alle Google-updates",
+        running:
+          "Google rolt de {update} uit, sinds {datum} ({dagen} dagen). Schommelingen in je posities zijn tot het einde van het uitrollen normaal: trek nog geen conclusies.",
+        done: "De {update} liep van {datum} tot {einde} ({dagen} dagen). Het uitrollen is klaar: nu zie je het echte effect.",
+        meaningTitle: "Wat is een {soort}?",
+        noteTitle: "Wat we weten over deze update",
+        stepsTitle: "Wat je nu doet",
+        steps: [
+          {
+            title: "Wacht tot het uitrollen klaar is",
+            text: "Zolang de {update} uitrolt, schuiven posities heen en weer. Pas na het einde zie je het echte effect.",
+          },
+          {
+            title: "Vergelijk vóór en na",
+            text: "Zet in Google Search Console een week na het einde naast een week vóór de start, per pagina en per zoekwoord.",
+          },
+          {
+            title: "Kijk wie er nu boven je staat",
+            text: "Open de zoekresultaten waar je zakte en bekijk wat die pagina's beter doen: actueler, completer, meer eigen ervaring.",
+          },
+          {
+            title: "Verbeter, niet verbouw",
+            text: "Werk de pagina's bij die daalden. Grote, snelle verbouwingen tijdens of vlak na een update helpen zelden.",
+          },
+          {
+            title: "Check je links",
+            text: "Links uit linknetwerken of van sites zonder echte bezoekers kunnen hun waarde verliezen. Links van echte sites met een eigen redactie houden die.",
+          },
+        ],
+        faqTitle: "Vragen over de {update}",
+        faq: [
+          { q: "Wanneer begon de {update}?", a: "Google begon op {datum} met de {update}. {status}" },
+          { q: "Hoe lang duurt de {update}?", a: "{duur}" },
+          {
+            q: "Moet ik iets doen tijdens de {update}?",
+            a: "Meestal niet meteen. Wacht tot het uitrollen klaar is en vergelijk dan je verkeer met de periode ervoor. Snel veel aanpassen tijdens een update helpt zelden.",
+          },
+          {
+            q: "Hoe weet ik of de {update} mijn site raakte?",
+            a: "Vergelijk in Google Search Console de klikken en vertoningen van een week vóór {datum} met een week na het einde, per pagina. Daalt vooral één type pagina, dan weet je waar je moet beginnen.",
+          },
+        ],
+        moreTitle: "Andere updates",
+      }
+    ),
     cta: block("Afsluiter met knop", [text("title", "Kop"), area("text", "Tekst"), link("button", "Knop")], {
       title: "Links die een update overleven.",
       text: "Echte sites met echte bezoekers en een eigen redactie: daar verandert een update weinig aan. Bekijk per site de cijfers en de prijs voordat je bestelt.",

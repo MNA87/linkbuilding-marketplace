@@ -142,4 +142,20 @@ export const EMAIL_TEMPLATES_EN: Record<EmailTemplateKey, { subject: string; bod
 <p>Already paid? Then you can ignore this email. The invoice is attached once more.</p>
 <a class="knop" href="{{invoicesUrl}}">View your invoices</a>`,
   },
+  update_subscribe_confirm: {
+    subject: "Confirm your sign-up for Google updates",
+    bodyHtml: `<h1>One more click</h1>
+<p>You'd like an email from Publito as soon as Google starts a new update to its search results. Confirm your sign-up with the button.</p>
+<a class="knop" href="{{confirmUrl}}">Confirm sign-up</a>
+<p class="klein">Button not working? Copy this link into your browser:<br><a href="{{confirmUrl}}">{{confirmUrl}}</a></p>
+<p class="klein">Didn't sign up? Then you can ignore this email; you won't hear from us.</p>`,
+  },
+  update_new: {
+    subject: "Google has started the {{updateName}}",
+    bodyHtml: `<h1>The {{updateName}} has started</h1>
+<p>On {{startDate}} Google started rolling out the <strong>{{updateName}}</strong>. A rollout usually takes one to three weeks; ranking swings are normal during that time.</p>
+<div class="kader">{{explanation}}</div>
+<a class="knop" href="{{updateUrl}}">What does it mean for your site?</a>
+<p class="klein">You receive this email because you signed up on publito.nl. <a href="{{unsubscribeUrl}}">Unsubscribe</a></p>`,
+  },
 };

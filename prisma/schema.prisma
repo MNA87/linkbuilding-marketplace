@@ -1037,10 +1037,27 @@ model GoogleUpdate {
   noteNl    String?   @db.Text
   noteEn    String?   @db.Text
   hidden    Boolean   @default(false)
+  // Wanneer de abonnees een mail kregen over deze update (null = nog niet).
+  notifiedAt DateTime?
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
 
   @@index([startedAt])
+}
+
+// Wie een mail wil als Google een update start (knop op
+// publito.nl/google-updates; src/lib/updateSubscribers.ts). Dubbele
+// bevestiging: pas na de klik in de bevestigingsmail (confirmedAt) krijgt
+// iemand meldingen. token = voor de links in de mails (bevestigen, afmelden).
+model UpdateSubscriber {
+  id             String    @id @default(cuid())
+  email          String    @unique
+  locale         String    @default("nl")
+  token          String    @unique
+  confirmedAt    DateTime?
+  unsubscribedAt DateTime?
+  confirmMailAt  DateTime?
+  createdAt      DateTime  @default(now())
 }
 
 // Weekcijfers (geschat organisch verkeer uit Google NL, Ahrefs) van een vast

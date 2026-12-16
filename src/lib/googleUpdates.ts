@@ -74,6 +74,40 @@ export function displayName(name: string, locale: Locale): string {
   return clean;
 }
 
+/** Tekst → adresdeel: "Core-update december 2026" → "core-update-december-2026". */
+export function slugify(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+/**
+ * Het adres van de pagina van een update, per taal: Nederlands naar de
+ * Nederlandse naam ("core-update-december-2026"), Engels naar Google's naam
+ * ("december-2026-core-update"). Storingen krijgen geen eigen pagina.
+ */
+export function updateSlug(name: string, kind: UpdateKind, locale: Locale): string | null {
+  if (kind === "issue") return null;
+  return slugify(displayName(name, locale)) || null;
+}
+
+/** Nog zoekwaarde: een update van de afgelopen 12 maanden, of met een eigen uitleg. */
+export function isIndexable(u: { kind: UpdateKind; startedAt: Date; note: string | null }, now = new Date()): boolean {
+  if (u.kind === "issue") return false;
+  return Boolean(u.note?.trim()) || now.getTime() - u.startedAt.getTime() < 365 * 86_400_000;
+}
+
+/**
+ * De naam midden in een zin: Nederlands met een kleine letter ("de
+ * core-update december 2026"), Engels zoals Google hem noemt.
+ */
+export function nameInSentence(name: string, locale: Locale): string {
+  return locale === "nl" && name ? name.charAt(0).toLowerCase() + name.slice(1) : name;
+}
+
 /** Duur van het uitrollen in hele dagen (minstens 1), of null als hij nog bezig is. */
 export function durationDays(startedAt: Date, endedAt: Date | null): number | null {
   if (!endedAt) return null;
@@ -195,11 +229,18 @@ export async function syncGoogleUpdates(fetchImpl: typeof fetch = fetch): Promis
 export type PublicGoogleUpdate = {
   id: string;
   name: string;
+  /** Google's eigen (Engelse) naam. */
+  googleName: string;
   kind: UpdateKind;
   startedAt: Date;
   endedAt: Date | null;
+  updatedAt: Date;
   note: string | null;
   url: string;
+  /** Adres van de eigen pagina in deze taal (null = geen pagina, zoals bij storingen). */
+  slug: string | null;
+  /** Adres van de eigen pagina in de andere taal. */
+  otherSlug: string | null;
 };
 
 /** Alle zichtbare updates, nieuwste eerst. Leeg (geen fout) als de tabel er nog niet is. */
@@ -207,13 +248,20 @@ export async function listGoogleUpdates(locale: Locale): Promise<PublicGoogleUpd
   const rows = await prisma.googleUpdate
     .findMany({ where: { hidden: false }, orderBy: { startedAt: "desc" } })
     .catch(() => []);
-  return rows.map((r) => ({
-    id: r.id,
-    name: displayName(r.name, locale),
-    kind: (UPDATE_KINDS as readonly string[]).includes(r.kind) ? (r.kind as UpdateKind) : "other",
-    startedAt: r.startedAt,
-    endedAt: r.endedAt,
-    note: (locale === "en" ? r.noteEn : r.noteNl) || null,
-    url: `${STATUS_URL}/incidents/${r.id}`,
-  }));
+  return rows.map((r) => {
+    const kind = (UPDATE_KINDS as readonly string[]).includes(r.kind) ? (r.kind as UpdateKind) : "other";
+    return {
+      id: r.id,
+      name: displayName(r.name, locale),
+      googleName: r.name,
+      kind,
+      startedAt: r.startedAt,
+      endedAt: r.endedAt,
+      updatedAt: r.updatedAt,
+      note: (locale === "en" ? r.noteEn : r.noteNl) || null,
+      url: `${STATUS_URL}/incidents/${r.id}`,
+      slug: updateSlug(r.name, kind, locale),
+      otherSlug: updateSlug(r.name, kind, locale === "en" ? "nl" : "en"),
+    };
+  });
 }

@@ -69,6 +69,10 @@ export function switchLocalePath(pathname: string, target: Locale): string {
   for (const route of Object.values(PUBLIC_ROUTES) as Record<Locale, string | null>[]) {
     if (route.nl === clean || route.en === clean) return route[target] ?? PUBLIC_ROUTES.home[target];
   }
+  // Een pagina onder Google-updates (een update, bevestigen, afmelden): naar
+  // het overzicht in de andere taal (de adressen per update verschillen).
+  const gu = PUBLIC_ROUTES.googleUpdates;
+  if (clean.startsWith(`${gu.nl}/`) || clean.startsWith(`${gu.en}/`)) return gu[target];
   return PUBLIC_ROUTES.home[target];
 }
 

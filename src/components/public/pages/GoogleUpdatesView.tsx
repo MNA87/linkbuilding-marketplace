@@ -3,11 +3,13 @@ import { notFound } from "next/navigation";
 import { PUBLIC_ROUTES, type Locale } from "@/lib/i18n/locale";
 import { getPublicPage, isAdminPreview } from "@/lib/cms/content";
 import { fillTokens } from "@/lib/cms/resolve";
-import { durationDays, listGoogleUpdates, STATUS_URL, UPDATE_KINDS, type PublicGoogleUpdate, type UpdateKind } from "@/lib/googleUpdates";
+import { durationDays, listGoogleUpdates, nameInSentence, STATUS_URL, UPDATE_KINDS, type PublicGoogleUpdate, type UpdateKind } from "@/lib/googleUpdates";
 import { ButtonLink, Eyebrow, Faq, Section, SectionTitle } from "@/components/public/ui";
 import { Blocks, asItems, asLink, asStr } from "@/components/public/cms";
 import { prisma } from "@/lib/prisma";
 import { updateEffects, type UpdateEffect } from "@/lib/updatePanel";
+import UpdateSubscribeForm, { type SubscribeTexts } from "@/components/public/UpdateSubscribeForm";
+import UpdateEffectBox, { effectPct } from "@/components/public/UpdateEffectBox";
 
 // publito.nl/google-updates: alle Google-updates op een rij, met een melding
 // als er nu een update uitrolt. Teksten uit het CMS (pages.ts / pages.en.ts);
@@ -25,13 +27,9 @@ const UI: Record<
     day: string;
     days: string;
     atGoogle: string;
+    readMore: (name: string) => string;
     meaning: string;
     count: (n: number) => string;
-    effectTitle: (n: number) => string;
-    effectLine: (e: UpdateEffect, pct: (x: number) => string) => string;
-    effectNiches: (best: string, worst: string) => string;
-    effectOverlap: (names: string) => string;
-    effectSource: string;
     median: string;
   }
 > = {
@@ -45,14 +43,8 @@ const UI: Record<
     days: "dagen",
     atGoogle: "Bekijk bij Google",
     meaning: "Wat betekent dit?",
+    readMore: (name) => `Alles over de ${name}`,
     count: (n) => (n === 1 ? "1 update" : `${n} updates`),
-    effectTitle: (n) => `Effect op ${n} Nederlandse sites`,
-    effectLine: (e, pct) =>
-      `${e.down} daalden, ${e.up} stegen en ${e.flat} bleven gelijk (binnen 5%). De middelste site: ${pct(e.median)}.`,
-    effectNiches: (best, worst) => `Beste niche: ${best}. Zwakste niche: ${worst}.`,
-    effectOverlap: (names) => `Let op: in dezelfde periode liep ook de ${names}, dus niet alles komt door deze update.`,
-    effectSource:
-      "Gemeten: de week vóór de start tegenover de eerste week na het einde, bij een vast panel Nederlandse sites in verschillende niches. Data: Ahrefs (geschat verkeer uit Google NL).",
     median: "mediaan",
   },
   en: {
@@ -65,34 +57,12 @@ const UI: Record<
     days: "days",
     atGoogle: "View at Google",
     meaning: "What does this mean?",
+    readMore: (name) => `All about the ${name}`,
     count: (n) => (n === 1 ? "1 update" : `${n} updates`),
-    effectTitle: (n) => `Effect on ${n} Dutch sites`,
-    effectLine: (e, pct) => `${e.down} dropped, ${e.up} rose and ${e.flat} stayed level (within 5%). The median site: ${pct(e.median)}.`,
-    effectNiches: (best, worst) => `Best niche: ${best}. Weakest niche: ${worst}.`,
-    effectOverlap: (names) => `Note: the ${names} ran in the same period, so not everything is down to this update.`,
-    effectSource:
-      "Measured: the week before the start versus the first week after the end, on a fixed panel of Dutch sites across niches. Data: Ahrefs (estimated traffic from Google NL).",
     median: "median",
   },
 };
 
-// Nichenamen van het panel (src/lib/updatePanel.ts) in het Engels.
-const NICHE_EN: Record<string, string> = {
-  "Wonen & klussen": "Home & DIY",
-  Financiën: "Finance",
-  Reizen: "Travel",
-  Gezondheid: "Health",
-  Tech: "Tech",
-  "Eten & recepten": "Food & recipes",
-  Auto: "Cars",
-  "Ouders & lifestyle": "Parenting & lifestyle",
-  "Webshops & vergelijkers": "Web shops & comparison",
-  "Werk & onderwijs": "Jobs & education",
-  Naslag: "Reference",
-  Sport: "Sport",
-  "Duurzaam & dieren": "Sustainability & animals",
-  Marketing: "Marketing",
-};
 
 const KIND_STYLE: Record<UpdateKind, string> = {
   core: "bg-pub-ink text-white",
@@ -125,9 +95,7 @@ export default async function GoogleUpdatesView({
   if (!page) notFound();
   // Effect op het panel: alleen als dat in Admin publiek is gezet.
   const effects = settings?.updateEffectPublic ? await updateEffects(updates).catch(() => new Map<string, UpdateEffect>()) : new Map<string, UpdateEffect>();
-  const pct = (x: number) =>
-    `${x > 0 ? "+" : x < 0 ? "−" : ""}${Math.abs(x * 100).toLocaleString(locale === "en" ? "en-GB" : "nl-NL", { maximumFractionDigits: 1 })}%`;
-  const niche = (n: string) => (locale === "en" ? NICHE_EN[n] ?? n : n);
+  const pct = (x: number) => effectPct(x, locale);
   const b = page.blocks;
   const t = UI[locale];
   const fmt = dateFmt(locale);
@@ -153,7 +121,7 @@ export default async function GoogleUpdatesView({
         on: true,
         label: asStr(b.status.activeLabel),
         text: fillTokens(asStr(b.status.activeText), {
-          update: active.name,
+          update: nameInSentence(active.name, locale),
           datum: fmt.format(active.startedAt),
           dagen: String(Math.max(1, Math.ceil((now.getTime() - active.startedAt.getTime()) / 86_400_000))),
         }),
@@ -162,7 +130,7 @@ export default async function GoogleUpdatesView({
       ? {
           on: false,
           label: asStr(b.status.calmLabel),
-          text: fillTokens(asStr(b.status.calmText), { update: lastDone.name, datum: fmt.format(lastDone.endedAt!) }),
+          text: fillTokens(asStr(b.status.calmText), { update: nameInSentence(lastDone.name, locale), datum: fmt.format(lastDone.endedAt!) }),
         }
       : null;
 
@@ -223,6 +191,11 @@ export default async function GoogleUpdatesView({
                 </div>
               </Section>
             ) : null,
+          subscribe: () => (
+            <Section className="!pb-0 !pt-10">
+              <UpdateSubscribeForm texts={b.subscribe as unknown as SubscribeTexts} locale={locale} />
+            </Section>
+          ),
           list: () => (
             <Section className="!pt-10">
               <Eyebrow>{asStr(b.list.eyebrow)}</Eyebrow>
@@ -298,26 +271,11 @@ export default async function GoogleUpdatesView({
                               <div className="mt-3 border-t border-pub-line pt-3 text-[14.5px] leading-relaxed text-[#4b5563]">
                                 <p className="text-[12px] font-bold uppercase tracking-[.06em] text-pub-greenDark">{t.meaning}</p>
                                 <p className="mt-1">{explain}</p>
-                                {effect && (
-                                  <div className="mt-3 rounded-lg bg-pub-mist p-3">
-                                    <p className="text-[12px] font-bold uppercase tracking-[.06em] text-pub-greenDark">{t.effectTitle(effect.count)}</p>
-                                    <p className="mt-1 text-pub-ink">{t.effectLine(effect, pct)}</p>
-                                    {effect.niches.length > 1 && (
-                                      <p className="mt-1">
-                                        {t.effectNiches(
-                                          `${niche(effect.niches[0].niche)} (${pct(effect.niches[0].median)})`,
-                                          `${niche(effect.niches[effect.niches.length - 1].niche)} (${pct(effect.niches[effect.niches.length - 1].median)})`
-                                        )}
-                                      </p>
-                                    )}
-                                    {effect.overlaps.length > 0 && <p className="mt-1">{t.effectOverlap(effect.overlaps.join(", "))}</p>}
-                                    <p className="mt-2 text-[12.5px] text-pub-soft">
-                                      {t.effectSource}{" "}
-                                      <a href="https://ahrefs.com" className="underline" rel="noopener noreferrer" target="_blank">
-                                        ahrefs.com
-                                      </a>
-                                    </p>
-                                  </div>
+                                {effect && <UpdateEffectBox effect={effect} locale={locale} className="mt-3" />}
+                                {u.slug && (
+                                  <Link href={`${base}/${u.slug}`} className="mt-2 mr-5 inline-block font-semibold text-pub-greenDark hover:underline">
+                                    {t.readMore(u.name)} →
+                                  </Link>
                                 )}
                                 <a
                                   href={u.url}

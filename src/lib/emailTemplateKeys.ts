@@ -19,6 +19,8 @@ export const EMAIL_TEMPLATE_KEYS = [
   "new_message",
   "collective_invoice",
   "invoice_reminder",
+  "update_subscribe_confirm",
+  "update_new",
 ] as const;
 
 export type EmailTemplateKey = (typeof EMAIL_TEMPLATE_KEYS)[number];

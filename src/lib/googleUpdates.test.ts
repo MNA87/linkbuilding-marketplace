@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { displayName, durationDays, kindOf, rankingIncidents } from "./googleUpdates";
+import { displayName, durationDays, isIndexable, kindOf, nameInSentence, rankingIncidents, slugify, updateSlug } from "./googleUpdates";
 
 describe("kindOf", () => {
   it("herkent de soorten", () => {
@@ -53,5 +53,30 @@ describe("rankingIncidents", () => {
   });
   it("geeft niets bij onverwachte data", () => {
     expect(rankingIncidents({})).toEqual([]);
+  });
+});
+
+describe("adressen van update-pagina's", () => {
+  it("maakt per taal een leesbaar adres", () => {
+    expect(updateSlug("December 2026 core update", "core", "nl")).toBe("core-update-december-2026");
+    expect(updateSlug("December 2026 core update", "core", "en")).toBe("december-2026-core-update");
+    expect(updateSlug("February 2023 product reviews update", "reviews", "nl")).toBe("productreviews-update-februari-2023");
+    expect(updateSlug("Page experience update for desktop", "page-experience", "nl")).toBe("page-experience-update-voor-desktop");
+    expect(updateSlug("Ranking is experiencing an ongoing issue", "issue", "nl")).toBeNull();
+    expect(slugify("Café Één")).toBe("cafe-een");
+  });
+  it("indexeert recente of toegelichte updates", () => {
+    const now = new Date("2026-12-16T00:00:00Z");
+    expect(isIndexable({ kind: "core", startedAt: new Date("2026-03-01"), note: null }, now)).toBe(true);
+    expect(isIndexable({ kind: "core", startedAt: new Date("2023-03-01"), note: null }, now)).toBe(false);
+    expect(isIndexable({ kind: "core", startedAt: new Date("2023-03-01"), note: "Eigen uitleg" }, now)).toBe(true);
+    expect(isIndexable({ kind: "issue", startedAt: new Date("2026-11-01"), note: "x" }, now)).toBe(false);
+  });
+});
+
+describe("nameInSentence", () => {
+  it("kleine letter midden in een Nederlandse zin", () => {
+    expect(nameInSentence("Core-update december 2026", "nl")).toBe("core-update december 2026");
+    expect(nameInSentence("December 2026 core update", "en")).toBe("December 2026 core update");
   });
 });

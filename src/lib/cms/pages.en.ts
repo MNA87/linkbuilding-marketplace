@@ -345,6 +345,14 @@ export const EN_PAGES: Record<CmsSlug, EnPage> = {
         calmLabel: "Quiet",
         calmText: "No update is rolling out right now. The latest was the {update}, completed on {datum}.",
       },
+      subscribe: {
+        title: "Want to know first when Google starts an update?",
+        text: "You'll get a short email as soon as Google begins a new update, with what it means for your site. A few times a year on average, nothing else.",
+        placeholder: "you@company.com",
+        button: "Email me",
+        note: "You'll first get an email to confirm your sign-up. You can unsubscribe with one click in every email.",
+        done: "Almost done: we've sent you an email. Click the button in that email to confirm your sign-up.",
+      },
       list: {
         eyebrow: "Timeline",
         title: "Every update, newest first.",
@@ -422,6 +430,54 @@ export const EN_PAGES: Record<CmsSlug, EnPage> = {
           a: "From Google's own Search Status Dashboard. We check every hour whether a new update has started or completed. Google only shows the last twelve months there; we keep everything, so you'll find older updates here too.",
         },
       ]),
+      detail: {
+        seoTitle: "{Update}: what you need to know · Publito",
+        seoDescription:
+          "The {update} started on {datum}. What Google changed, how long the rollout takes and what to do now if your rankings move.",
+        back: "All Google updates",
+        running:
+          "Google is rolling out the {update}, since {datum} ({dagen} days). Ranking swings are normal until the rollout ends: don't draw conclusions yet.",
+        done: "The {update} ran from {datum} to {einde} ({dagen} days). The rollout is complete: now you see the real effect.",
+        meaningTitle: "What is a {soort}?",
+        noteTitle: "What we know about this update",
+        stepsTitle: "What to do now",
+        steps: [
+          {
+            title: "Wait until the rollout is complete",
+            text: "While the {update} is rolling out, rankings move back and forth. Only after the end do you see the real effect.",
+          },
+          {
+            title: "Compare before and after",
+            text: "In Google Search Console, put a week after the end next to a week before the start, per page and per query.",
+          },
+          {
+            title: "See who ranks above you now",
+            text: "Open the results where you dropped and see what those pages do better: more current, more complete, more first-hand experience.",
+          },
+          {
+            title: "Improve, don't rebuild",
+            text: "Update the pages that dropped. Big, quick rebuilds during or right after an update rarely help.",
+          },
+          {
+            title: "Check your links",
+            text: "Links from link networks or from sites without real visitors can lose their value. Links from real sites with their own editorial team keep it.",
+          },
+        ],
+        faqTitle: "Questions about the {update}",
+        faq: [
+          { q: "When did the {update} start?", a: "Google started the {update} on {datum}. {status}" },
+          { q: "How long does the {update} take?", a: "{duur}" },
+          {
+            q: "Should I do anything during the {update}?",
+            a: "Usually not right away. Wait until the rollout is complete, then compare your traffic with the period before. Making lots of quick changes during an update rarely helps.",
+          },
+          {
+            q: "How do I know whether the {update} affected my site?",
+            a: "In Google Search Console, compare clicks and impressions of a week before {datum} with a week after the end, per page. If mainly one type of page dropped, you know where to start.",
+          },
+        ],
+        moreTitle: "Other updates",
+      },
       cta: {
         title: "Links that survive an update.",
         text: "Real sites with real visitors and their own editorial team: an update changes little there. See each site's metrics and price before you order.",

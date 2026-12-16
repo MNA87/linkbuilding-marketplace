@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { CMS_SLUGS } from "@/lib/cms/pages";
 import { isPagePublished } from "@/lib/cms/content";
 import { absoluteUrl, CMS_ROUTE, HTML_LANG, LOCALES, PUBLIC_ROUTES, type Locale } from "@/lib/i18n/locale";
+import { isIndexable, listGoogleUpdates } from "@/lib/googleUpdates";
 
 // Per verzoek opbouwen (pagina's kunnen online/offline gaan, berichten erbij
 // komen), net als robots.txt.
@@ -43,6 +44,29 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .catch(() => [] as { slug: string; updatedAt: Date }[]);
   for (const p of posts) {
     entries.push({ url: absoluteUrl(`/blog/${p.slug}`), lastModified: p.updatedAt, changeFrequency: "monthly", priority: 0.6 });
+  }
+
+  // Een pagina per Google-update (alleen recente of toegelichte, zie
+  // isIndexable), in elke taal waarin de pagina Google-updates online staat.
+  const guLive: Record<Locale, boolean> = {
+    nl: await isPagePublished("google-updates", "nl"),
+    en: Boolean(PUBLIC_ROUTES.googleUpdates.en) && (await isPagePublished("google-updates", "en")),
+  };
+  const [guNl, guEn] = await Promise.all([listGoogleUpdates("nl"), listGoogleUpdates("en")]);
+  const enById = new Map(guEn.map((u) => [u.id, u]));
+  for (const u of guNl) {
+    if (!u.slug || !isIndexable(u)) continue;
+    const en = enById.get(u.id);
+    const urls: Partial<Record<Locale, string>> = {};
+    if (guLive.nl) urls.nl = absoluteUrl(`${PUBLIC_ROUTES.googleUpdates.nl}/${u.slug}`);
+    if (guLive.en && en?.slug) urls.en = absoluteUrl(`${PUBLIC_ROUTES.googleUpdates.en}/${en.slug}`);
+    const both = Boolean(urls.nl && urls.en);
+    const languages = both ? { nl: urls.nl!, en: urls.en!, "x-default": urls.nl! } : undefined;
+    for (const l of LOCALES) {
+      const url = urls[l];
+      if (!url) continue;
+      entries.push({ url, lastModified: u.updatedAt, changeFrequency: u.endedAt ? "monthly" : "daily", priority: 0.6, ...(languages ? { alternates: { languages } } : {}) });
+    }
   }
 
   return entries;

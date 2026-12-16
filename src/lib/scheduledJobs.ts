@@ -198,6 +198,14 @@ export async function runScheduledJobs(): Promise<void> {
     await jobFailed("Google-updates ophalen", err);
   }
   try {
+    const { notifySubscribers } = await import("@/lib/updateSubscribers");
+    const sent = await notifySubscribers();
+    if (sent > 0) console.log(`scheduled jobs: ${sent} mail(s) over een nieuwe Google-update verstuurd`);
+    await jobOk("Google-updates mailen");
+  } catch (err) {
+    await jobFailed("Google-updates mailen", err);
+  }
+  try {
     const { refreshPanel } = await import("@/lib/updatePanel");
     const n = await refreshPanel();
     if (n > 0) console.log(`scheduled jobs: verkeer van ${n} panelsite(s) opgehaald`);

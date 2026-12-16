@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { displayName, durationDays } from "@/lib/googleUpdates";
 import { panelStatus, unitBudget, updateEffects, type UpdateEffect } from "@/lib/updatePanel";
+import { subscriberCounts } from "@/lib/updateSubscribers";
 import { refreshPanelAction, saveUpdateAction, setEffectPublicAction, setUnitLimitAction } from "./actions";
 
 export const metadata: Metadata = { title: "Google-updates" };
@@ -66,11 +67,12 @@ function Effect({ e }: { e: UpdateEffect }) {
 }
 
 export default async function GoogleUpdatesAdminPage() {
-  const [updates, status, settings, budget] = await Promise.all([
+  const [updates, status, settings, budget, subs] = await Promise.all([
     prisma.googleUpdate.findMany({ orderBy: { startedAt: "desc" } }).catch(() => []),
     panelStatus(),
     prisma.siteSettings.findUnique({ where: { id: 1 }, select: { updateEffectPublic: true } }).catch(() => null),
     unitBudget().catch(() => ({ period: "", limit: 40000, used: 0 })),
+    subscriberCounts().catch(() => ({ confirmed: 0, waiting: 0 })),
   ]);
   const effects = await updateEffects(updates);
   const isPublic = Boolean(settings?.updateEffectPublic);
@@ -91,6 +93,17 @@ export default async function GoogleUpdatesAdminPage() {
       </p>
 
       <section className="mt-6 rounded-lg border border-line bg-surface p-4">
+        <h2 className="text-base font-semibold text-ink">Mail bij een nieuwe update</h2>
+        <p className="mt-1 text-sm text-ink">
+          <strong>{subs.confirmed}</strong> aangemeld (bevestigd) · {subs.waiting} wacht nog op bevestiging.
+        </p>
+        <p className="mt-1 text-xs text-inkSoft">
+          Elk uur, na het ophalen bij Google: start er een nieuwe update, dan krijgen de bevestigde aanmeldingen een mail (Admin → E-mails →
+          &quot;Google-updates: nieuwe update gestart&quot;). Een verborgen update wordt niet gemaild.
+        </p>
+      </section>
+
+      <section className="mt-4 rounded-lg border border-line bg-surface p-4">
         <h2 className="text-base font-semibold text-ink">Effect op het panel</h2>
         <p className="mt-1 text-sm text-inkSoft">
           {status.sites} Nederlandse sites (54 publiek, 4 intern), geschat verkeer uit Google NL per week (Ahrefs). Per update: de week

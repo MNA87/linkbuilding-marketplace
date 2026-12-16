@@ -35,6 +35,7 @@ async function sendSafely(params: {
   replyTo?: string;
   // De taal van de ontvanger (layout en voettekst); standaard Nederlands.
   locale?: Locale;
+  headers?: Record<string, string>;
 }): Promise<boolean> {
   try {
     const resend = getResend();
@@ -276,6 +277,28 @@ export const EMAIL_TEMPLATES: Record<
 <div class="kader">Bedrag: <strong>&euro;{{amount}}</strong><br>Rekening: <strong>{{iban}}</strong> o.v.v. {{invoiceNumber}}</div>
 <p>Heb je al betaald? Dan kun je deze mail negeren. De factuur zit nog een keer in de bijlage.</p>
 <a class="knop" href="{{invoicesUrl}}">Bekijk je facturen</a>`,
+  },
+  update_subscribe_confirm: {
+    label: "Google-updates: aanmelding bevestigen",
+    description: "Verstuurd als iemand zich op publito.nl/google-updates aanmeldt voor een mail bij nieuwe Google-updates.",
+    placeholders: ["confirmUrl"],
+    subject: "Bevestig je aanmelding voor Google-updates",
+    bodyHtml: `<h1>Nog één klik</h1>
+<p>Je wilt een mail van Publito zodra Google een nieuwe update van de zoekresultaten start. Bevestig je aanmelding met de knop.</p>
+<a class="knop" href="{{confirmUrl}}">Aanmelding bevestigen</a>
+<p class="klein">Werkt de knop niet? Kopieer dan deze link in je browser:<br><a href="{{confirmUrl}}">{{confirmUrl}}</a></p>
+<p class="klein">Heb je je niet aangemeld? Dan kun je deze mail negeren; je krijgt dan niets van ons.</p>`,
+  },
+  update_new: {
+    label: "Google-updates: nieuwe update gestart",
+    description: "Verstuurd naar aangemelde lezers zodra Google een nieuwe update start (elk uur gecontroleerd).",
+    placeholders: ["updateName", "startDate", "explanation", "updateUrl", "unsubscribeUrl"],
+    subject: "Google is begonnen met de {{updateName}}",
+    bodyHtml: `<h1>De {{updateName}} is gestart</h1>
+<p>Google is op {{startDate}} begonnen met de <strong>{{updateName}}</strong>. Het uitrollen duurt meestal één tot drie weken; schommelingen in je posities zijn in die tijd normaal.</p>
+<div class="kader">{{explanation}}</div>
+<a class="knop" href="{{updateUrl}}">Wat betekent dit voor jouw site?</a>
+<p class="klein">Je krijgt deze mail omdat je je hebt aangemeld op publito.nl. <a href="{{unsubscribeUrl}}">Afmelden</a></p>`,
   },
 };
 
@@ -623,4 +646,31 @@ export async function sendContactFormEmail(
 <p style="white-space:pre-wrap">${escapeHtml(msg.message)}</p>`,
     replyTo: msg.email,
   });
+}
+
+// Google-updates (publito.nl/google-updates): aanmelding bevestigen.
+export async function sendUpdateSubscribeConfirmEmail(to: string, confirmUrl: string, locale: Locale) {
+  const { subject, html } = await renderTemplate("update_subscribe_confirm", { confirmUrl }, locale);
+  return sendSafely({ to, subject, html, locale });
+}
+
+// Google-updates: een nieuwe update is gestart. Met een afmeldlink in de mail
+// én in de kop (List-Unsubscribe), zodat mailprogramma's een afmeldknop tonen.
+export async function sendUpdateNewEmail(
+  to: string,
+  vars: { updateName: string; startDate: string; explanation: string; updateUrl: string; unsubscribeUrl: string },
+  locale: Locale
+) {
+  const { subject, html } = await renderTemplate(
+    "update_new",
+    {
+      updateName: escapeHtml(vars.updateName),
+      startDate: escapeHtml(vars.startDate),
+      explanation: escapeHtml(vars.explanation),
+      updateUrl: vars.updateUrl,
+      unsubscribeUrl: vars.unsubscribeUrl,
+    },
+    locale
+  );
+  return sendSafely({ to, subject, html, locale, headers: { "List-Unsubscribe": `<${vars.unsubscribeUrl}>` } });
 }

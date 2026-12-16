@@ -1,0 +1,121 @@
+import { randomBytes } from "node:crypto";
+import { prisma } from "@/lib/prisma";
+import { sendUpdateNewEmail, sendUpdateSubscribeConfirmEmail, mailDate } from "@/lib/email";
+import { displayName, nameInSentence, UPDATE_KINDS, updateSlug, type UpdateKind } from "@/lib/googleUpdates";
+import { getPublicPage } from "@/lib/cms/content";
+import { SITE_URL, type Locale } from "@/lib/i18n/locale";
+
+// "Mail me bij een nieuwe Google-update" (publito.nl/google-updates).
+//
+// Dubbele bevestiging (AVG): aanmelden → bevestigingsmail → pas na de klik op
+// "Bevestigen" krijgt iemand meldingen. Elke mail heeft een afmeldlink. Een
+// melding gaat alleen uit voor een update die net is begonnen (zie
+// NOTIFY_WITHIN), zodat een herstart of een lege database nooit een stapel
+// oude updates verstuurt.
+
+const NOTIFY_WITHIN = 3 * 86_400_000;
+const RESEND_CONFIRM_AFTER = 10 * 60_000;
+
+export const newToken = () => randomBytes(24).toString("base64url");
+
+export const CONFIRM_PATH: Record<Locale, string> = { nl: "/google-updates/bevestigen", en: "/en/google-updates/confirm" };
+export const UNSUBSCRIBE_PATH: Record<Locale, string> = { nl: "/google-updates/afmelden", en: "/en/google-updates/unsubscribe" };
+const OVERVIEW_PATH: Record<Locale, string> = { nl: "/google-updates", en: "/en/google-updates" };
+
+const link = (path: string, token: string) => `${SITE_URL}${path}?t=${encodeURIComponent(token)}`;
+
+/**
+ * Aanmelden. Geeft altijd hetzelfde antwoord terug (ook als het adres al
+ * bekend is), zodat niemand kan uitzoeken wie er op de lijst staat.
+ */
+export async function subscribe(emailInput: string, locale: Locale): Promise<void> {
+  const email = emailInput.trim().toLowerCase();
+  const existing = await prisma.updateSubscriber.findUnique({ where: { email } });
+  if (existing?.confirmedAt && !existing.unsubscribedAt) return;
+  if (existing?.confirmMailAt && Date.now() - existing.confirmMailAt.getTime() < RESEND_CONFIRM_AFTER) return;
+  const token = newToken();
+  const sub = existing
+    ? await prisma.updateSubscriber.update({
+        where: { id: existing.id },
+        data: { token, locale, confirmedAt: null, unsubscribedAt: null, confirmMailAt: new Date() },
+      })
+    : await prisma.updateSubscriber.create({ data: { email, token, locale, confirmMailAt: new Date() } });
+  await sendUpdateSubscribeConfirmEmail(sub.email, link(CONFIRM_PATH[locale], token), locale);
+}
+
+/** Bevestigen via de link in de mail. */
+export async function confirmSubscription(token: string): Promise<boolean> {
+  const sub = token ? await prisma.updateSubscriber.findUnique({ where: { token } }).catch(() => null) : null;
+  if (!sub || sub.unsubscribedAt) return false;
+  if (!sub.confirmedAt) await prisma.updateSubscriber.update({ where: { id: sub.id }, data: { confirmedAt: new Date() } });
+  return true;
+}
+
+/** Afmelden via de link in elke mail. */
+export async function unsubscribe(token: string): Promise<boolean> {
+  const sub = token ? await prisma.updateSubscriber.findUnique({ where: { token } }).catch(() => null) : null;
+  if (!sub) return false;
+  if (!sub.unsubscribedAt) await prisma.updateSubscriber.update({ where: { id: sub.id }, data: { unsubscribedAt: new Date() } });
+  return true;
+}
+
+export async function subscriberCounts() {
+  const [confirmed, waiting] = await Promise.all([
+    prisma.updateSubscriber.count({ where: { confirmedAt: { not: null }, unsubscribedAt: null } }),
+    prisma.updateSubscriber.count({ where: { confirmedAt: null, unsubscribedAt: null } }),
+  ]);
+  return { confirmed, waiting };
+}
+
+/** Is deze update de moeite van een mail waard (net gestart, geen storing)? */
+export function shouldNotify(u: { kind: string; startedAt: Date; notifiedAt: Date | null }, now = new Date()): boolean {
+  return !u.notifiedAt && u.kind !== "issue" && now.getTime() - u.startedAt.getTime() <= NOTIFY_WITHIN;
+}
+
+/**
+ * Na de uurlijkse sync: mail de bevestigde abonnees over updates die net zijn
+ * begonnen. Oudere, nog niet gemelde updates worden stil als gemeld
+ * genoteerd. Geeft het aantal verstuurde mails terug.
+ */
+export async function notifySubscribers(now = new Date()): Promise<number> {
+  const pending = await prisma.googleUpdate.findMany({ where: { notifiedAt: null, hidden: false }, orderBy: { startedAt: "asc" } });
+  if (!pending.length) return 0;
+  const subs = await prisma.updateSubscriber.findMany({ where: { confirmedAt: { not: null }, unsubscribedAt: null } });
+  const explanations: Partial<Record<Locale, Map<string, string>>> = {};
+  const explain = async (locale: Locale, kind: string) => {
+    if (!explanations[locale]) {
+      const page = await getPublicPage("google-updates", false, locale).catch(() => null);
+      const raw = page?.blocks.kinds.items;
+      const items = (Array.isArray(raw) ? raw : []) as { key?: string; text?: string }[];
+      explanations[locale] = new Map(items.filter((i) => i?.key && i.text).map((i) => [i.key!, i.text!]));
+    }
+    return explanations[locale]!.get(kind) ?? "";
+  };
+
+  let sent = 0;
+  for (const u of pending) {
+    if (shouldNotify(u, now)) {
+      const kind = (UPDATE_KINDS as readonly string[]).includes(u.kind) ? (u.kind as UpdateKind) : "other";
+      for (const s of subs) {
+        const locale: Locale = s.locale === "en" ? "en" : "nl";
+        const slug = updateSlug(u.name, kind, locale);
+        const ok = await sendUpdateNewEmail(
+          s.email,
+          {
+            updateName: nameInSentence(displayName(u.name, locale), locale),
+            startDate: mailDate(u.startedAt, locale, "long"),
+            explanation: (locale === "en" ? u.noteEn : u.noteNl) || (await explain(locale, kind)),
+            updateUrl: `${SITE_URL}${OVERVIEW_PATH[locale]}${slug ? `/${slug}` : ""}`,
+            unsubscribeUrl: link(UNSUBSCRIBE_PATH[locale], s.token),
+          },
+          locale
+        );
+        if (ok) sent++;
+        // Rustig aan richting de mailprovider.
+        await new Promise((r) => setTimeout(r, 400));
+      }
+    }
+    await prisma.googleUpdate.update({ where: { id: u.id }, data: { notifiedAt: now } });
+  }
+  return sent;
+}
