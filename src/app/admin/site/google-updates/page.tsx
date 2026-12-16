@@ -1,0 +1,200 @@
+import type { Metadata } from "next";
+import { prisma } from "@/lib/prisma";
+import { displayName, durationDays } from "@/lib/googleUpdates";
+import { panelStatus, unitBudget, updateEffects, type UpdateEffect } from "@/lib/updatePanel";
+import { refreshPanelAction, saveUpdateAction, setEffectPublicAction, setUnitLimitAction } from "./actions";
+
+export const metadata: Metadata = { title: "Google-updates" };
+
+// Admin → Publieke site → Google-updates: per update een eigen uitleg of
+// verbergen, en wat de update deed met het panel van Nederlandse sites
+// (src/lib/updatePanel.ts). Per site alleen hier zichtbaar, nooit publiek.
+
+const fmt = (d: Date) => d.toLocaleDateString("nl-NL", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Amsterdam" });
+const pct = (x: number) => `${x > 0 ? "+" : ""}${(x * 100).toFixed(1).replace(".", ",")}%`;
+const tone = (x: number) => (x > 0.05 ? "text-green-700" : x < -0.05 ? "text-red-700" : "text-inkSoft");
+
+function Effect({ e }: { e: UpdateEffect }) {
+  return (
+    <div className="mt-3 rounded-md border border-line bg-gray-50 p-3 text-sm">
+      <p className="text-ink">
+        <strong>{e.count} sites:</strong> {e.down} daalden, {e.up} stegen, {e.flat} gelijk (±5%) · mediaan{" "}
+        <span className={`font-semibold ${tone(e.median)}`}>{pct(e.median)}</span>
+      </p>
+      {e.overlaps.length > 0 && <p className="mt-1 text-amber-800">Let op: in dezelfde periode begon ook {e.overlaps.join(", ")}.</p>}
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        {e.niches.map((n) => (
+          <span key={n.niche} className="rounded border border-line bg-surface px-2 py-0.5 text-xs">
+            {n.niche} <span className={`font-semibold ${tone(n.median)}`}>{pct(n.median)}</span>
+          </span>
+        ))}
+      </div>
+      <details className="mt-2">
+        <summary className="cursor-pointer text-xs font-medium text-inkSoft">Per site ({e.sites.length})</summary>
+        <div className="mt-2 overflow-x-auto">
+          <table className="w-full text-xs">
+            <thead className="text-left text-inkSoft">
+              <tr>
+                <th className="py-1 pr-3 font-medium">Site</th>
+                <th className="py-1 pr-3 font-medium">Niche</th>
+                <th className="py-1 pr-3 text-right font-medium">Week ervoor</th>
+                <th className="py-1 pr-3 text-right font-medium">Week erna</th>
+                <th className="py-1 text-right font-medium">Verschil</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[...e.sites]
+                .sort((a, b) => a.change - b.change)
+                .map((s) => (
+                  <tr key={s.domain} className="border-t border-line">
+                    <td className="py-1 pr-3">
+                      {s.domain}
+                      {s.internal && <span className="ml-1 rounded bg-amber-100 px-1 text-[10px] text-amber-900">intern</span>}
+                    </td>
+                    <td className="py-1 pr-3 text-inkSoft">{s.niche}</td>
+                    <td className="py-1 pr-3 text-right tabular-nums">{s.before.toLocaleString("nl-NL")}</td>
+                    <td className="py-1 pr-3 text-right tabular-nums">{s.after.toLocaleString("nl-NL")}</td>
+                    <td className={`py-1 text-right font-semibold tabular-nums ${tone(s.change)}`}>{pct(s.change)}</td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  );
+}
+
+export default async function GoogleUpdatesAdminPage() {
+  const [updates, status, settings, budget] = await Promise.all([
+    prisma.googleUpdate.findMany({ orderBy: { startedAt: "desc" } }).catch(() => []),
+    panelStatus(),
+    prisma.siteSettings.findUnique({ where: { id: 1 }, select: { updateEffectPublic: true } }).catch(() => null),
+    unitBudget().catch(() => ({ period: "", limit: 40000, used: 0 })),
+  ]);
+  const effects = await updateEffects(updates);
+  const isPublic = Boolean(settings?.updateEffectPublic);
+
+  return (
+    <div className="max-w-5xl">
+      <div className="flex flex-wrap items-center gap-3">
+        <h1 className="font-serif text-2xl text-ink sm:text-3xl">Google-updates</h1>
+        <span className="flex-1" />
+        <a href="/google-updates" target="_blank" rel="noreferrer" className="rounded-md border border-line bg-surface px-3.5 py-2 text-sm font-medium text-ink hover:bg-gray-50">
+          Bekijk pagina
+        </a>
+      </div>
+      <p className="mt-2 max-w-3xl text-sm text-inkSoft">
+        De lijst komt elk uur uit Google&apos;s Search Status Dashboard. Hier schrijf je per update een eigen uitleg (anders staat de
+        uitleg van die soort uit Pagina&apos;s → Google-updates) of verberg je een update. Teksten van de pagina zelf pas je aan onder
+        Pagina&apos;s.
+      </p>
+
+      <section className="mt-6 rounded-lg border border-line bg-surface p-4">
+        <h2 className="text-base font-semibold text-ink">Effect op het panel</h2>
+        <p className="mt-1 text-sm text-inkSoft">
+          {status.sites} Nederlandse sites (54 publiek, 4 intern), geschat verkeer uit Google NL per week (Ahrefs). Per update: de week
+          vóór de start tegenover de eerste week na het einde. Elk uur worden een paar sites bijgewerkt.
+        </p>
+        <p className="mt-2 text-sm text-ink">
+          {status.hasKey ? "Ahrefs-sleutel: ingesteld." : "Ahrefs-sleutel: niet ingesteld (Instellingen → API-sleutels); er wordt niets opgehaald."}{" "}
+          Cijfers van {status.sitesWithData} van {status.sites} sites, {status.weeks} weken
+          {status.lastFetch ? `, laatst opgehaald ${status.lastFetch.toLocaleString("nl-NL", { timeZone: "Europe/Amsterdam" })}` : ""}.
+        </p>
+        <div className="mt-3 flex flex-wrap items-center gap-3 rounded-md bg-gray-50 p-3 text-sm">
+          <span className="text-ink">
+            Ahrefs-units deze maand (vanaf de 16e): <strong>{budget.used.toLocaleString("nl-NL")}</strong> van de grens{" "}
+            <strong>{budget.limit.toLocaleString("nl-NL")}</strong>
+            {budget.used >= budget.limit ? " · grens bereikt, ophalen gaat verder in de volgende periode" : ""}
+          </span>
+          <form action={setUnitLimitAction} className="flex items-center gap-2">
+            <label className="text-inkSoft" htmlFor="unit-limit">
+              Grens
+            </label>
+            <input
+              id="unit-limit"
+              name="limit"
+              inputMode="numeric"
+              defaultValue={String(budget.limit)}
+              className="w-28 rounded-md border border-line bg-surface px-2 py-1 text-sm tabular-nums"
+            />
+            <button className="rounded-md border border-line bg-surface px-3 py-1 text-sm font-medium text-ink hover:bg-gray-50">Opslaan</button>
+          </form>
+        </div>
+        <p className="mt-1 text-xs text-inkSoft">
+          Je Ahrefs Lite-abonnement heeft 200.000 units per maand voor alles samen (ook de cijfers van de marktplaatssites). Het panel kost
+          de eerste maand ± 35.000 (aanvullen), daarna ± 12.500 per maand.
+        </p>
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <form action={refreshPanelAction}>
+            <button className="rounded-md border border-line bg-surface px-3 py-1.5 text-sm font-medium text-ink hover:bg-gray-50" disabled={!status.hasKey}>
+              Nu een ronde ophalen
+            </button>
+          </form>
+          <form action={setEffectPublicAction} className="flex items-center gap-2">
+            <input type="hidden" name="on" value={isPublic ? "0" : "1"} />
+            <span className="text-sm text-ink">
+              Publiek tonen: <strong>{isPublic ? "aan" : "uit"}</strong>
+            </span>
+            <button className="rounded-md border border-line bg-surface px-3 py-1.5 text-sm font-medium text-ink hover:bg-gray-50">
+              {isPublic ? "Uitzetten" : "Aanzetten"}
+            </button>
+          </form>
+        </div>
+        <p className="mt-2 text-xs text-inkSoft">
+          Publiek staan alleen groepscijfers (aantal stijgers/dalers, mediaan, per niche) met &quot;Data: Ahrefs&quot;, nooit een site met
+          haar daling. Zet dit pas aan als Ahrefs akkoord is met publiek tonen.
+        </p>
+      </section>
+
+      <ol className="mt-6 grid gap-3">
+        {updates.map((u) => {
+          const days = durationDays(u.startedAt, u.endedAt);
+          const e = effects.get(u.id);
+          return (
+            <li key={u.id} className={`rounded-lg border border-line bg-surface p-4 ${u.hidden ? "opacity-60" : ""}`}>
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <span className="font-semibold text-ink">{displayName(u.name, "nl")}</span>
+                <span className="text-xs text-inkSoft">{u.name}</span>
+                <span className="flex-1" />
+                <span className="text-sm text-inkSoft">
+                  {fmt(u.startedAt)} – {u.endedAt ? `${fmt(u.endedAt)} (${days} ${days === 1 ? "dag" : "dagen"})` : "nog bezig"}
+                </span>
+              </div>
+              {e ? (
+                <Effect e={e} />
+              ) : (
+                <p className="mt-2 text-xs text-inkSoft">
+                  {u.endedAt ? "Nog geen panelcijfers voor deze periode." : "Effect volgt een week na het einde van het uitrollen."}
+                </p>
+              )}
+              <details className="mt-3">
+                <summary className="cursor-pointer text-sm font-medium text-ink">
+                  Eigen uitleg of verbergen{u.noteNl || u.noteEn ? " (ingevuld)" : ""}
+                  {u.hidden ? " · verborgen" : ""}
+                </summary>
+                <form action={saveUpdateAction} className="mt-2 grid gap-2">
+                  <input type="hidden" name="id" value={u.id} />
+                  <label className="text-xs text-inkSoft">
+                    Nederlands (leeg = uitleg van de soort)
+                    <textarea name="noteNl" defaultValue={u.noteNl ?? ""} rows={3} className="mt-1 w-full rounded-md border border-line bg-surface px-2.5 py-1.5 text-sm text-ink" />
+                  </label>
+                  <label className="text-xs text-inkSoft">
+                    English (empty = the type&apos;s explanation)
+                    <textarea name="noteEn" defaultValue={u.noteEn ?? ""} rows={3} className="mt-1 w-full rounded-md border border-line bg-surface px-2.5 py-1.5 text-sm text-ink" />
+                  </label>
+                  <label className="flex items-center gap-2 text-sm text-ink">
+                    <input type="checkbox" name="hidden" defaultChecked={u.hidden} /> Niet tonen op de publieke pagina
+                  </label>
+                  <div>
+                    <button className="rounded-md bg-[var(--btn-pay-bg)] px-3.5 py-1.5 text-sm font-medium text-white">Opslaan</button>
+                  </div>
+                </form>
+              </details>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
+}

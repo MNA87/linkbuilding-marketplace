@@ -250,6 +250,15 @@ model SiteSettings {
 
   // Admin → Planning: the day the platform is planned to go live.
   launchDate DateTime?
+
+  // Google-updates: het effect op het panel (src/lib/updatePanel.ts) ook op
+  // de publieke pagina tonen. Uit tot Ahrefs akkoord is met publiek tonen.
+  updateEffectPublic Boolean @default(false)
+  // Maandgrens voor de Ahrefs-units van dat panel (Admin → Google-updates).
+  // Periode = Ahrefs' factuurmaand (vanaf de 16e), bv. "2026-12".
+  panelUnitLimit  Int    @default(40000)
+  panelUnitPeriod String @default("")
+  panelUnitsUsed  Int    @default(0)
 }
 
 // An admin-edited override for one of the system's outgoing emails (see
@@ -1029,4 +1038,16 @@ model GoogleUpdate {
   updatedAt DateTime  @updatedAt
 
   @@index([startedAt])
+}
+
+// Weekcijfers (geschat organisch verkeer uit Google NL, Ahrefs) van een vast
+// panel Nederlandse sites, om te zien wat een Google-update deed
+// (src/lib/updatePanel.ts; de sitelijst staat in de code). week = de maandag.
+model PanelTraffic {
+  domain    String
+  week      DateTime
+  traffic   Int
+  fetchedAt DateTime @default(now())
+
+  @@id([domain, week])
 }

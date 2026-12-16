@@ -1,0 +1,61 @@
+"use server";
+
+import { getServerSession } from "next-auth";
+import { revalidatePath } from "next/cache";
+import { authOptions } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { refreshPanel } from "@/lib/updatePanel";
+
+// Admin → Publieke site → Google-updates.
+
+async function isAdmin() {
+  const session = await getServerSession(authOptions);
+  return session?.user.role === "admin";
+}
+
+function refresh() {
+  revalidatePath("/admin/site/google-updates");
+  revalidatePath("/google-updates");
+  revalidatePath("/en/google-updates");
+}
+
+const clean = (v: FormDataEntryValue | null) => {
+  const s = typeof v === "string" ? v.trim().slice(0, 2000) : "";
+  return s || null;
+};
+
+/** Eigen uitleg (NL/EN) en verbergen, per update. */
+export async function saveUpdateAction(formData: FormData): Promise<void> {
+  if (!(await isAdmin())) return;
+  const id = formData.get("id");
+  if (typeof id !== "string" || !id) return;
+  await prisma.googleUpdate.update({
+    where: { id },
+    data: { noteNl: clean(formData.get("noteNl")), noteEn: clean(formData.get("noteEn")), hidden: formData.get("hidden") === "on" },
+  });
+  refresh();
+}
+
+/** Het effect op het panel ook publiek tonen (aan/uit). */
+export async function setEffectPublicAction(formData: FormData): Promise<void> {
+  if (!(await isAdmin())) return;
+  const on = formData.get("on") === "1";
+  await prisma.siteSettings.upsert({ where: { id: 1 }, create: { id: 1, updateEffectPublic: on }, update: { updateEffectPublic: on } });
+  refresh();
+}
+
+/** Nu een ronde panelcijfers ophalen (anders gebeurt dat elk uur vanzelf). */
+export async function refreshPanelAction(): Promise<void> {
+  if (!(await isAdmin())) return;
+  await refreshPanel(12);
+  refresh();
+}
+
+/** Maandgrens voor de Ahrefs-units van het panel. */
+export async function setUnitLimitAction(formData: FormData): Promise<void> {
+  if (!(await isAdmin())) return;
+  const n = Math.round(Number(String(formData.get("limit") ?? "").replace(/\D/g, "")));
+  if (!Number.isFinite(n) || n < 0 || n > 200000) return;
+  await prisma.siteSettings.upsert({ where: { id: 1 }, create: { id: 1, panelUnitLimit: n }, update: { panelUnitLimit: n } });
+  refresh();
+}

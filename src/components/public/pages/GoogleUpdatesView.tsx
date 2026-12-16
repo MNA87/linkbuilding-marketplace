@@ -6,6 +6,8 @@ import { fillTokens } from "@/lib/cms/resolve";
 import { durationDays, listGoogleUpdates, STATUS_URL, UPDATE_KINDS, type PublicGoogleUpdate, type UpdateKind } from "@/lib/googleUpdates";
 import { ButtonLink, Eyebrow, Faq, Section, SectionTitle } from "@/components/public/ui";
 import { Blocks, asItems, asLink, asStr } from "@/components/public/cms";
+import { prisma } from "@/lib/prisma";
+import { updateEffects, type UpdateEffect } from "@/lib/updatePanel";
 
 // publito.nl/google-updates: alle Google-updates op een rij, met een melding
 // als er nu een update uitrolt. Teksten uit het CMS (pages.ts / pages.en.ts);
@@ -25,6 +27,12 @@ const UI: Record<
     atGoogle: string;
     meaning: string;
     count: (n: number) => string;
+    effectTitle: (n: number) => string;
+    effectLine: (e: UpdateEffect, pct: (x: number) => string) => string;
+    effectNiches: (best: string, worst: string) => string;
+    effectOverlap: (names: string) => string;
+    effectSource: string;
+    median: string;
   }
 > = {
   nl: {
@@ -38,6 +46,14 @@ const UI: Record<
     atGoogle: "Bekijk bij Google",
     meaning: "Wat betekent dit?",
     count: (n) => (n === 1 ? "1 update" : `${n} updates`),
+    effectTitle: (n) => `Effect op ${n} Nederlandse sites`,
+    effectLine: (e, pct) =>
+      `${e.down} daalden, ${e.up} stegen en ${e.flat} bleven gelijk (binnen 5%). De middelste site: ${pct(e.median)}.`,
+    effectNiches: (best, worst) => `Beste niche: ${best}. Zwakste niche: ${worst}.`,
+    effectOverlap: (names) => `Let op: in dezelfde periode liep ook de ${names}, dus niet alles komt door deze update.`,
+    effectSource:
+      "Gemeten: de week vóór de start tegenover de eerste week na het einde, bij een vast panel Nederlandse sites in verschillende niches. Data: Ahrefs (geschat verkeer uit Google NL).",
+    median: "mediaan",
   },
   en: {
     all: "All",
@@ -50,7 +66,32 @@ const UI: Record<
     atGoogle: "View at Google",
     meaning: "What does this mean?",
     count: (n) => (n === 1 ? "1 update" : `${n} updates`),
+    effectTitle: (n) => `Effect on ${n} Dutch sites`,
+    effectLine: (e, pct) => `${e.down} dropped, ${e.up} rose and ${e.flat} stayed level (within 5%). The median site: ${pct(e.median)}.`,
+    effectNiches: (best, worst) => `Best niche: ${best}. Weakest niche: ${worst}.`,
+    effectOverlap: (names) => `Note: the ${names} ran in the same period, so not everything is down to this update.`,
+    effectSource:
+      "Measured: the week before the start versus the first week after the end, on a fixed panel of Dutch sites across niches. Data: Ahrefs (estimated traffic from Google NL).",
+    median: "median",
   },
+};
+
+// Nichenamen van het panel (src/lib/updatePanel.ts) in het Engels.
+const NICHE_EN: Record<string, string> = {
+  "Wonen & klussen": "Home & DIY",
+  Financiën: "Finance",
+  Reizen: "Travel",
+  Gezondheid: "Health",
+  Tech: "Tech",
+  "Eten & recepten": "Food & recipes",
+  Auto: "Cars",
+  "Ouders & lifestyle": "Parenting & lifestyle",
+  "Webshops & vergelijkers": "Web shops & comparison",
+  "Werk & onderwijs": "Jobs & education",
+  Naslag: "Reference",
+  Sport: "Sport",
+  "Duurzaam & dieren": "Sustainability & animals",
+  Marketing: "Marketing",
 };
 
 const KIND_STYLE: Record<UpdateKind, string> = {
@@ -76,8 +117,17 @@ export default async function GoogleUpdatesView({
   locale: Locale;
 }) {
   const preview = await isAdminPreview(searchParams);
-  const [page, updates] = await Promise.all([getPublicPage("google-updates", preview, locale), listGoogleUpdates(locale)]);
+  const [page, updates, settings] = await Promise.all([
+    getPublicPage("google-updates", preview, locale),
+    listGoogleUpdates(locale),
+    prisma.siteSettings.findUnique({ where: { id: 1 }, select: { updateEffectPublic: true } }).catch(() => null),
+  ]);
   if (!page) notFound();
+  // Effect op het panel: alleen als dat in Admin publiek is gezet.
+  const effects = settings?.updateEffectPublic ? await updateEffects(updates).catch(() => new Map<string, UpdateEffect>()) : new Map<string, UpdateEffect>();
+  const pct = (x: number) =>
+    `${x > 0 ? "+" : x < 0 ? "−" : ""}${Math.abs(x * 100).toLocaleString(locale === "en" ? "en-GB" : "nl-NL", { maximumFractionDigits: 1 })}%`;
+  const niche = (n: string) => (locale === "en" ? NICHE_EN[n] ?? n : n);
   const b = page.blocks;
   const t = UI[locale];
   const fmt = dateFmt(locale);
@@ -203,6 +253,7 @@ export default async function GoogleUpdatesView({
                       {list.map((u) => {
                         const days = durationDays(u.startedAt, u.endedAt);
                         const explain = u.note || kindInfo.get(u.kind)?.text || "";
+                        const effect = effects.get(u.id);
                         return (
                           <li key={u.id} className="rounded-xl border border-pub-line bg-white">
                             <details className="group px-4 py-3.5 sm:px-5">
@@ -227,6 +278,15 @@ export default async function GoogleUpdatesView({
                                   ) : (
                                     <span className="font-semibold text-[#c2410c]">{t.running}</span>
                                   )}
+                                  {effect && (
+                                    <span
+                                      className={`rounded px-1.5 py-0.5 text-[12px] font-semibold ${
+                                        effect.median < -0.05 ? "bg-[#fde8e4] text-[#9a3412]" : effect.median > 0.05 ? "bg-pub-mint text-pub-greenDark" : "bg-pub-mist text-pub-ink"
+                                      }`}
+                                    >
+                                      {t.median} {pct(effect.median)}
+                                    </span>
+                                  )}
                                 </span>
                                 <span className="hidden text-lg font-extrabold text-pub-green group-open:hidden sm:inline" aria-hidden>
                                   +
@@ -238,6 +298,27 @@ export default async function GoogleUpdatesView({
                               <div className="mt-3 border-t border-pub-line pt-3 text-[14.5px] leading-relaxed text-[#4b5563]">
                                 <p className="text-[12px] font-bold uppercase tracking-[.06em] text-pub-greenDark">{t.meaning}</p>
                                 <p className="mt-1">{explain}</p>
+                                {effect && (
+                                  <div className="mt-3 rounded-lg bg-pub-mist p-3">
+                                    <p className="text-[12px] font-bold uppercase tracking-[.06em] text-pub-greenDark">{t.effectTitle(effect.count)}</p>
+                                    <p className="mt-1 text-pub-ink">{t.effectLine(effect, pct)}</p>
+                                    {effect.niches.length > 1 && (
+                                      <p className="mt-1">
+                                        {t.effectNiches(
+                                          `${niche(effect.niches[0].niche)} (${pct(effect.niches[0].median)})`,
+                                          `${niche(effect.niches[effect.niches.length - 1].niche)} (${pct(effect.niches[effect.niches.length - 1].median)})`
+                                        )}
+                                      </p>
+                                    )}
+                                    {effect.overlaps.length > 0 && <p className="mt-1">{t.effectOverlap(effect.overlaps.join(", "))}</p>}
+                                    <p className="mt-2 text-[12.5px] text-pub-soft">
+                                      {t.effectSource}{" "}
+                                      <a href="https://ahrefs.com" className="underline" rel="noopener noreferrer" target="_blank">
+                                        ahrefs.com
+                                      </a>
+                                    </p>
+                                  </div>
+                                )}
                                 <a
                                   href={u.url}
                                   className="mt-2 inline-block font-semibold text-pub-greenDark hover:underline"

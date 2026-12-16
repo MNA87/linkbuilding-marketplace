@@ -198,6 +198,14 @@ export async function runScheduledJobs(): Promise<void> {
     await jobFailed("Google-updates ophalen", err);
   }
   try {
+    const { refreshPanel } = await import("@/lib/updatePanel");
+    const n = await refreshPanel();
+    if (n > 0) console.log(`scheduled jobs: verkeer van ${n} panelsite(s) opgehaald`);
+    await jobOk("Panel Google-updates bijwerken");
+  } catch (err) {
+    await jobFailed("Panel Google-updates bijwerken", err);
+  }
+  try {
     const purged = await purgePublishedArticleImages();
     if (purged > 0) console.log(`scheduled jobs: ${purged} gepubliceerde afbeelding(en) opgeruimd`);
     await jobOk("Afbeeldingen opruimen");

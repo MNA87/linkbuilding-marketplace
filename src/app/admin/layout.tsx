@@ -50,6 +50,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     // De publieke site (publito.nl): teksten en instellingen, zonder code.
     { href: "/admin/site/paginas", label: "Pagina's", icon: "FileText", section: "Publieke site" },
     { href: "/admin/site/blog", label: "Blog", icon: "Newspaper", section: "Publieke site" },
+    { href: "/admin/site/google-updates", label: "Google-updates", icon: "TrendingUp", section: "Publieke site" },
     { href: "/admin/site/media", label: "Media", icon: "Image", section: "Publieke site" },
     { href: "/admin/site/instellingen", label: "Site-instellingen", icon: "Settings2", section: "Publieke site" },
   ];

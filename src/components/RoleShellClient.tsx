@@ -42,6 +42,7 @@ import {
   type LucideIcon,
   Newspaper,
   Settings2,
+  TrendingUp,
   Image as ImageIcon,
 } from "lucide-react";
 
@@ -74,6 +75,7 @@ const ICONS: Record<string, LucideIcon> = {
   Inbox,
   Newspaper,
   Settings2,
+  TrendingUp,
   Image: ImageIcon,
 };
 

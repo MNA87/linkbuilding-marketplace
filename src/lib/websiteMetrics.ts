@@ -93,7 +93,7 @@ export async function lookupIp(domain: string): Promise<FetchedMetrics> {
 
 const today = () => new Date().toISOString().slice(0, 10);
 
-async function ahrefsGet(path: string, params: Record<string, string>, key: string): Promise<unknown> {
+export async function ahrefsGet(path: string, params: Record<string, string>, key: string): Promise<unknown> {
   const url = `https://api.ahrefs.com/v3/${path}?${new URLSearchParams(params)}`;
   const res = await fetch(url, {
     headers: { Authorization: `Bearer ${key}`, Accept: "application/json" },

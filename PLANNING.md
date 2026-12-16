@@ -100,11 +100,13 @@ wat jij kiest. Afgeronde punten mogen hieruit (of naar "Gedaan").
 
 - [ ] **Google-updates: vervolg.** (1) Knop "Mail me bij een nieuwe update"
   (aanmelden met bevestigingsmail, afmeldlink; de uurlijkse sync geeft de
-  nieuwe updates al terug); (2) Admin-scherm om per update een eigen uitleg
-  (noteNl/noteEn, velden bestaan al) te schrijven of een update te
-  verbergen; de nieuwsronde levert bij een nieuwe update een concepttekst;
-  (3) "Nu bezig"-balk ook op de homepage en de blog; (4) per update tonen
-  wat het verkeer van sites in de marktplaats deed (Ahrefs-geschiedenis).
+  nieuwe updates al terug); (2) een eigen pagina per update
+  (/google-updates/<update>) met uitleg, effect en stappenplan; de
+  nieuwsronde levert bij een nieuwe update een concepttekst; (3) "Nu
+  bezig"-balk ook op de homepage en de blog; (4) Ahrefs vragen of afgeleide
+  groepscijfers publiek mogen (dan in Admin "publiek tonen" aan); (5) ±15
+  kleinere niche-sites aan het panel toevoegen (kleine sites schommelen
+  sterker).
 
 - [ ] **Engelse versie: restpunten.** Publieke site, klantplatform, mails en
   leveranciers zijn Engels (fase 1–2c, zie "Gedaan"). Nog: Engelse
@@ -114,6 +116,22 @@ wat jij kiest. Afgeronde punten mogen hieruit (of naar "Gedaan").
   admins blijven Nederlands.
 
 ## Gedaan (recent)
+
+- **Google-updates: effect op een panel Nederlandse sites (16 dec, nog niet
+  live).** Vast panel van 54 publieke sites in 14 niches + 4 SEO-concurrenten
+  (intern), goedgekeurd door de eigenaar; lijst in `src/lib/updatePanel.ts`.
+  Geschat weekverkeer uit Google NL (Ahrefs metrics-history) in tabel
+  `PanelTraffic`: eenmalig aanvullen vanaf 24 nov 2025, daarna elke week
+  ververst, een paar sites per uur, via de Ahrefs-sleutel van de app. Per
+  afgeronde update: laatste volle week vóór de start tegenover de eerste
+  volle week na het einde (stijgers/dalers, mediaan, per niche, melding bij
+  overlappende updates). Admin → Publieke site → Google-updates: alles per
+  site (intern), eigen uitleg NL/EN of verbergen per update, schakelaar
+  "publiek tonen" (standaard uit; aanzetten pas na akkoord van Ahrefs).
+  Publiek alleen groepscijfers met "Data: Ahrefs". Maandgrens voor de
+  Ahrefs-units van het panel (standaard 40.000 per Ahrefs-maand vanaf de
+  16e, aan te passen in Admin); Lite heeft 200.000 units per maand voor
+  alles samen.
 
 - **Pagina Google-updates (16 dec, nog niet live).** publito.nl/google-updates
   en /en/google-updates: alle 42 Google-updates sinds feb 2022 (core, spam,
