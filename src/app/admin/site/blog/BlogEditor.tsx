@@ -21,6 +21,7 @@ import {
   Quote,
   Redo2,
   Search,
+  Table2,
   Trash2,
   Undo2,
   X,
@@ -61,6 +62,7 @@ const BLOCK_MENU: { type: BlockType; label: string; hint: string; icon: typeof P
   { type: "list", label: "Lijst", hint: "opsomming", icon: List, keywords: "lijst opsomming bullets genummerd" },
   { type: "quote", label: "Citaat", hint: "quote", icon: Quote, keywords: "citaat quote uitspraak" },
   { type: "button", label: "Knop", hint: "CTA", icon: MousePointerClick, keywords: "knop button cta link" },
+  { type: "table", label: "Tabel", hint: "rijen | kolommen", icon: Table2, keywords: "tabel table rijen kolommen cijfers" },
 ];
 
 // Artikelopmaak, gelijk aan de publieke pagina (BlogBlocks.tsx).
@@ -766,6 +768,22 @@ function BlockView({
         </figure>
       );
     }
+    case "table":
+      // Eén regel per rij, cellen gescheiden door |. De eerste regel is de kop.
+      // Splitsen zonder trimmen, zodat typen (ook spaties) precies blijft staan.
+      return (
+        <div>
+          <AutoTextarea
+            fieldId={b.id}
+            className="w-full resize-none rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 font-mono text-[13.5px] leading-6 outline-none placeholder:text-gray-300 focus:border-[var(--btn-pay-bg)]"
+            placeholder={"Niche | Sites | Verandering\nReizen | 3 | −12%"}
+            value={b.rows.map((r) => r.join("|")).join("\n")}
+            onChange={(v) => onPatch({ rows: v.split("\n").map((line) => line.split("|")) } as Partial<Block>)}
+          />
+          <p className="mt-1 text-[12px] text-inkSoft">Eén regel per rij, cellen gescheiden door | . De eerste regel is de kop.</p>
+          <input className="mt-2 w-full bg-transparent text-[13px] text-inkSoft outline-none placeholder:text-gray-300" placeholder="Onderschrift of bron (optioneel)" value={b.caption} onChange={(e) => onPatch({ caption: e.target.value } as Partial<Block>)} />
+        </div>
+      );
     case "button":
       return (
         <div className="flex flex-wrap items-center gap-3">

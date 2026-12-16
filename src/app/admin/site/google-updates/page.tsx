@@ -32,7 +32,9 @@ function Effect({ e }: { e: UpdateEffect }) {
       <p className="text-ink">
         <strong>{e.count} sites:</strong> {e.down} daalden, {e.up} stegen, {e.flat} gelijk (±5%) · mediaan{" "}
         <span className={`font-semibold ${tone(e.median)}`}>{pct(e.median)}</span>
+        {e.normalMedian !== null && <span className="text-inkSoft"> · zonder update ervoor: {pct(e.normalMedian)}</span>}
       </p>
+      <p className="mt-0.5 text-xs text-inkSoft">Aantal zoekwoorden op pagina 1 (top 10) van Google NL, vlak vóór de start tegenover de eerste week na het einde.</p>
       {e.overlaps.length > 0 && <p className="mt-1 text-amber-800">Let op: in dezelfde periode begon ook {e.overlaps.join(", ")}.</p>}
       <div className="mt-2 flex flex-wrap gap-1.5">
         {e.niches.map((n) => (
@@ -49,9 +51,10 @@ function Effect({ e }: { e: UpdateEffect }) {
               <tr>
                 <th className="py-1 pr-3 font-medium">Site</th>
                 <th className="py-1 pr-3 font-medium">Niche</th>
-                <th className="py-1 pr-3 text-right font-medium">Week ervoor</th>
-                <th className="py-1 pr-3 text-right font-medium">Week erna</th>
-                <th className="py-1 text-right font-medium">Verschil</th>
+                <th className="py-1 pr-3 text-right font-medium">Top 10 ervoor</th>
+                <th className="py-1 pr-3 text-right font-medium">Top 10 erna</th>
+                <th className="py-1 pr-3 text-right font-medium">Verschil</th>
+                <th className="py-1 text-right font-medium">Zonder update</th>
               </tr>
             </thead>
             <tbody>
@@ -66,7 +69,8 @@ function Effect({ e }: { e: UpdateEffect }) {
                     <td className="py-1 pr-3 text-inkSoft">{s.niche}</td>
                     <td className="py-1 pr-3 text-right tabular-nums">{s.before.toLocaleString("nl-NL")}</td>
                     <td className="py-1 pr-3 text-right tabular-nums">{s.after.toLocaleString("nl-NL")}</td>
-                    <td className={`py-1 text-right font-semibold tabular-nums ${tone(s.change)}`}>{pct(s.change)}</td>
+                    <td className={`py-1 pr-3 text-right font-semibold tabular-nums ${tone(s.change)}`}>{pct(s.change)}</td>
+                    <td className="py-1 text-right tabular-nums text-inkSoft">{s.normal === null ? "–" : pct(s.normal)}</td>
                   </tr>
                 ))}
             </tbody>
@@ -207,8 +211,10 @@ export default async function GoogleUpdatesAdminPage() {
       <section className="mt-4 rounded-lg border border-line bg-surface p-4">
         <h2 className="text-base font-semibold text-ink">Effect op het panel</h2>
         <p className="mt-1 text-sm text-inkSoft">
-          {status.sites} Nederlandse sites (54 publiek, 4 intern), geschat verkeer uit Google NL per week (Ahrefs). Per update: de week
-          vóór de start tegenover de eerste week na het einde. Elk uur worden een paar sites bijgewerkt.
+          {status.sites} Nederlandse sites (54 publiek, 4 intern): per week het aantal zoekwoorden waarmee een site op pagina 1 van Google NL
+          staat (top 10, Ahrefs). Posities, geen verkeer, zodat seizoen en acties minder meetellen. Per update: de stand vlak vóór de start
+          tegenover de eerste week na het einde, naast de verandering in even veel weken ervoor zonder update. Elk uur worden een paar sites
+          bijgewerkt.
         </p>
         <p className="mt-2 text-sm text-ink">
           {status.hasKey ? "Ahrefs-sleutel: ingesteld." : "Ahrefs-sleutel: niet ingesteld (Instellingen → Koppelingen); er wordt niets opgehaald."}{" "}
@@ -220,7 +226,7 @@ export default async function GoogleUpdatesAdminPage() {
             <p className="font-semibold">Ahrefs weigert het ophalen.</p>
             <p className="mt-1">
               {/\b403\b/.test(status.error)
-                ? "De Ahrefs-sleutel heeft geen rechten voor de verkeersgeschiedenis (403 Insufficient permissions). Er worden geen units verbruikt; het panel probeert het elk uur opnieuw."
+                ? "De Ahrefs-sleutel heeft geen rechten voor de positiegeschiedenis (403 Insufficient permissions). Er worden geen units verbruikt; het panel probeert het elk uur opnieuw."
                 : "De Ahrefs-sleutel wordt niet geaccepteerd (401). Controleer de sleutel bij Instellingen → Koppelingen."}
             </p>
             <p className="mt-1 font-mono text-xs text-red-800">{status.error}</p>
@@ -248,7 +254,7 @@ export default async function GoogleUpdatesAdminPage() {
         </div>
         <p className="mt-1 text-xs text-inkSoft">
           Je Ahrefs Lite-abonnement heeft 200.000 units per maand voor alles samen (ook de cijfers van de marktplaatssites). Het panel kost
-          de eerste maand ± 15.000 (aanvullen, Lite kijkt ± 6 maanden terug), daarna ± 12.500 per maand.
+          ± 4.500 eenmalig (aanvullen, Lite kijkt ± 6 maanden terug) en daarna ± 12.500 per maand (minimaal 50 per site per week).
         </p>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <form action={refreshPanelAction}>

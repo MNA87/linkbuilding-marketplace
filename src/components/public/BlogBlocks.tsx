@@ -92,6 +92,43 @@ export default function BlogBlocks({ blocks, images }: { blocks: Block[]; images
               </figure>
             );
           }
+          case "table": {
+            const [head, ...body] = b.rows.map((r) => r.map((c) => c.trim()));
+            if (!head?.some(Boolean)) return null;
+            // Getallen (ook +4,1 / −12 / 35%) rechts uitlijnen, zodat ze onder elkaar staan.
+            const num = (c: string) => /^[+\-−]?\d[\d.,]*\s*(%|procent)?$/.test(c);
+            return (
+              <figure key={b.id} className="my-2 min-w-0">
+                <div className="overflow-x-auto rounded-xl border border-pub-line">
+                  <table className="w-full border-collapse text-left text-[15px] leading-snug text-[#374151]">
+                    <thead className="bg-pub-mist text-[13px] font-semibold uppercase tracking-[.04em] text-pub-soft">
+                      <tr>
+                        {head.map((c, i) => (
+                          <th key={i} scope="col" className={`px-4 py-3 align-bottom ${i > 0 && body.some((r) => num(r[i] ?? "")) ? "text-right" : ""}`}>
+                            <Text text={c} />
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {body
+                        .filter((r) => r.some(Boolean))
+                        .map((r, ri) => (
+                          <tr key={ri} className="border-t border-pub-line">
+                            {head.map((_, i) => (
+                              <td key={i} className={`px-4 py-2.5 ${num(r[i] ?? "") ? "whitespace-nowrap text-right tabular-nums" : ""} ${i === 0 ? "min-w-[10rem] font-medium text-pub-ink" : ""}`}>
+                                <Text text={r[i] ?? ""} />
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                    </tbody>
+                  </table>
+                </div>
+                {b.caption && <figcaption className="mt-2 text-[13px] text-pub-soft">{b.caption}</figcaption>}
+              </figure>
+            );
+          }
           case "button": {
             const href = safeLink(b.href);
             if (!b.label || !href) return null;

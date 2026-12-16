@@ -3,7 +3,7 @@ import { z } from "zod";
 // Blog van de publieke site: bloktypen, validatie en pure hulpjes. Geen
 // database hier (dat zit in blogContent.ts), zodat dit los te testen is.
 
-export const BLOCK_TYPES = ["paragraph", "heading", "image", "list", "quote", "button"] as const;
+export const BLOCK_TYPES = ["paragraph", "heading", "image", "list", "quote", "button", "table"] as const;
 export type BlockType = (typeof BLOCK_TYPES)[number];
 
 const id = z.string().min(1).max(40);
@@ -20,6 +20,9 @@ export const blockSchema = z.discriminatedUnion("type", [
   z.object({ id, type: z.literal("list"), ordered: z.boolean(), items: z.array(z.string().max(2000)).max(100) }),
   z.object({ id, type: z.literal("quote"), text: z.string().max(5000), cite: z.string().max(200) }),
   z.object({ id, type: z.literal("button"), label: z.string().max(120), href: z.string().max(500) }),
+  // Tabel: de eerste rij is de kop. Cellen zijn platte tekst met dezelfde
+  // inline-opmaak als een alinea (**vet**, [link](/pad)).
+  z.object({ id, type: z.literal("table"), rows: z.array(z.array(z.string().max(300)).max(8)).max(80), caption: z.string().max(500) }),
 ]);
 export type Block = z.infer<typeof blockSchema>;
 
@@ -74,6 +77,8 @@ export function emptyBlock(type: BlockType): Block {
       return { id: b, type, text: "", cite: "" };
     case "button":
       return { id: b, type, label: "", href: "" };
+    case "table":
+      return { id: b, type, rows: [["Kolom 1", "Kolom 2"], ["", ""]], caption: "" };
   }
 }
 
@@ -92,6 +97,8 @@ export function plainText(blocks: Block[]): string {
           return b.caption;
         case "button":
           return "";
+        case "table":
+          return [...b.rows.map((r) => r.map(stripInline).join(" ")), b.caption].join(" ");
       }
     })
     .filter(Boolean)

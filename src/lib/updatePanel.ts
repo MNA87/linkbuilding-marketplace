@@ -5,15 +5,23 @@ import { ahrefsGet } from "@/lib/websiteMetrics";
 // Wat deed een Google-update met echte Nederlandse sites?
 //
 // Een vast panel Nederlandse sites (niet van de eigenaar, niet in de
-// marktplaats), verdeeld over niches. Per site bewaren we het geschatte
-// wekelijkse verkeer uit Google NL (Ahrefs, metrics-history, per week). Per
-// update vergelijken we de laatste hele week vóór de start met de eerste hele
-// week na het einde. Publiek tonen we alleen groepscijfers, nooit een site
-// met haar daling; de interne sites (concurrenten) tellen daar niet mee.
+// marktplaats), verdeeld over niches. Per site bewaren we per week het aantal
+// zoekwoorden waarmee de site op pagina 1 van Google NL staat (top 10; Ahrefs
+// keywords-history). Dat zijn posities, geen verkeer: geschat verkeer volgt
+// ook het seizoen (Black Friday, vakanties), posities veel minder. Zo meten
+// ook Sistrix en de meeste update-analyses. (Tot 16 dec 2026 bewaarde het
+// panel geschat verkeer; die cijfers zijn toen gewist.)
 //
-// Kosten: 11 Ahrefs-units per weekcijfer, minimaal 50 per opvraag. Eenmalig
-// aanvullen tot HISTORY_DAYS terug (± 24 weken × 58 sites ≈ 15.000 units,
-// verspreid over de uren), daarna elke week de laatste weken.
+// Per update vergelijken we de stand vlak vóór de start met de eerste stand
+// na het einde, en zetten we daar de "normale" schommeling naast: dezelfde
+// periode direct ervoor, zonder update. Publiek tonen we groepscijfers; de
+// interne sites (concurrenten) tellen nooit mee.
+//
+// Kosten: 3 Ahrefs-units per weekcijfer (datum, top 3, top 4-10), minimaal 50
+// per opvraag. Eenmalig aanvullen tot HISTORY_DAYS terug (± 25 weken × 58
+// sites ≈ 4.400 units, verspreid over de uren), daarna elke week de laatste
+// weken. Het kolomnaam "traffic" in PanelTraffic is gebleven; het getal is
+// het aantal top-10-zoekwoorden.
 //
 // Ahrefs Lite geeft maar ± 6 maanden terug: een vraag die verder teruggaat
 // wordt geweigerd met "403 Insufficient permissions" (ook via MCP; getest
@@ -50,8 +58,8 @@ const WEEK = 7 * DAY;
 const REFRESH_AFTER = 6 * DAY;
 /** Sites per uurronde, zodat het aanvullen en verversen gespreid gaat. */
 const PER_RUN = 8;
-/** Onder dit verkeer per week is een site te klein voor een betrouwbaar percentage. */
-const MIN_TRAFFIC = 100;
+/** Onder dit aantal top-10-zoekwoorden is een site te klein voor een betrouwbaar percentage. */
+const MIN_KEYWORDS = 100;
 /** Binnen ± deze grens telt een site als "gelijk gebleven". */
 const FLAT = 0.05;
 
@@ -61,8 +69,8 @@ const ymd = (d: Date) => d.toISOString().slice(0, 10);
 
 /** Ahrefs zet het verbruik elke maand op de 16e weer op nul. */
 const AHREFS_RESET_DAY = 16;
-/** Ahrefs rekent 11 units per weekcijfer (datum + verkeer), minimaal 50 per opvraag. */
-export const unitsFor = (rows: number) => Math.max(50, rows * 11);
+/** Ahrefs rekent 3 units per weekcijfer (datum, top 3, top 4-10), minimaal 50 per opvraag. */
+export const unitsFor = (rows: number) => Math.max(50, rows * 3);
 
 /** De Ahrefs-factuurmaand van een datum: "2026-12" loopt van 16 dec t/m 15 jan. */
 export function unitPeriod(d: Date): string {
@@ -99,19 +107,19 @@ async function addUnits(period: string, units: number) {
   });
 }
 
-/** Ahrefs-antwoord → weekpunten. */
+/** Ahrefs-antwoord (keywords-history) → weekpunten met het aantal top-10-zoekwoorden. */
 export function parseHistory(data: unknown): { week: Date; traffic: number }[] {
-  const rows = (data as { metrics?: { date?: string; org_traffic?: number }[] } | null)?.metrics;
+  const rows = (data as { keywords?: { date?: string; top3?: number; top4_10?: number }[] } | null)?.keywords;
   if (!Array.isArray(rows)) return [];
   return rows
-    .filter((r) => r && typeof r.date === "string" && typeof r.org_traffic === "number")
-    .map((r) => ({ week: new Date(r.date!.slice(0, 10) + "T00:00:00Z"), traffic: r.org_traffic! }))
+    .filter((r) => r && typeof r.date === "string" && typeof r.top3 === "number" && typeof r.top4_10 === "number")
+    .map((r) => ({ week: new Date(r.date!.slice(0, 10) + "T00:00:00Z"), traffic: r.top3! + r.top4_10! }))
     .filter((p) => !Number.isNaN(p.week.getTime()));
 }
 
 async function fetchWeeks(domain: string, from: string, key: string) {
   const data = await ahrefsGet(
-    "site-explorer/metrics-history",
+    "site-explorer/keywords-history",
     {
       target: domain,
       mode: "subdomains",
@@ -119,7 +127,7 @@ async function fetchWeeks(domain: string, from: string, key: string) {
       date_from: from,
       date_to: ymd(new Date()),
       history_grouping: "weekly",
-      select: "date,org_traffic",
+      select: "date,top3,top4_10",
     },
     key
   );
@@ -194,25 +202,37 @@ export async function refreshPanel(limit = PER_RUN): Promise<number> {
 
 // ---------------------------------------------------------------- effect
 
-export type SiteEffect = { domain: string; niche: string; internal: boolean; before: number; after: number; change: number };
+export type SiteEffect = {
+  domain: string;
+  niche: string;
+  internal: boolean;
+  before: number;
+  after: number;
+  change: number;
+  /** Verandering in even lange periode direct ervoor (zonder deze update), of null. */
+  normal: number | null;
+};
 
 /**
- * Effect op één site: de laatste hele week vóór de start tegenover de eerste
- * hele week na het einde. null als de cijfers er (nog) niet zijn of de site te
- * klein is. De week erna moet al voorbij zijn.
+ * Effect op één site: de laatste stand vóór de start tegenover de eerste stand
+ * na het einde, plus de "normale" verandering over even veel weken direct
+ * daarvoor. null als de cijfers er (nog) niet zijn of de site te klein is. De
+ * week na het einde moet al voorbij zijn (Ahrefs stelt recente weken bij).
  */
 export function siteEffect(
   points: { week: Date; traffic: number }[],
   startedAt: Date,
   endedAt: Date,
   now: Date = new Date()
-): { before: number; after: number; change: number } | null {
+): { before: number; after: number; change: number; normal: number | null } | null {
   const sorted = [...points].sort((a, b) => a.week.getTime() - b.week.getTime());
-  const before = [...sorted].reverse().find((p) => p.week.getTime() + WEEK <= startedAt.getTime());
-  // Alleen een volle week: de lopende week is nog niet compleet.
+  const before = [...sorted].reverse().find((p) => p.week.getTime() <= startedAt.getTime());
   const after = sorted.find((p) => p.week.getTime() >= endedAt.getTime() && p.week.getTime() + WEEK <= now.getTime());
-  if (!before || !after || before.traffic < MIN_TRAFFIC) return null;
-  return { before: before.traffic, after: after.traffic, change: (after.traffic - before.traffic) / before.traffic };
+  if (!before || !after || before.traffic < MIN_KEYWORDS) return null;
+  const span = after.week.getTime() - before.week.getTime();
+  const earlier = [...sorted].reverse().find((p) => p.week.getTime() <= before.week.getTime() - span);
+  const normal = earlier && earlier.traffic >= MIN_KEYWORDS ? (before.traffic - earlier.traffic) / earlier.traffic : null;
+  return { before: before.traffic, after: after.traffic, change: (after.traffic - before.traffic) / before.traffic, normal };
 }
 
 const median = (xs: number[]) => {
@@ -230,6 +250,8 @@ export type UpdateEffect = {
   down: number;
   flat: number;
   median: number;
+  /** Middelste verandering in de even lange periode ervoor, zonder update (null als onbekend). */
+  normalMedian: number | null;
   niches: { niche: string; count: number; median: number }[];
   /** Andere updates die tijdens de meetperiode begonnen. */
   overlaps: string[];
@@ -247,6 +269,10 @@ export function summarize(sites: SiteEffect[], overlaps: string[]): UpdateEffect
     down: pub.filter((s) => s.change < -FLAT).length,
     flat: pub.filter((s) => Math.abs(s.change) <= FLAT).length,
     median: median(pub.map((s) => s.change)),
+    normalMedian: (() => {
+      const xs = pub.map((s) => s.normal).filter((x): x is number => x !== null);
+      return xs.length >= pub.length / 2 ? median(xs) : null;
+    })(),
     niches: Array.from(byNiche, ([niche, xs]) => ({ niche, count: xs.length, median: median(xs) })).sort((a, b) => b.median - a.median),
     overlaps,
   };
@@ -257,10 +283,14 @@ export function summarize(sites: SiteEffect[], overlaps: string[]): UpdateEffect
  * Storingen en updates die nog lopen krijgen geen effect.
  */
 export async function updateEffects(
-  updates: { id: string; name: string; kind: string; startedAt: Date; endedAt: Date | null }[]
+  updates: { id: string; name: string; kind: string; startedAt: Date; endedAt: Date | null; announcedOnly?: boolean; announced?: boolean }[]
 ): Promise<Map<string, UpdateEffect>> {
+  // Alleen aangekondigd (nog niet begonnen): telt niet mee, ook niet als
+  // overlap; startedAt is dan de datum van de aankondiging. Admin geeft
+  // databaserijen (announcedOnly), de publieke lijst `announced`.
+  const announcedOnly = (u: { announcedOnly?: boolean; announced?: boolean }) => Boolean(u.announcedOnly ?? u.announced);
   const out = new Map<string, UpdateEffect>();
-  const done = updates.filter((u) => u.endedAt && u.kind !== "issue");
+  const done = updates.filter((u) => u.endedAt && u.kind !== "issue" && !announcedOnly(u));
   if (!done.length) return out;
   const rows = await prisma.panelTraffic.findMany({ orderBy: { week: "asc" } }).catch(() => []);
   if (!rows.length) return out;
@@ -277,7 +307,7 @@ export async function updateEffects(
     const windowStart = u.startedAt.getTime() - WEEK;
     const windowEnd = u.endedAt!.getTime() + WEEK;
     const overlaps = updates
-      .filter((o) => o.id !== u.id && o.kind !== "issue")
+      .filter((o) => o.id !== u.id && o.kind !== "issue" && !announcedOnly(o))
       .filter((o) => o.startedAt.getTime() >= windowStart && o.startedAt.getTime() <= windowEnd)
       .map((o) => o.name);
     out.set(u.id, summarize(sites, overlaps));

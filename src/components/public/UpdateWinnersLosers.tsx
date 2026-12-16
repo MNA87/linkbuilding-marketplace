@@ -14,7 +14,7 @@ const T = {
     site: "Site",
     niche: "Niche",
     change: "Verschil",
-    note: "Geschat verkeer uit Google NL (Ahrefs): de week vóór de start tegenover de eerste week na het einde. Een daling hoeft niet door de update te komen: seizoen, acties en eigen wijzigingen spelen ook mee.",
+    note: "Aantal zoekwoorden in de top 10 van Google NL (Ahrefs): vlak vóór de start tegenover de eerste week na het einde. Een daling hoeft niet door de update te komen: eigen wijzigingen en seizoenspagina's spelen ook mee.",
   },
   en: {
     title: "Winners and losers",
@@ -23,7 +23,7 @@ const T = {
     site: "Site",
     niche: "Niche",
     change: "Change",
-    note: "Estimated traffic from Google NL (Ahrefs): the week before the start versus the first week after the end. A drop isn't necessarily caused by the update: season, promotions and a site's own changes play a part too.",
+    note: "Number of keywords in Google NL's top 10 (Ahrefs): just before the start versus the first week after the end. A drop isn't necessarily caused by the update: a site's own changes and seasonal pages play a part too.",
   },
 };
 

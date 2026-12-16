@@ -102,9 +102,12 @@ wat jij kiest. Afgeronde punten mogen hieruit (of naar "Gedaan").
   concept, zie Gedaan; nog juridisch laten nalezen); (2) de nieuwsronde levert bij een nieuwe update een concepttekst voor de
   eigen uitleg (Admin → Google-updates); (3) ~~"Nu bezig"-balk op home en
   blog~~ (gedaan); (4) Ahrefs vragen of afgeleide
-  groepscijfers publiek mogen (dan in Admin "publiek tonen" aan); (5) ±15
+  groepscijfers en sitenamen publiek mogen (sitenamen staan sinds 16 dec
+  weer uit; aanzetten in Admin → Google-updates); (5) ±15
   kleinere niche-sites aan het panel toevoegen (kleine sites schommelen
-  sterker).
+  sterker); (6) vergelijken met dezelfde weken vorig jaar kan niet met
+  Ahrefs Lite (± 6 maanden terug, getest 16 dec): pas bij een hoger
+  abonnement, of zelf via Search Console (16 maanden).
 
 - [ ] **Engelse versie: restpunten.** Publieke site, klantplatform, mails en
   leveranciers zijn Engels (fase 1–2c, zie "Gedaan"). Nog: Engelse
@@ -114,6 +117,21 @@ wat jij kiest. Afgeronde punten mogen hieruit (of naar "Gedaan").
   admins blijven Nederlands.
 
 ## Gedaan (recent)
+
+- **Google-updates gemeten op posities in plaats van verkeer (16 dec).**
+  Geschat verkeer volgde te veel het seizoen (Black Friday, Sinterklaas,
+  minder reizen): het artikel over de core-update van november noemde
+  daardoor verkeerde winnaars en verliezers. Nu, zoals Sistrix en de meeste
+  update-analyses: het aantal zoekwoorden in de top 10 van Google NL
+  (Ahrefs keywords-history), vlak vóór de start tegenover de eerste week na
+  het einde, naast even veel weken ervoor zonder update ("normaal").
+  Artikel herschreven (tabel per niche, #1/#2 en AI-overzicht, werkwijze,
+  vragen; geen sitenamen; nieuwe grafiek), panel omgezet (oude cijfers
+  gewist, vult zich in ± 8 uur opnieuw, ± 4.500 units eenmalig), sitenamen
+  publiek uit tot Ahrefs akkoord is. Nieuw blok in de blog-editor:
+  **Tabel** (één regel per rij, cellen met |). Een alleen aangekondigde
+  update (zoals de december-core-update, aangekondigd op 24 nov) telt niet
+  meer als "liep in dezelfde periode".
 
 - **"Nu bezig"-balk op home en blog (16 dec).** Smalle balk bovenaan de
   homepage (NL en EN) en de blog zodra Google een update uitrolt (oranje,
