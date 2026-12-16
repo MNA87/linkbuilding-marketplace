@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { refreshPanel } from "@/lib/updatePanel";
-import { enormailKey, fetchLists, syncEnormail } from "@/lib/enormail";
+import { createList, enormailKey, fetchLists, syncEnormail, type EnormailList } from "@/lib/enormail";
 
 // Admin → Publieke site → Google-updates.
 
@@ -84,6 +84,25 @@ export async function setEnormailListAction(formData: FormData): Promise<void> {
     if (!found) return;
     list = found;
   }
+  await applyEnormailList(list);
+}
+
+/** Enormail: een nieuwe lijst aanmaken en die meteen gebruiken. */
+export async function createEnormailListAction(formData: FormData): Promise<void> {
+  if (!(await isAdmin())) return;
+  const title = String(formData.get("title") ?? "").trim().slice(0, 100);
+  const key = await enormailKey();
+  if (!title || !key) return;
+  try {
+    await applyEnormailList(await createList(key, title));
+  } catch (e) {
+    const message = e instanceof Error ? e.message : "Onbekende fout bij Enormail.";
+    await prisma.siteSettings.upsert({ where: { id: 1 }, create: { id: 1, enormailError: message }, update: { enormailError: message } });
+    revalidatePath("/admin/site/google-updates");
+  }
+}
+
+async function applyEnormailList(list: EnormailList) {
   await prisma.siteSettings.upsert({
     where: { id: 1 },
     create: { id: 1, enormailListId: list.id, enormailListName: list.title, enormailError: "" },

@@ -6,6 +6,7 @@ import { subscriberCounts } from "@/lib/updateSubscribers";
 import { enormailStatus, fetchLists, type EnormailList } from "@/lib/enormail";
 import { getApiKey } from "@/lib/apiCredentials";
 import {
+  createEnormailListAction,
   refreshPanelAction,
   saveUpdateAction,
   setEffectPublicAction,
@@ -156,6 +157,22 @@ export default async function GoogleUpdatesAdminPage() {
                 ))}
               </select>
               <button className="rounded-md border border-line bg-surface px-3 py-1.5 text-sm font-medium text-ink hover:bg-gray-50">Opslaan</button>
+            </form>
+            <form action={createEnormailListAction} className="mt-2 flex flex-wrap items-center gap-2">
+              <label htmlFor="enormail-new" className="text-sm text-ink">
+                Of een nieuwe lijst
+              </label>
+              <input
+                id="enormail-new"
+                name="title"
+                required
+                maxLength={100}
+                defaultValue="Google-updates Publito"
+                className="min-w-0 rounded-md border border-line bg-surface px-2 py-1.5 text-sm"
+              />
+              <button className="rounded-md border border-line bg-surface px-3 py-1.5 text-sm font-medium text-ink hover:bg-gray-50">
+                Aanmaken en gebruiken
+              </button>
             </form>
             {enormail.listId && (
               <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-ink">

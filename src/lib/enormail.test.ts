@@ -110,3 +110,19 @@ describe("syncEnormail", () => {
     expect(db.settings.enormailError).toMatch(/fout@x\.nl/);
   });
 });
+
+describe("createList", () => {
+  it("maakt een lijst aan en vindt hem op naam als het ID niet in het antwoord staat", async () => {
+    const { createList } = await import("./enormail");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string, init: RequestInit) => {
+        if (init.method === "POST") return new Response('{"status":"ok"}');
+        return new Response(JSON.stringify([{ listid: "old", title: "Oud" }, { listid: "n1", title: "Google-updates Publito" }]));
+      })
+    );
+    const p = createList("sleutel", "Google-updates Publito");
+    await vi.runAllTimersAsync();
+    expect(await p).toEqual({ id: "n1", title: "Google-updates Publito" });
+  });
+});

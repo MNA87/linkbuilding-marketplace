@@ -118,6 +118,21 @@ export async function fetchLists(key: string): Promise<EnormailList[]> {
   return all;
 }
 
+/**
+ * Een nieuwe lijst aanmaken (zonder Enormail's eigen meldingsmail per
+ * aanmelding). Geeft de nieuwe lijst terug; staat het ID niet in het
+ * antwoord, dan zoeken we hem op naam op.
+ */
+export async function createList(key: string, title: string): Promise<EnormailList> {
+  const body = await call(key, "POST", "/lists.json", { title, notify_on_subscribe: "0" });
+  const made = parseLists(body).find((l) => l.id);
+  if (made) return { id: made.id, title: made.title || title };
+  await sleep(PAUSE);
+  const found = (await fetchLists(key)).filter((l) => l.title === title).pop();
+  if (!found) throw new EnormailError("Enormail heeft de lijst niet aangemaakt.", 500);
+  return found;
+}
+
 async function setError(message: string) {
   await prisma.siteSettings.upsert({ where: { id: 1 }, create: { id: 1, enormailError: message }, update: { enormailError: message } });
 }
