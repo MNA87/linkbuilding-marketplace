@@ -11,9 +11,15 @@ import { ahrefsGet } from "@/lib/websiteMetrics";
 // week na het einde. Publiek tonen we alleen groepscijfers, nooit een site
 // met haar daling; de interne sites (concurrenten) tellen daar niet mee.
 //
-// Kosten: 11 Ahrefs-units per weekcijfer. Eenmalig aanvullen vanaf
-// BACKFILL_FROM (± 55 weken × 58 sites ≈ 35.000 units, verspreid over de
-// uren), daarna elke week de laatste weken (± 2.000 units per week).
+// Kosten: 11 Ahrefs-units per weekcijfer, minimaal 50 per opvraag. Eenmalig
+// aanvullen tot HISTORY_DAYS terug (± 24 weken × 58 sites ≈ 15.000 units,
+// verspreid over de uren), daarna elke week de laatste weken.
+//
+// Ahrefs Lite geeft maar ± 6 maanden terug: een vraag die verder teruggaat
+// wordt geweigerd met "403 Insufficient permissions" (ook via MCP; getest
+// 16 dec 2026: vanaf juli lukt, vóór half juni niet). Daarom vragen we
+// nooit verder terug dan HISTORY_DAYS; oudere weken die we al hebben blijven
+// gewoon bewaard.
 
 export type PanelSite = { domain: string; niche: string; internal?: boolean };
 
@@ -36,8 +42,9 @@ export const PANEL_SITES: PanelSite[] = [
   ...["rankingmasters.nl", "roxtar.nl", "growinglemon.nl", "ploko.nl"].map((d) => ({ domain: d, niche: "SEO-concurrenten", internal: true })),
 ];
 
-export const BACKFILL_FROM = "2025-11-24";
 const DAY = 86_400_000;
+/** Zo ver vraagt het panel maximaal terug (binnen de ± 6 maanden van Lite). */
+export const HISTORY_DAYS = 170;
 const WEEK = 7 * DAY;
 /** Hoe oud het laatste ophalen per site mag zijn. */
 const REFRESH_AFTER = 6 * DAY;
@@ -143,9 +150,10 @@ export async function refreshPanel(limit = PER_RUN): Promise<number> {
   let done = 0;
   for (const site of due) {
     const last = byDomain.get(site.domain)?.week;
-    // Nieuwe site: vanaf BACKFILL_FROM. Anders de laatste drie weken opnieuw
+    // Nieuwe site: zo ver terug als Lite toestaat. Anders de laatste drie weken opnieuw
     // (Ahrefs stelt recente weken soms nog bij) en alles daarna.
-    const from = last ? ymd(new Date(last.getTime() - 3 * WEEK)) : BACKFILL_FROM;
+    const earliest = now - HISTORY_DAYS * DAY;
+    const from = ymd(new Date(Math.max(earliest, last ? last.getTime() - 3 * WEEK : earliest)));
     const expected = unitsFor(Math.ceil((now - new Date(from).getTime()) / WEEK) + 1);
     if (used + expected > budget.limit) {
       console.log(`panel: maandgrens bereikt (${used} van ${budget.limit} units), rest volgt in de volgende periode`);

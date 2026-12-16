@@ -134,7 +134,7 @@ export default async function GoogleUpdatesAdminPage() {
         </div>
         <p className="mt-1 text-xs text-inkSoft">
           Je Ahrefs Lite-abonnement heeft 200.000 units per maand voor alles samen (ook de cijfers van de marktplaatssites). Het panel kost
-          de eerste maand ± 35.000 (aanvullen), daarna ± 12.500 per maand.
+          de eerste maand ± 15.000 (aanvullen, Lite kijkt ± 6 maanden terug), daarna ± 12.500 per maand.
         </p>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <form action={refreshPanelAction}>
