@@ -83,7 +83,7 @@ export default async function HomeView({
           const b1 = asLink(b.hero.button1);
           const b2 = asLink(b.hero.button2);
           return (
-            <Section className="!pb-12 sm:!pb-16">
+            <Section className="!pb-12 sm:!pb-16 lg:!pt-12">
               <div className="grid items-center gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
                 <div>
                   <Chips items={asList(b.hero.chips)} />
@@ -112,7 +112,7 @@ export default async function HomeView({
                     ))}
                   </dl>
                 </div>
-                {sample.length >= 2 ? (
+                {sample.length > 0 ? (
                   // Geanimeerde AI-demo met echte sites (zonder domeinnaam en prijs); valt terug op de schermafbeeldingen.
                   <div className="min-w-0">
                     <AiDemo
