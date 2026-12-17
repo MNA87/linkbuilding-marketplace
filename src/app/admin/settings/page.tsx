@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import ListManager, { type ListItem } from "./ListManager";
 import NoindexToggle from "./NoindexToggle";
 import AutoPublishToggle from "./AutoPublishToggle";
+import McpToggle from "./McpToggle";
 import AlertMailsToggle from "./AlertMailsToggle";
 import ResetTestdata from "./ResetTestdata";
 import PluginReleases from "./PluginReleases";
@@ -33,7 +34,7 @@ import { nlDate } from "@/lib/customerOrders";
 import { credentialStatuses } from "@/lib/apiCredentials";
 import DetailsForm from "@/components/DetailsForm";
 import { setSellerDetailsAction, setWhatsappAction } from "./actions";
-import { getNoindexEnabled, getAutoPublishEnabled, getButtonColors, getMenuColors } from "@/lib/siteSettings";
+import { getNoindexEnabled, getAutoPublishEnabled, getButtonColors, getMenuColors, getMcpEnabled } from "@/lib/siteSettings";
 
 export const metadata: Metadata = { title: "Instellingen" };
 
@@ -64,7 +65,7 @@ export default async function AdminSettingsPage({
   const requested = sp.tab;
   const list = LISTS.find((l) => l.key === sp.lijst)?.key ?? "niches";
   const tab: TabKey = TABS.find((t) => t.key === requested)?.key ?? "algemeen";
-  const [lists, noindexEnabled, autoPublishEnabled, buttonColors, menuColors, settings, credentials] =
+  const [lists, noindexEnabled, autoPublishEnabled, buttonColors, menuColors, settings, credentials, mcpEnabled] =
     await Promise.all([
       tab === "keuzelijsten" ? listItems() : null,
       getNoindexEnabled(),
@@ -73,6 +74,7 @@ export default async function AdminSettingsPage({
       getMenuColors(),
       prisma.siteSettings.findUnique({ where: { id: 1 } }),
       credentialStatuses(),
+      getMcpEnabled(),
     ]);
   const overview = tab === "koppelingen" ? await metricsOverview() : null;
   const mailbox = tab === "koppelingen" ? await mailboxStatus() : null;
@@ -110,6 +112,7 @@ export default async function AdminSettingsPage({
           <>
             <NoindexToggle initialNoindexEnabled={noindexEnabled} />
             <AutoPublishToggle initialAutoPublishEnabled={autoPublishEnabled} />
+            <McpToggle initialEnabled={mcpEnabled} />
             <WritingPriceSetting initialPrice={Number(settings?.writingPrice ?? 25)} />
           </>
         )}

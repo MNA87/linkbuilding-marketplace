@@ -22,6 +22,7 @@ const NAV_T = {
     cart: "Winkelmandje",
     invoices: "Facturen",
     account: "Account",
+    ai: "AI-koppeling",
   },
   en: {
     dashboard: "Dashboard",
@@ -33,6 +34,7 @@ const NAV_T = {
     cart: "Cart",
     invoices: "Invoices",
     account: "Account",
+    ai: "AI connection",
   },
 };
 
@@ -66,7 +68,7 @@ export default async function CustomerLayout({
     }),
     prisma.siteSettings.findUnique({
       where: { id: 1 },
-      select: { sellerEmail: true, whatsappNumber: true },
+      select: { sellerEmail: true, whatsappNumber: true, mcpEnabled: true },
     }),
     getMenuColors(),
     prisma.orderItem.count({ where: awaitingContentWhere(session.user.id) }),
@@ -94,6 +96,10 @@ export default async function CustomerLayout({
       icon: "Package",
       badge: expiringCount + unreadMessages + toFillCount,
     },
+    // AI-koppeling (MCP): alleen in het menu als de admin hem aan heeft gezet.
+    ...(settings?.mcpEnabled
+      ? [{ section: t.manage, sectionColor: colors.manage, href: "/dashboard/ai", label: t.ai, icon: "Bot" as const }]
+      : []),
     {
       section: t.admin,
       sectionColor: colors.admin,

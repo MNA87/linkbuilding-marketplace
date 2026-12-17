@@ -70,3 +70,17 @@ export async function setMenuColors(colors: MenuColors): Promise<void> {
   const data = { menuColorBuy: colors.buy, menuColorManage: colors.manage, menuColorAdmin: colors.admin };
   await prisma.siteSettings.upsert({ where: { id: 1 }, create: { id: 1, ...data }, update: data });
 }
+
+/** AI-koppeling (MCP) aan of uit; uit = /api/mcp weigert elke sleutel. */
+export async function getMcpEnabled(): Promise<boolean> {
+  const settings = await prisma.siteSettings.findUnique({ where: { id: 1 }, select: { mcpEnabled: true } });
+  return settings?.mcpEnabled ?? false;
+}
+
+export async function setMcpEnabled(enabled: boolean): Promise<void> {
+  await prisma.siteSettings.upsert({
+    where: { id: 1 },
+    create: { id: 1, mcpEnabled: enabled },
+    update: { mcpEnabled: enabled },
+  });
+}

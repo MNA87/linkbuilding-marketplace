@@ -27,35 +27,52 @@ export const EN_PAGES: Record<CmsSlug, EnPage> = {
         title1: "Google finds you.",
         title2: "AI mentions you.",
         intro:
-          "Backlinks on vetted sites with real visitors, so search engines and AI assistants know your brand. You see the metrics and price of every site up front.",
-        button1: { label: "Sign up", href: "/register?lang=en" },
-        button2: { label: "Free link building analysis", href: "/en/contact" },
+          "Backlinks on vetted Dutch and Belgian sites with real visitors. You choose the site, see the metrics and price up front, and follow every link in your own dashboard.",
+        button1: { label: "Create a free account", href: "/register?lang=en" },
+        button2: { label: "How it works", href: "#zo-werkt-het" },
         stats: [
-          { value: "€ {prijsBlog}", label: "blog link from" },
+          { value: "€ {prijsBlog}", label: "blog link from (excl. VAT)" },
           { value: "€ 0", label: "subscription" },
           { value: "€ {prijsSchrijven}", label: "article written for you" },
         ],
+        sampleTitle: "Live from the marketplace",
+        sampleNote: "You see the domain name once you create a free account.",
+        sampleButton: { label: "View all sites", href: "/register?lang=en" },
       },
       usps: {
-        eyebrow: "Choose, order, live",
-        title: "How we make link building simple.",
+        eyebrow: "Why Publito",
+        title: "You choose, you follow, we place.",
         items: [
           {
-            title: "Choose your sites",
-            text: "Filter by niche, DR, traffic and price. Everything visible up front, no surprises afterwards.",
-            highlight: false,
-          },
-          {
-            title: "Easy payment",
-            text: "Pay online straight away. Agencies and regular customers can order on account by arrangement, with one invoice per month.",
+            title: "Online right after approval",
+            text: "The sites are connected directly to Publito. Once your article is approved, it goes live within a minute. Prefer later? Pick the date yourself.",
             highlight: true,
           },
           {
-            title: "Article your way",
-            text: "Supply your own text, or let us write an editorial article with an image for € {prijsSchrijven}.",
+            title: "You're in control",
+            text: "You choose the site, the category, the publication date and whether the link is dofollow or nofollow. You even see the article's URL up front.",
             highlight: false,
           },
-          { title: "Placed quickly", text: "Status per placement in your dashboard, from order to live.", highlight: false },
+          {
+            title: "Every link in your dashboard",
+            text: "Status per link, the live URL and an email as soon as it's online. Organise everything by project and renew yearly links in one click.",
+            highlight: false,
+          },
+          {
+            title: "Metrics that stay current",
+            text: "DR, DA, traffic, Trust Flow and spam score per site, updated automatically every month. Filter by niche, country, language and price.",
+            highlight: false,
+          },
+          {
+            title: "Article your way",
+            text: "Type your text, share a Google Doc or supply it later. Or let us write an article with an image for € {prijsSchrijven}.",
+            highlight: false,
+          },
+          {
+            title: "Pay the way that suits you",
+            text: "iDEAL or credit card, with a proper invoice. Business in the EU? We reverse-charge the VAT. Agencies can order on account by arrangement.",
+            highlight: false,
+          },
         ],
       },
       steps: {
@@ -64,7 +81,7 @@ export const EN_PAGES: Record<CmsSlug, EnPage> = {
         items: [
           { label: "01 — Select", title: "Choose your sites", text: "Niche, DR, traffic and price per site." },
           { label: "02 — Fill in", title: "Supply your content", text: "Your own text, a Google Doc, or we write it." },
-          { label: "03 — Confirm", title: "Confirm and follow", text: "Pay now, or on account by arrangement. Live status per link." },
+          { label: "03 — Confirm", title: "Confirm and follow", text: "Pay with iDEAL or credit card and see in your dashboard when the link goes live." },
         ],
       },
       compare: {
@@ -74,7 +91,7 @@ export const EN_PAGES: Record<CmsSlug, EnPage> = {
         goodTitle: "Every site known up front",
         goodPoints: [
           "Vetted sites with their own visitors",
-          "DR, traffic and niche visible up front",
+          "DR, traffic and niche visible up front, updated monthly",
           "An article that fits the site",
           "A fixed price per site, before you order",
         ],
@@ -87,6 +104,14 @@ export const EN_PAGES: Record<CmsSlug, EnPage> = {
           "One package price, no breakdown",
         ],
       },
+      proof: {
+        eyebrow: "Our own data",
+        title: "We measure what Google does.",
+        text: "With every Google update we track the rankings of more than 50 Dutch sites, keyword by keyword. So you see not just that something changes, but for whom and by how much.",
+        points: ["Every update in one place, with date and duration", "Effect on Dutch sites, measured in rankings", "Free email alert when a new update starts"],
+        button: { label: "View the Google updates", href: "/en/google-updates" },
+      },
+      reviews: { eyebrow: "Customer reviews", title: "What customers say.", items: [] },
       prices: {
         eyebrow: "Pricing",
         title: "Fair prices, per placement.",
@@ -103,11 +128,15 @@ export const EN_PAGES: Record<CmsSlug, EnPage> = {
         },
         {
           q: "How quickly will my link be live?",
-          a: "Most placements go live within a few working days. You follow the status of each link in your dashboard and get a message as soon as the article is online.",
+          a: "After you order, we check your article. Once it's approved, the connection with the site publishes it automatically, usually within a minute. Want it later? Pick a publication date yourself. You get an email as soon as the article is live.",
         },
         {
           q: "Can I order on account?",
           a: "By arrangement, yes. By default you pay online straight away. Agencies and regular customers can order on account by arrangement and then receive one consolidated invoice per month. Get in touch to discuss the options.",
+        },
+        {
+          q: "What can I manage myself in the dashboard?",
+          a: "You choose the site, the category and the publication date, and whether the link is dofollow or nofollow. After that you see the status and live URL of every link, organise placements by project, renew yearly links and download your invoices.",
         },
         {
           q: "What is the difference between a blog link and a homepage link?",
@@ -121,7 +150,7 @@ export const EN_PAGES: Record<CmsSlug, EnPage> = {
     seo: {
       title: "Backlink pricing, per placement · Publito",
       description:
-        "Transparent prices per placement. Blog links from € 35 (permanent), homepage links from € 67 per year. No subscription.",
+        "Transparent prices per placement. Blog links from € {prijsBlog} (permanent), homepage links from € {prijsHomepage} per year. No subscription.",
       keyword: "backlink prices",
     },
     blocks: {
@@ -490,6 +519,105 @@ export const EN_PAGES: Record<CmsSlug, EnPage> = {
         text: "Real sites with real visitors and their own editorial team: an update changes little there. See each site's metrics and price before you order.",
         button: { label: "View the marketplace", href: "/register?lang=en" },
       },
+    },
+  },
+
+  "ai-koppeling": {
+    seo: {
+      title: "Find backlinks with Claude or Cursor (MCP) · Publito",
+      description:
+        "Connect Publito to your AI assistant. Ask in plain language which sites fit, with DR, traffic and price, and follow your own orders. Free for customers.",
+      keyword: "backlinks mcp",
+    },
+    blocks: {
+      hero: {
+        chips: ["MCP", "Claude · Cursor", "Free for customers"],
+        title: "Just ask your AI.",
+        intro:
+          "Connect Publito to Claude or Cursor and ask in plain language which sites suit your client. You get real sites from the marketplace back, with DR, traffic and your price, and see how your orders are doing.",
+        button1: { label: "Create a free account", href: "/register?lang=en" },
+        button2: { label: "How to connect", href: "#koppelen" },
+        demoPrompt: "Which sites do you recommend for a blog link? Different niches, please.",
+        demoTool: "Publito · search sites",
+        demoAnswer: "These are strong sites available right now, each in a different niche:",
+        demoOutro: "Shall I open the order link for one of these sites?",
+        demoNote: "Real sites and prices from the marketplace. You see the domain once connected.",
+      },
+      can: {
+        eyebrow: "What you can ask",
+        title: "Your marketplace, in a conversation.",
+        intro: "The assistant searches the same data you see in your dashboard: only active sites, at the price that applies to you.",
+        items: [
+          {
+            title: "Search sites",
+            text: "Filter by niche, country, DR, traffic, price and duration, or search by topic. Sort by DR, traffic or price.",
+            example: "Lifestyle sites in the Netherlands with DR 30+ under € 200?",
+          },
+          {
+            title: "Look at a site",
+            text: "All metrics for one site: DR, DA, Trust Flow, traffic, referring domains, maximum number of links and an example article.",
+            example: "Tell me more about the second site.",
+          },
+          {
+            title: "Follow your orders",
+            text: "Which links are live, which are still waiting for your article and which expire soon. Only your own orders.",
+            example: "Which of my links expire this month?",
+          },
+          {
+            title: "Ordering stays with you",
+            text: "The assistant gives you the order link. You complete the order yourself on Publito, as always.",
+            example: "Give me the order link for that site.",
+          },
+        ],
+      },
+      steps: {
+        eyebrow: "How to connect",
+        title: "Connected in two minutes.",
+        items: [
+          { title: "Create a free account", text: "Signing up costs nothing and there is no commitment." },
+          {
+            title: "Create a key",
+            text: "In your dashboard under AI connection. You immediately see the line to copy, per program.",
+          },
+          {
+            title: "Paste it into your AI",
+            text: "One line in Claude Code, or a few lines in the settings of Claude Desktop or Cursor. Done.",
+          },
+        ],
+        clientsLabel: "Works with",
+        clients: ["Claude Code", "Claude Desktop", "Cursor", "Other MCP programs"],
+      },
+      safe: {
+        eyebrow: "Safe",
+        title: "You hold the key.",
+        items: [
+          { title: "Read only", text: "The connection can search and look. Ordering, paying or changing anything is not possible." },
+          { title: "Only your data", text: "The assistant sees your own orders and prices, never anyone else's." },
+          { title: "Revoke it yourself", text: "Revoke a key with one click. It stops working immediately." },
+        ],
+      },
+      faq: faq("FAQ", "Questions about the AI connection", [
+        {
+          q: "What is MCP?",
+          a: "MCP (Model Context Protocol) is an open standard that lets AI assistants safely request data from other programs. Publito is such a source: with your key, your assistant may search the marketplace and look at your orders.",
+        },
+        {
+          q: "What does it cost?",
+          a: "Nothing. The connection is free for everyone with a Publito account. You only pay for the links you order.",
+        },
+        {
+          q: "Can the assistant order by itself?",
+          a: "No. The connection is read only. You get the order link and complete the order yourself on Publito.",
+        },
+        {
+          q: "Does it work with ChatGPT or Claude in the browser?",
+          a: "Not yet. Those need a different way of signing in than a key. It is on our roadmap. Claude Code, Claude Desktop and Cursor work today.",
+        },
+        {
+          q: "What does the AI provider see of my data?",
+          a: "Only what the assistant requests from Publito for your question, such as the sites found or your orders. How the provider handles that is set out in their own terms.",
+        },
+      ]),
     },
   },
 

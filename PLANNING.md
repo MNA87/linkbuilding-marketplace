@@ -17,7 +17,11 @@ wat jij kiest. Afgeronde punten mogen hieruit (of naar "Gedaan").
   alléén www-regels met de hand) of Cloudflare (gratis) als DNS. Werkt alleen
   zolang de SiteGround-site blijft bestaan.
 
-- [ ] **AI-koppeling (MCP) voor klanten — "laat AI de juiste backlinks
+- [ ] **AI-koppeling (MCP) fase 2: OAuth + winkelmandje.** Fase 1 staat
+  (17 dec, zie Gedaan: sleutels, alleen lezen, werkt in Claude Code, Claude
+  Desktop en Cursor). Nog: OAuth zodat ChatGPT en claude.ai (browser) ook
+  kunnen, "zet in winkelmandje", zoeken op relevantie voor de site van de
+  klant, logging per sleutel. Oorspronkelijk plan: **"laat AI de juiste backlinks
   vinden".** Idee van Backlinks.nl (mail dec 2026, server op
   mijn.backlinks.nl/mcp). Klant koppelt ChatGPT of Claude als eigen
   connector aan `https://mijn.publito.nl/mcp`, logt in bij Publito en geeft
@@ -126,6 +130,19 @@ wat jij kiest. Afgeronde punten mogen hieruit (of naar "Gedaan").
     cijfers/teksten nalopen, dan live.
 
 ## Gedaan (recent)
+
+- **AI-koppeling (MCP), fase 1 (17 dec).** Klanten koppelen Publito aan
+  Claude Code, Claude Desktop (via mcp-remote) of Cursor met een eigen
+  sleutel (Dashboard → AI-koppeling; max 5, intrekbaar, alleen de hash in de
+  database, tabel `ApiKey`). Endpoint `/api/mcp` (Streamable HTTP, zonder
+  sessies, `src/lib/mcp`): `search_sites`, `get_site`, `list_filters`,
+  `list_orders`. Alleen lezen, klantprijzen, alleen eigen orders; bestellen
+  gaat via de `order_url`. Rate limits per IP en per sleutel, Origin-check.
+  Aan/uit in Admin → Instellingen → Algemeen (`SiteSettings.mcpEnabled`,
+  standaard uit; uit = endpoint 503 en geen menu-item). Publieke pagina
+  /ai-koppeling en /en/ai-connection (CMS) met geanimeerde chat-demo op
+  echte sites uit de marktplaats (domein vervaagd); link in de footer.
+  Getest met de officiële MCP-client-SDK.
 
 - **Eerlijke teksten publieke site (17 dec).** Geen beloftes meer die niet
   kloppen: geen "500+ sites" of aantal sites, artikel niet "inbegrepen"

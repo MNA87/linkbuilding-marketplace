@@ -21,6 +21,8 @@ import stapBevestigen from "@/app/(public)/_assets/stap-bevestigen.png";
 import stapBevestigenTablet from "@/app/(public)/_assets/stap-bevestigen-tablet.png";
 import stapBevestigenMobiel from "@/app/(public)/_assets/stap-bevestigen-mobiel.png";
 import UpdateNowBar from "@/components/public/UpdateNowBar";
+import MarketplaceSample from "@/components/public/MarketplaceSample";
+import { getMarketplaceSample } from "@/lib/marketplaceSample";
 
 // Per stap een schermafbeelding voor desktop, tablet en telefoon; de pagina
 // toont de versie die bij het schermformaat van de bezoeker past.
@@ -61,7 +63,11 @@ export default async function HomeView({
     }
   }
 
-  const [page, { settings }] = await Promise.all([getPublicPage("home", preview, locale), getSiteSettings(locale)]);
+  const [page, { settings }, sample] = await Promise.all([
+    getPublicPage("home", preview, locale),
+    getSiteSettings(locale),
+    getMarketplaceSample(),
+  ]);
   if (!page) redirect("/login");
   const b = page.blocks;
   const cards = asItems<PriceCard>(settings.prijskaarten.cards);
@@ -106,6 +112,16 @@ export default async function HomeView({
                     ))}
                   </dl>
                 </div>
+                {sample.length >= 2 ? (
+                  // Echte sites uit de marktplaats (zonder domeinnaam); valt terug op de schermafbeeldingen.
+                  <MarketplaceSample
+                    sites={sample}
+                    locale={locale}
+                    title={asStr(b.hero.sampleTitle)}
+                    note={asStr(b.hero.sampleNote)}
+                    button={{ label: asLink(b.hero.sampleButton).label, href: safeHref(asLink(b.hero.sampleButton).href) }}
+                  />
+                ) : (
                 <div className="relative">
                   {/* Desktop: de volledige marktplaats. */}
                   <div className="hidden rounded-3xl border border-[#e0e3e1] bg-[#eceeec] p-5 lg:block">
@@ -138,6 +154,7 @@ export default async function HomeView({
                     />
                   </div>
                 </div>
+                )}
               </div>
             </Section>
           );
@@ -147,7 +164,7 @@ export default async function HomeView({
           <Section tone="mist">
             <Eyebrow>{asStr(b.usps.eyebrow)}</Eyebrow>
             <SectionTitle>{asStr(b.usps.title)}</SectionTitle>
-            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {asItems<{ title: string; text: string; highlight: boolean }>(b.usps.items).map((u, i) => (
                 <div
                   key={i}
@@ -224,6 +241,59 @@ export default async function HomeView({
             </div>
           </Section>
         ),
+
+        proof: () => {
+          const btn = asLink(b.proof.button);
+          return (
+            <Section>
+              <div className="grid items-center gap-8 rounded-3xl border border-pub-line bg-white p-7 sm:p-10 lg:grid-cols-[1.1fr_1fr] lg:gap-12">
+                <div>
+                  <Eyebrow>{asStr(b.proof.eyebrow)}</Eyebrow>
+                  <SectionTitle>{asStr(b.proof.title)}</SectionTitle>
+                  <p className="mt-4 max-w-[52ch] text-[16px] leading-relaxed text-[#4b5563] sm:text-[17px]">{asStr(b.proof.text)}</p>
+                  {btn.label && (
+                    <div className="mt-7">
+                      <ButtonLink href={safeHref(btn.href)} variant="outline">
+                        {btn.label}
+                      </ButtonLink>
+                    </div>
+                  )}
+                </div>
+                <ul className="grid gap-3">
+                  {asList(b.proof.points).map((pt) => (
+                    <li key={pt} className="flex gap-3 rounded-2xl bg-pub-mist p-4 text-[15px] text-pub-ink">
+                      <span className="font-bold text-pub-green">✓</span>
+                      {pt}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </Section>
+          );
+        },
+
+        reviews: () => {
+          // Alleen tonen als er echte ervaringen zijn ingevuld.
+          const items = asItems<{ quote: string; name: string; company: string }>(b.reviews.items).filter((r) => r.quote?.trim());
+          if (items.length === 0) return null;
+          return (
+            <Section tone="mist">
+              <Eyebrow>{asStr(b.reviews.eyebrow)}</Eyebrow>
+              <SectionTitle>{asStr(b.reviews.title)}</SectionTitle>
+              <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {items.map((r, i) => (
+                  <figure key={i} className="flex flex-col rounded-2xl border border-pub-line bg-white p-6">
+                    <blockquote className="flex-1 text-[15.5px] leading-relaxed text-pub-ink">“{r.quote}”</blockquote>
+                    <figcaption className="mt-5 text-[14px]">
+                      <span className="font-bold text-pub-ink">{r.name}</span>
+                      {r.company && <span className="text-pub-soft"> · {r.company}</span>}
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            </Section>
+          );
+        },
 
         prices: () => (
           <Section id="prijzen">

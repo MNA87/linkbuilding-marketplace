@@ -20,6 +20,11 @@ const EXACT: Record<string, string> = {
   "Je hebt veel berichten kort na elkaar gestuurd. Probeer het over een paar minuten opnieuw.":
     "You have sent many messages in a short time. Please try again in a few minutes.",
 
+  // AI-koppeling (MCP)
+  "Geef de sleutel een naam van minimaal 2 tekens.": "Give the key a name of at least 2 characters.",
+  "De AI-koppeling staat op dit moment uit.": "The AI connection is currently switched off.",
+  "Je hebt al 5 sleutels. Trek er eerst een in.": "You already have 5 keys. Revoke one first.",
+
   // account en registratie
   "Vul een geldig e-mailadres in": "Please enter a valid email address",
   "Ongeldig e-mailadres": "Invalid email address",

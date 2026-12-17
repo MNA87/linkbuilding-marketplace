@@ -169,6 +169,7 @@ model User {
   orders Order[]
 
   inboundMails InboundMail[]
+  apiKeys ApiKey[]
 }
 
 // ------------------------------ Site-instellingen ------------------------------
@@ -186,6 +187,10 @@ model SiteSettings {
   // moment payment clears — a customer's article otherwise goes live on a
   // real site completely unreviewed.
   autoPublishEnabled  Boolean @default(false)
+  // AI-koppeling (MCP, /api/mcp): klanten kunnen zelf een sleutel aanmaken
+  // en vanuit een AI-assistent de marktplaats doorzoeken en hun bestellingen
+  // volgen. Uit = de hele koppeling dicht (ook bestaande sleutels).
+  mcpEnabled          Boolean @default(false)
   // Action button colours across the whole app, set in Admin → Instellingen.
   payButtonColor      String  @default("#0d9488")
   primaryButtonColor  String  @default("#2563eb")
@@ -1089,4 +1094,23 @@ model PanelTraffic {
   fetchedAt DateTime @default(now())
 
   @@id([domain, week])
+}
+
+// Sleutel voor de AI-koppeling (MCP, src/app/api/mcp/route.ts). Alleen de
+// SHA-256 van de sleutel staat hier; de sleutel zelf ziet de klant één keer.
+// Alleen lezen: zoeken in de marktplaats en de eigen bestellingen volgen.
+model ApiKey {
+  id         String    @id @default(cuid())
+  name       String
+  // Eerste tekens ("pub_ab12…"), om de sleutel in de lijst te herkennen.
+  prefix     String
+  hash       String    @unique
+  createdAt  DateTime  @default(now())
+  lastUsedAt DateTime?
+  revokedAt  DateTime?
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }

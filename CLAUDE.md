@@ -80,7 +80,8 @@ Lees dit voor je begint. Deze afspraken gelden bovenop de rest.
     wijzigingen.
   Zoektermen: linkbuilding, backlinks, gesponsorde links, advertorial,
   Google core/spam update, link spam, AI Overviews, btw verlegd.
-  - concurrenten (sinds 16 dec): Backlinks.nl, Backlink.nl, BacklinksWinkel,
+  - concurrenten (sinds 16 dec): Backlinks.nl, Backlink.nl (vaste maatstaf,
+    ook homepage, USP's, reviews en cases volgen), BacklinksWinkel,
     Popi, WhitePress, Prensarank, Linkbuilding.amsterdam, Rankingmasters,
     Roxtar, Growing Lemon, Ploko, Linkbuildingmasters: wat ze posten, en
     kan Publito iets beters maken (nooit hun tekst overnemen).

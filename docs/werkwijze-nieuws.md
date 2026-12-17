@@ -84,6 +84,11 @@ zoekwoorden scoren als backlinks.nl, 15 dec 2026) plus bekende marktplaatsen.
 - WhitePress en Ploko geven hun hele sitemap elke dag een nieuwe datum;
   daarom Google Nieuws. Gebeurt dat bij een andere sitemap (meer dan 30
   pagina's en 80% van alles), dan meldt het script dat onder "Niet gelukt".
+- **Backlink.nl is de vaste maatstaf (afspraak eigenaar, 17 dec 2026).**
+  Behalve nieuwe stukken ook letten op wijzigingen aan hun homepage,
+  USP's, prijzen, klantervaringen/reviews, cases en resultaten, en nieuwe
+  soorten pagina's of tools. Meld zo'n wijziging met wat Publito daarvan
+  kan leren (eerlijk, met eigen data; nooit hun tekst of claims overnemen).
 - Per opvallend stuk: wat doen ze (onderwerp, vorm: kennisbank, tool,
   programmatische pagina's per branche), en kan Publito iets béters maken?
   Dat gaat als voorstel mee met het oordeel "Plaatsen", "Bestaande pagina

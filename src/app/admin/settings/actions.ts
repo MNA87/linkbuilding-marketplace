@@ -9,6 +9,7 @@ import { z } from "zod";
 import {
   setAlertMailsEnabled,
   setAutoPublishEnabled,
+  setMcpEnabled,
   setButtonColors,
   setMenuColors,
   setNoindexEnabled,
@@ -44,6 +45,15 @@ export async function setNoindexAction(enabled: boolean): Promise<ActionState> {
 export async function setAutoPublishAction(enabled: boolean): Promise<ActionState> {
   if (!(await requireAdmin())) return { error: "Niet toegestaan.", success: false };
   await setAutoPublishEnabled(enabled);
+  return { error: null, success: true };
+}
+
+// AI-koppeling (MCP) voor klanten aan/uit. Uit = /api/mcp weigert alles en het
+// klantmenu toont geen "AI-koppeling".
+export async function setMcpAction(enabled: boolean): Promise<ActionState> {
+  if (!(await requireAdmin())) return { error: "Niet toegestaan.", success: false };
+  await setMcpEnabled(enabled);
+  revalidatePath("/dashboard", "layout");
   return { error: null, success: true };
 }
 

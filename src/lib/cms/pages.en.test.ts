@@ -32,7 +32,7 @@ describe("English defaults", () => {
         collectTexts(block.fields, enBlock.defaults as Record<string, unknown>, [], b as never);
         a.forEach((x) => nlTexts.push(x.text));
         b.forEach((x) => enTexts.push(x.text));
-        const same = enTexts.filter((t, i) => t === nlTexts[i] && /[a-z]{4,}/.test(t) && !/^(Publito|Blog|FAQ|Contact|Website|sites|\{sites\} sites|€ \{\w+\}|\{.*\})$/.test(t));
+        const same = enTexts.filter((t, i) => t === nlTexts[i] && /[a-z]{4,}/.test(t) && !/^(Publito|Blog|FAQ|Contact|Website|sites|\{sites\} sites|€ \{\w+\}|\{.*\}|Claude[\w ·]*|Cursor)$/.test(t));
         expect(same).toEqual([]);
       }
       expect(en.seo.title).not.toBe(nl.seo.title);
@@ -55,7 +55,10 @@ describe("English defaults", () => {
     expect(englishHref("/")).toBe("/en");
     expect(englishHref("/register")).toBe("/register?lang=en");
     expect(englishHref("/blog")).toBe("/blog");
-    const hero = EN_PAGES.home.blocks.hero as unknown as { button2: { href: string } };
-    expect(hero.button2.href).toBe("/en/contact");
+    const hero = EN_PAGES.home.blocks.hero as unknown as { button1: { href: string }; sampleButton: { href: string } };
+    expect(hero.button1.href).toBe("/register?lang=en");
+    expect(hero.sampleButton.href).toBe("/register?lang=en");
+    const proof = EN_PAGES.home.blocks.proof as unknown as { button: { href: string } };
+    expect(proof.button.href).toBe("/en/google-updates");
   });
 });

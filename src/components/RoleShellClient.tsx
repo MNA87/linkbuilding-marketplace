@@ -44,6 +44,7 @@ import {
   Settings2,
   TrendingUp,
   Image as ImageIcon,
+  Bot,
 } from "lucide-react";
 
 // Server layouts can't pass component/function references as props to this
@@ -77,6 +78,7 @@ const ICONS: Record<string, LucideIcon> = {
   Settings2,
   TrendingUp,
   Image: ImageIcon,
+  Bot,
 };
 
 export type NavItem = {

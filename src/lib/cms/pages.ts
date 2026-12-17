@@ -131,20 +131,26 @@ export const homePage = definePage({
         link("button1", "Knop 1"),
         link("button2", "Knop 2"),
         items("stats", "Cijfers onder de knoppen", "Cijfer", [text("value", "Waarde"), text("label", "Omschrijving")]),
+        text("sampleTitle", "Voorbeeldsites · kop", "Boven de drie echte sites uit de marktplaats (zonder domeinnaam)."),
+        text("sampleNote", "Voorbeeldsites · regel onder de kaarten"),
+        link("sampleButton", "Voorbeeldsites · knop"),
       ],
       {
         chips: ["Echte sites", "Vaste prijs", "NL · BE"],
         title1: "Google vindt je.",
         title2: "AI noemt je.",
         intro:
-          "Backlinks op gecontroleerde sites met echte bezoekers — zodat zoekmachines én AI‑assistenten jouw merk kennen. Per site zie je vooraf de cijfers en de prijs.",
-        button1: { label: "Registreren", href: "/register" },
-        button2: { label: "Gratis linkbuilding‑analyse", href: "/contact" },
+          "Backlinks op gecontroleerde Nederlandse en Belgische sites met echte bezoekers. Je kiest zelf de site, ziet vooraf de cijfers en de prijs, en volgt elke link in je eigen dashboard.",
+        button1: { label: "Gratis account aanmaken", href: "/register" },
+        button2: { label: "Zo werkt het", href: "#zo-werkt-het" },
         stats: [
-          { value: "€ {prijsBlog}", label: "bloglink vanaf" },
+          { value: "€ {prijsBlog}", label: "bloglink vanaf (excl. btw)" },
           { value: "€ 0", label: "abonnement" },
           { value: "€ {prijsSchrijven}", label: "artikel laten schrijven" },
         ],
+        sampleTitle: "Live uit de marktplaats",
+        sampleNote: "De domeinnaam zie je na het aanmaken van een gratis account.",
+        sampleButton: { label: "Bekijk alle sites", href: "/register" },
       }
     ),
     usps: block(
@@ -154,25 +160,39 @@ export const homePage = definePage({
         items("items", "Kaarten", "Kaart", [text("title", "Titel"), area("text", "Tekst"), bool("highlight", "Uitgelicht (zandkleur)")]),
       ],
       {
-        eyebrow: "Kies, bestel, live",
-        title: "Zo maken we linkbuilding simpel.",
+        eyebrow: "Waarom Publito",
+        title: "Jij kiest, jij volgt, wij plaatsen.",
         items: [
           {
-            title: "Kies je sites",
-            text: "Filter op niche, DR, verkeer en prijs. Alles vooraf zichtbaar, geen verrassingen achteraf.",
-            highlight: false,
-          },
-          {
-            title: "Makkelijk betalen",
-            text: "Reken direct online af. Bureaus en vaste klanten kunnen na afspraak op rekening bestellen, met één factuur per maand.",
+            title: "Na goedkeuring direct online",
+            text: "De sites zijn rechtstreeks gekoppeld aan Publito. Is je artikel goedgekeurd, dan staat het binnen een minuut live. Liever later? Kies zelf de datum.",
             highlight: true,
           },
           {
-            title: "Artikel naar keuze",
-            text: "Lever zelf je tekst aan, of laat ons een redactioneel artikel met afbeelding schrijven voor € {prijsSchrijven}.",
+            title: "Alles zelf in de hand",
+            text: "Jij kiest de site, de categorie, de publicatiedatum en of de link dofollow of nofollow is. Vooraf zie je al hoe de URL van je artikel wordt.",
             highlight: false,
           },
-          { title: "Snel geplaatst", text: "Status per plaatsing in je dashboard, van bestelling tot live.", highlight: false },
+          {
+            title: "Elke link in je dashboard",
+            text: "Status per link, de live-URL en een mail zodra hij online staat. Orden alles per project en verleng jaarlinks met één klik.",
+            highlight: false,
+          },
+          {
+            title: "Cijfers die bijblijven",
+            text: "DR, DA, verkeer, Trust Flow en spamscore per site, elke maand automatisch bijgewerkt. Filter op niche, land, taal en prijs.",
+            highlight: false,
+          },
+          {
+            title: "Artikel naar keuze",
+            text: "Typ je tekst, deel een Google Doc of lever later aan. Of laat ons een artikel met afbeelding schrijven voor € {prijsSchrijven}.",
+            highlight: false,
+          },
+          {
+            title: "Betalen zoals het uitkomt",
+            text: "iDEAL of creditcard, met een nette factuur. Bedrijf in de EU? Dan verleggen we de btw. Bureaus kunnen na afspraak op rekening bestellen.",
+            highlight: false,
+          },
         ],
       }
     ),
@@ -194,7 +214,7 @@ export const homePage = definePage({
         items: [
           { label: "01 — Selecteren", title: "Kies je sites", text: "Niche, DR, verkeer en prijs per site." },
           { label: "02 — Invullen", title: "Lever je inhoud", text: "Eigen tekst, Google Doc, of wij schrijven." },
-          { label: "03 — Bevestigen", title: "Bevestig en volg", text: "Direct betalen, of na afspraak op rekening. Live‑status per link." },
+          { label: "03 — Bevestigen", title: "Bevestig en volg", text: "Betaal met iDEAL of creditcard en volg in je dashboard wanneer de link live staat." },
         ],
       }
     ),
@@ -216,7 +236,7 @@ export const homePage = definePage({
         goodTitle: "Elke site vooraf bekend",
         goodPoints: [
           "Gecontroleerde sites met eigen bezoekers",
-          "DR, verkeer en niche vooraf zichtbaar",
+          "DR, verkeer en niche vooraf zichtbaar, elke maand bijgewerkt",
           "Een artikel dat bij de site past",
           "Vaste prijs per site, vóór je bestelt",
         ],
@@ -229,6 +249,31 @@ export const homePage = definePage({
           "Eén pakketprijs, zonder uitsplitsing",
         ],
       }
+    ),
+    proof: block(
+      "Eigen data (Google-updates)",
+      [...heading, area("text", "Tekst"), tags("points", "Punten"), link("button", "Knop")],
+      {
+        eyebrow: "Eigen data",
+        title: "We meten zelf wat Google doet.",
+        text: "Bij elke Google-update volgen we de posities van ruim 50 Nederlandse sites, zoekwoord voor zoekwoord. Zo zie je niet alleen dát er iets verandert, maar ook bij wie en hoeveel.",
+        points: ["Elke update op één plek, met datum en duur", "Effect op Nederlandse sites, gemeten in posities", "Gratis melding in je mail bij een nieuwe update"],
+        button: { label: "Bekijk de Google-updates", href: "/google-updates" },
+      }
+    ),
+    reviews: block(
+      "Klantervaringen",
+      [
+        ...heading,
+        items(
+          "items",
+          "Ervaringen",
+          "Ervaring",
+          [area("quote", "Wat de klant zegt"), text("name", "Naam"), text("company", "Bedrijf of functie")],
+          "Dit blok blijft verborgen zolang er geen ervaringen zijn. Alleen echte klanten, met toestemming."
+        ),
+      ],
+      { eyebrow: "Klantervaringen", title: "Wat klanten zeggen.", items: [] }
     ),
     prices: block(
       "Prijzen",
@@ -250,11 +295,15 @@ export const homePage = definePage({
       },
       {
         q: "Hoe snel staat mijn link live?",
-        a: "De meeste plaatsingen staan binnen enkele werkdagen online. Je volgt de status per link in je dashboard en krijgt bericht zodra het artikel live staat.",
+        a: "Na je bestelling controleren we je artikel. Is het goedgekeurd, dan zet de koppeling met de site het automatisch online, meestal binnen een minuut. Wil je het op een later moment? Kies dan zelf een publicatiedatum. Je krijgt een mail zodra het artikel live staat.",
       },
       {
         q: "Kan ik op rekening bestellen?",
         a: "Na afspraak wel. Standaard reken je direct online af. Bureaus en vaste klanten kunnen na afspraak op rekening bestellen en krijgen dan één verzamelfactuur per maand. Neem contact op voor de mogelijkheden.",
+      },
+      {
+        q: "Wat kan ik zelf regelen in het dashboard?",
+        a: "Je kiest de site, de categorie en de publicatiedatum, en of de link dofollow of nofollow is. Daarna zie je per link de status en de live-URL, orden je plaatsingen per project, verleng je jaarlinks en download je je facturen.",
       },
       {
         q: "Wat is het verschil tussen een bloglink en een homepagelink?",
@@ -275,7 +324,7 @@ export const pricesPage = definePage({
   seo: {
     title: "Prijzen voor backlinks, per plaatsing · Publito",
     description:
-      "Transparante prijzen per plaatsing. Bloglinks vanaf € 35 (permanent), homepagelinks vanaf € 67 per jaar. Geen abonnement.",
+      "Transparante prijzen per plaatsing. Bloglinks vanaf € {prijsBlog} (permanent), homepagelinks vanaf € {prijsHomepage} per jaar. Geen abonnement.",
     keyword: "backlinks prijzen",
   },
   blocks: {
@@ -422,6 +471,148 @@ export const outsourcePage = definePage({
       {
         q: "Werken jullie ook voor bureaus?",
         a: "Ja, veel bureaus laten de uitvoering aan ons over. We werken whitelabel en op rekening, met één factuur per maand.",
+      },
+    ]),
+  },
+});
+
+// ---------------------------------------------------------------- ai-koppeling (MCP)
+
+export const aiPage = definePage({
+  slug: "ai-koppeling",
+  title: "AI-koppeling",
+  path: "/ai-koppeling",
+  canUnpublish: true,
+  isPage: true,
+  seo: {
+    title: "Backlinks zoeken met Claude of Cursor (MCP) · Publito",
+    description:
+      "Koppel Publito aan je AI-assistent. Vraag in gewone taal welke sites passen, met DR, verkeer en prijs, en volg je eigen orders. Gratis voor klanten.",
+    keyword: "backlinks mcp",
+  },
+  blocks: {
+    hero: block(
+      "Hero met demo",
+      [
+        tags("chips", "Kleine labels"),
+        text("title", "Kop"),
+        area("intro", "Introtekst"),
+        link("button1", "Knop 1"),
+        link("button2", "Knop 2"),
+        text("demoPrompt", "Demo · vraag van de gebruiker"),
+        text("demoTool", "Demo · label bij het opzoeken"),
+        area("demoAnswer", "Demo · antwoord boven de sites"),
+        area("demoOutro", "Demo · afsluitende zin"),
+        text("demoNote", "Demo · kleine toelichting eronder"),
+      ],
+      {
+        chips: ["MCP", "Claude · Cursor", "Gratis voor klanten"],
+        title: "Vraag het gewoon aan je AI.",
+        intro:
+          "Koppel Publito aan Claude of Cursor en vraag in gewone taal welke sites passen bij je klant. Je krijgt echte sites uit de marktplaats terug, met DR, verkeer en jouw prijs, en ziet hoe je orders ervoor staan.",
+        button1: { label: "Gratis account aanmaken", href: "/register" },
+        button2: { label: "Zo koppel je het", href: "#koppelen" },
+        demoPrompt: "Welke sites raad je aan voor een bloglink? Liefst verschillende niches.",
+        demoTool: "Publito · sites zoeken",
+        demoAnswer: "Dit zijn sterke sites die nu beschikbaar zijn, elk in een andere niche:",
+        demoOutro: "Zal ik de bestellink van een van deze sites voor je openen?",
+        demoNote: "Echte sites en prijzen uit de marktplaats. De domeinnaam zie je na het koppelen.",
+      }
+    ),
+    can: block(
+      "Wat kun je vragen",
+      [
+        ...heading,
+        area("intro", "Introtekst"),
+        items("items", "Kaarten", "Kaart", [text("title", "Titel"), area("text", "Tekst"), text("example", "Voorbeeldvraag")]),
+      ],
+      {
+        eyebrow: "Wat kun je vragen",
+        title: "Je marktplaats, in een gesprek.",
+        intro: "De assistent zoekt in dezelfde gegevens als jij in je dashboard: alleen actieve sites, met de prijs die voor jou geldt.",
+        items: [
+          {
+            title: "Sites zoeken",
+            text: "Filter op niche, land, DR, verkeer, prijs en looptijd, of zoek op een onderwerp. Sorteer op DR, verkeer of prijs.",
+            example: "Lifestyle-sites in Nederland met DR 30+ onder de € 200?",
+          },
+          {
+            title: "Een site bekijken",
+            text: "Alle cijfers van één site: DR, DA, Trust Flow, verkeer, verwijzende domeinen, maximaal aantal links en een voorbeeldartikel.",
+            example: "Vertel me meer over de tweede site.",
+          },
+          {
+            title: "Je orders volgen",
+            text: "Welke links staan live, welke wachten nog op je artikel en welke lopen binnenkort af. Alleen jouw eigen orders.",
+            example: "Welke van mijn links lopen deze maand af?",
+          },
+          {
+            title: "Bestellen blijft bij jou",
+            text: "De assistent geeft je de bestellink. Je rondt de bestelling zelf af op Publito, zoals altijd.",
+            example: "Geef me de bestellink van die site.",
+          },
+        ],
+      }
+    ),
+    steps: block(
+      "Zo koppel je het",
+      [
+        ...heading,
+        items("items", "Stappen", "Stap", [text("title", "Titel"), area("text", "Tekst")]),
+        tags("clients", "Werkt met"),
+        text("clientsLabel", "Label boven 'werkt met'"),
+      ],
+      {
+        eyebrow: "Zo koppel je het",
+        title: "In twee minuten gekoppeld.",
+        items: [
+          { title: "Maak een gratis account", text: "Registreren kost niets en je zit nergens aan vast." },
+          {
+            title: "Maak een sleutel aan",
+            text: "In je dashboard onder AI-koppeling. Je ziet meteen de regel die je moet kopiëren, per programma.",
+          },
+          {
+            title: "Plak hem in je AI",
+            text: "Eén regel in Claude Code, of een paar regels in de instellingen van Claude Desktop of Cursor. Klaar.",
+          },
+        ],
+        clientsLabel: "Werkt met",
+        clients: ["Claude Code", "Claude Desktop", "Cursor", "Andere MCP-programma's"],
+      }
+    ),
+    safe: block(
+      "Veilig",
+      [...heading, items("items", "Punten", "Punt", [text("title", "Titel"), area("text", "Tekst")])],
+      {
+        eyebrow: "Veilig",
+        title: "Jij houdt de sleutel.",
+        items: [
+          { title: "Alleen lezen", text: "De koppeling kan zoeken en kijken. Bestellen, betalen of iets wijzigen kan niet." },
+          { title: "Alleen jouw gegevens", text: "De assistent ziet je eigen orders en prijzen, nooit die van anderen." },
+          { title: "Zelf intrekken", text: "Een sleutel trek je met één klik in. Hij werkt dan direct niet meer." },
+        ],
+      }
+    ),
+    faq: faqBlock("FAQ", "Vragen over de AI-koppeling", [
+      {
+        q: "Wat is MCP?",
+        a: "MCP (Model Context Protocol) is een open standaard waarmee AI-assistenten veilig gegevens uit andere programma's kunnen opvragen. Publito is zo'n bron: je assistent mag met jouw sleutel in de marktplaats zoeken en je orders bekijken.",
+      },
+      {
+        q: "Wat kost het?",
+        a: "Niets. De koppeling is gratis voor iedereen met een Publito-account. Je betaalt alleen voor de links die je bestelt.",
+      },
+      {
+        q: "Kan de assistent zelf bestellen?",
+        a: "Nee. De koppeling kan alleen lezen. Je krijgt de bestellink en rondt de bestelling zelf af op Publito.",
+      },
+      {
+        q: "Werkt het ook met ChatGPT of Claude in de browser?",
+        a: "Nog niet. Die vragen een andere manier van inloggen dan een sleutel. Dat staat op de planning. Claude Code, Claude Desktop en Cursor werken nu al.",
+      },
+      {
+        q: "Wat ziet de AI-aanbieder van mijn gegevens?",
+        a: "Alleen wat de assistent bij Publito opvraagt voor jouw vraag, zoals de gevonden sites of je orders. Hoe de aanbieder daarmee omgaat, staat in hun eigen voorwaarden.",
       },
     ]),
   },
@@ -902,6 +1093,7 @@ export const CMS_PAGES = {
   contact: contactPage,
   blog: blogPage,
   "google-updates": googleUpdatesPage,
+  "ai-koppeling": aiPage,
   privacy: privacyPage,
   voorwaarden: termsPage,
 } as const;
