@@ -127,6 +127,20 @@ wat jij kiest. Afgeronde punten mogen hieruit (of naar "Gedaan").
 
 ## Gedaan (recent)
 
+- **Bezoekstatistiek zonder cookies (17 dec).** De publieke site stuurt
+  seintjes naar `/api/m` (`src/components/public/SiteStats.tsx`,
+  `src/lib/statClient.ts`); de server controleert ze (`src/lib/stat.ts`) en
+  stuurt ze met de User-Agent door naar de gezamenlijke statistiekapp van
+  de eigenaar (offertes.kvinl.nl/statistiek, sitecode `publito`). Per
+  pagina: bezoek (pad, vorige pagina, verwijzer, utm, soort klik-id,
+  schermbreedte) en einde (tijd, scrolldiepte); handelingen: aanmelden,
+  inloggen, mail, bellen, contact, nieuwsbrief (eigen naam via
+  `data-stat="…"` op een link). Geen cookies, geen IP-adres; bezoek-id in
+  sessionStorage. `?proef=ja` stuurt dat tabblad niets meer. Alleen
+  seintjes van de eigen site; max. 120 per minuut per bezoeker.
+  Omgeving `STAT_URL` vervangt het doel (bv. lokale test), `uit` zet het
+  uit. Privacyverklaring (NL en EN, onder Cookies) noemt de meting.
+
 - **Google-updates gemeten op posities in plaats van verkeer (16 dec).**
   Geschat verkeer volgde te veel het seizoen (Black Friday, Sinterklaas,
   minder reizen): het artikel over de core-update van november noemde

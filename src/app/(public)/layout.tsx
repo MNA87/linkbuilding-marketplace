@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import localFont from "next/font/local";
 import PublicNav from "@/components/public/PublicNav";
 import PublicFooter from "@/components/public/PublicFooter";
+import SiteStats from "@/components/public/SiteStats";
 import { LOCALE_HEADER, SITE_URL, type Locale } from "@/lib/i18n/locale";
 
 // De publieke site (publito.nl): homepage, prijzen, uitbesteden, over ons,
@@ -59,6 +60,8 @@ export default async function PublicLayout({ children }: { children: React.React
       {/* De laatste sectie krijgt extra ruimte onderin: daar valt de band van de footer overheen. */}
       <main className="[&>section:last-child]:pb-28 sm:[&>section:last-child]:pb-32">{children}</main>
       <PublicFooter locale={locale} />
+      {/* Bezoekstatistiek zonder cookies (src/lib/stat.ts). */}
+      <SiteStats />
     </div>
   );
 }

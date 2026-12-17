@@ -862,6 +862,8 @@ Sommige van deze diensten zitten (ook) buiten de Europese Economische Ruimte, zo
 
 We gebruiken alleen functionele cookies, om je ingelogd te houden. Je keuze in de cookiemelding bewaren we in je eigen browser. We gebruiken geen analytische of marketingcookies; gaan we dat wel doen, dan vragen we eerst je toestemming.
 
+Daarnaast tellen we bezoeken zonder cookies: welke pagina's bekeken worden, hoe lang, waar je vandaan kwam en met welk soort apparaat. Daarvoor gebruiken we geen IP-adres en geen gegevens waarmee we je herkennen.
+
 ## Beveiliging
 
 Wachtwoorden en koppelingssleutels slaan we versleuteld op, de site werkt alleen via een beveiligde verbinding (https), en je kunt tweestapsverificatie aanzetten. Voor beheerders is die verplicht.

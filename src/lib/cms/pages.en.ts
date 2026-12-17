@@ -551,6 +551,8 @@ Some of these services are (also) located outside the European Economic Area, fo
 
 We only use functional cookies, to keep you logged in. Your choice in the cookie notice is stored in your own browser. We don't use analytics or marketing cookies; if we start doing so, we'll ask for your consent first.
 
+We also count visits without cookies: which pages are viewed, for how long, where you came from and on what kind of device. We don't use your IP address for this, or any data that identifies you.
+
 ## Security
 
 Passwords and connection keys are stored encrypted, the site only works over a secure connection (https), and you can turn on two-factor authentication. It is mandatory for administrators.

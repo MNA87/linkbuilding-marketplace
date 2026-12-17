@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { Locale } from "@/lib/i18n/locale";
 import { subscribeAction } from "@/app/(public)/google-updates/actions";
+import { statEvent } from "@/lib/statClient";
 
 // "Mail me bij een nieuwe Google-update" (publito.nl/google-updates en de
 // pagina per update). De teksten komen uit het CMS (blok "subscribe").
@@ -26,7 +27,10 @@ export default function UpdateSubscribeForm({ texts, locale, id = "a" }: { texts
     setBusy(true);
     try {
       const r = await subscribeAction({ email, fax }, locale);
-      if (r.ok) setDone(true);
+      if (r.ok) {
+        setDone(true);
+        statEvent("nieuwsbrief");
+      }
       else setError(r.message ?? ERROR[locale]);
     } catch {
       setError(ERROR[locale]);

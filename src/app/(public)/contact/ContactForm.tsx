@@ -5,6 +5,7 @@ import { contactSchemaFor, contactSubjects, type ContactSubject } from "@/lib/va
 import { publicDict } from "@/lib/i18n/publicDict";
 import type { Locale } from "@/lib/i18n/locale";
 import { contactAction } from "./actions";
+import { statEvent } from "@/lib/statClient";
 
 const FIELD =
   "w-full rounded-xl border border-[#d6dadf] bg-white px-4 py-3 text-[15px] text-pub-ink outline-none transition placeholder:text-[#9aa3a0] focus:border-pub-green focus:ring-2 focus:ring-pub-green/20";
@@ -39,7 +40,10 @@ export default function ContactForm({ defaultSubject = "analyse", locale = "nl" 
     setLoading(true);
     try {
       const result = await contactAction(parsed.data, locale);
-      if (result.ok) setDone(result.message);
+      if (result.ok) {
+        setDone(result.message);
+        statEvent("contact");
+      }
       else setError(result.message);
     } catch {
       setError(t.genericError);
