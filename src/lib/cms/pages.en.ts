@@ -23,7 +23,7 @@ export const EN_PAGES: Record<CmsSlug, EnPage> = {
     },
     blocks: {
       hero: {
-        chips: ["Real sites", "Fixed price", "NL · BE"],
+        chips: ["Live fast", "Self-managed", "NL · BE"],
         title1: "Google finds you.",
         title2: "AI mentions you.",
         intro:

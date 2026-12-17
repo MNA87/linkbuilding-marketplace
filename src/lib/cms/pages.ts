@@ -139,7 +139,7 @@ export const homePage = definePage({
         link("demoButton", "AI-demo · knop"),
       ],
       {
-        chips: ["Echte sites", "Vaste prijs", "NL · BE"],
+        chips: ["Direct live", "Zelf in beheer", "NL · BE"],
         title1: "Google vindt je.",
         title2: "AI noemt je.",
         intro:
