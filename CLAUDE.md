@@ -87,29 +87,37 @@ Lees dit voor je begint. Deze afspraken gelden bovenop de rest.
   Data ophalen: `python3 scripts/nieuws.py` (eigen feed, anders sitemap of
   Google Nieuws RSS; nooit een botcontrole omzeilen); adressen en testdatum
   in `docs/werkwijze-nieuws.md`.
-  Werkwijze (afspraak 11 dec, alle sites; vervangt de ene ochtendronde):
-  drie rondes per dag, ook in het weekend (afspraak 11 dec), 07:41, 12:41
-  en 16:41 (Amsterdam), elk over alles sinds de vorige ronde (`--uren`;
-  07:41: sinds 16:41 de dag ervoor). Doel is naast een kloppende site ook regelmatig nieuwe, nuttige
-  content waar lezers voor terugkomen: geen nieuwsverslag, maar zoek elke
-  ronde actief naar een stuk dat je kunt plaatsen (wat betekent het voor de
-  lezer, met voorbeeld, vergelijking of stappenplan). Alleen zelf geopende
-  bronnen met datum, geen geruchten als feit. Per bericht: (a) klopt iets op
-  de site niet meer (bedrag, datum, regel, naam)? Controleer dat altijd op de
-  LIVE pagina en volg doorverwijzingen (meld alleen wat bezoekers echt zien);
-  voorstel "Bijwerken: <pagina> (<wat>)" met oud/nieuw en bron, bovenaan met
-  "Let op:"; (b) nieuw onderwerp? (c) komt er iets aan? Ingangsdatum noemen.
-  Elk voorstel krijgt een oordeel "Plaatsen", "Bestaande pagina bijwerken"
-  of "Overslaan" met de reden. Plaatsen = meteen een kant-en-klaar concept:
-  tekst, titel en beschrijving voor Google, interne links, eigen foto, alleen
-  cijfers uit zelf geopende bronnen (met datum). Overslaan alleen als er voor
-  de lezer echt niets in zit, en dan kort. "Kritisch op waarde en
-  hoeveelheid" (afspraak 10 dec) is tegen dunne, herschreven persberichten,
-  niet tegen nieuwe content; bijwerken gaat voor een nieuwe dunne pagina.
-  Na 4–6 weken terugmeten (Search Console/Ahrefs): geen vertoningen en
-  klikken, dan minder plaatsen. Niets relevants: één regel "Nieuws (<tijd>):
-  niets dat Publito raakt" plus "Niet gelukt: …"; wat eerder die dag al
-  gemeld is, niet opnieuw. De eigenaar beslist: niets aanpassen of live
-  zetten zonder "push"/"zet live". Geplande taak "Publito: nieuwsronde"
-  draait elke dag om 07:41, 12:41 en 16:41 (Amsterdam) in een nieuwe
-  sessie en doet alleen voorstellen.
+  Rondes en doel (afspraak 17 dec 2026, alle sites; vervangt de drie
+  rondes van 11 dec): doordeweeks 08:41 en 16:41, in het weekend één ronde
+  om 10:41 (Amsterdam), elk over alles sinds de vorige ronde (`--uren`:
+  08:41 di–vr 16, ma 22; 16:41 8; za 10:41 18; zo 10:41 24). Alleen zelf
+  geopende bronnen met datum, geen geruchten als feit. Doel, in deze volgorde:
+  1. De site klopt (altijd eerst): bedrag, datum, regel of naam veranderd?
+     Controleer de LIVE pagina en volg doorverwijzingen (meld alleen wat
+     bezoekers echt zien); voorstel "Bijwerken: <pagina> (<wat>)" met
+     oud/nieuw en bron, bovenaan met "Let op:".
+  2. Er valt niets weg: elk relevant bericht krijgt "Plaatsen" (nieuw stuk),
+     "Aanvullen" (alinea, bedrag, tip of FAQ-vraag in een bestaande pagina of
+     blog; de standaard voor relevant nieuws dat te klein is voor een eigen
+     stuk) of "Overslaan" (raakt de site echt niet, één regel). Aanvullingen
+     apart in de melding, met pagina en tekst. Komt er iets aan? Ingangsdatum
+     noemen.
+  3. Een nieuw stuk alleen bij blijvende zoekvraag: zoekvolume en verloop in
+     Ahrefs, vertoningen in Search Console. Bij gloednieuws zonder cijfers
+     telt een nieuwe regel, bedrag of termijn die lang geldt als blijvend;
+     een eendagsbericht wordt hooguit een aanvulling. Bij twijfel: aanvullen.
+  4. Eerst onderwerpen die bij Publito passen (linkbuilding, gesponsorde
+     content, reclameregels, btw verlegd, Google- en AI-zoeken). Een paar
+     goede stukken per week is een streven, geen minimum. Nooit een
+     herschreven persbericht zonder eigen waarde.
+  5. Na 4–6 weken terugmeten (Search Console/Ahrefs): geen vertoningen en
+     klikken, dan minder van dat soort plaatsen.
+  Plaatsen = meteen een kant-en-klaar concept: tekst, titel en beschrijving
+  voor Google, interne links, eigen foto, alleen cijfers uit zelf geopende
+  bronnen (met datum). Aanvullen = de tekst en de plek, klaar om in te
+  voegen. Niets relevants: één regel "Nieuws (<tijd>): niets dat Publito
+  raakt" plus "Niet gelukt: …"; wat eerder al gemeld is, niet opnieuw. De
+  eigenaar beslist: niets aanpassen of live zetten zonder "push"/"zet live".
+  Geplande taken "Publito: nieuwsronde" (werkdagen 08:41 en 16:41) en
+  "Publito: nieuwsronde (weekend 10:41)" draaien in een nieuwe sessie en
+  doen alleen voorstellen.
