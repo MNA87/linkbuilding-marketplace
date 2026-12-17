@@ -528,13 +528,16 @@ Publito is the controller for the processing of your personal data as described 
 
 We don't sell personal data. We use these service providers, which only process data on our behalf:
 
-- Railway: hosting of the platform and the database (servers in the Netherlands).
+- A hosting service: the platform and the database (servers in the Netherlands).
 - Stripe: payments from customers and payouts to publishers.
-- Resend: sending the platform's emails.
+- An email service: sending the platform's emails.
 - Enormail (the Netherlands): the mailing list for the Google update email and the newsletter. Only addresses that confirmed their sign-up are sent to Enormail; unsubscribing works both ways.
 - Sentry: finding technical errors.
+- A service for cookie-free visitor statistics (see Cookies).
 - OpenAI: help with writing and translating texts. We don't send it any data to identify you as a person.
 - A secure storage service for database backups.
+
+Want to know exactly which parties these are? Ask us via the contact page and we'll send you the list.
 
 For website data (such as Domain Rating and traffic) we use Ahrefs and SEO Metrics Checker; we only share domain names with them, no personal data.
 

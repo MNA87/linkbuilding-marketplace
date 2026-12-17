@@ -839,13 +839,16 @@ Publito is verantwoordelijk voor de verwerking van je persoonsgegevens zoals in 
 
 We verkopen geen persoonsgegevens. We schakelen deze dienstverleners in, die gegevens alleen voor ons verwerken:
 
-- Railway: hosting van het platform en de database (servers in Nederland).
+- Een hostingdienst: het platform en de database (servers in Nederland).
 - Stripe: betalingen van klanten en uitbetalingen aan publishers.
-- Resend: het versturen van e-mails van het platform.
+- Een e-maildienst: het versturen van e-mails van het platform.
 - Enormail (Nederland): de verzendlijst voor de Google-update-mail en de nieuwsbrief. Alleen adressen die hun aanmelding hebben bevestigd gaan naar Enormail; afmelden werkt in beide richtingen.
 - Sentry: het opsporen van technische fouten.
+- Een dienst voor bezoekstatistiek zonder cookies (zie Cookies).
 - OpenAI: hulp bij het schrijven en vertalen van teksten. We sturen daar geen gegevens heen om jou als persoon te herkennen.
 - Een beveiligde opslagdienst voor reservekopieën van de database.
+
+Wil je weten welke partijen dit precies zijn? Vraag het ons via de contactpagina, dan sturen we je de lijst.
 
 Voor gegevens over websites (zoals Domain Rating en verkeer) gebruiken we Ahrefs en SEO Metrics Checker; daarvoor delen we alleen domeinnamen, geen persoonsgegevens.
 
