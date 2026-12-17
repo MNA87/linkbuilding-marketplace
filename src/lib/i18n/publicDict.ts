@@ -6,10 +6,24 @@ import { PUBLIC_LINKS } from "@/lib/publicSite";
 // knoppen, contactformulier), per taal. Pagina-inhoud staat in het CMS:
 // Nederlands in src/lib/cms/pages.ts, Engels in src/lib/cms/pages.en.ts.
 
-type Link = { href: string; label: string };
+type Link = { href: string; label: string; badge?: string };
 
 export type PublicDict = {
   nav: Link[];
+  /** Zwevend venster rechtsonder dat de AI-koppeling aankondigt (AiWidget). */
+  aiWidget: {
+    title: string;
+    badge: string;
+    sub: string;
+    prompt: string;
+    tool: string;
+    answer: string;
+    cta: string;
+    link: string;
+    href: string;
+    minimize: string;
+    open: string;
+  };
   loginHref: string;
   registerHref: string;
   login: string;
@@ -51,12 +65,26 @@ const nl: PublicDict = {
   nav: [
     { href: PUBLIC_LINKS.register, label: "Marktplaats" },
     { href: PUBLIC_ROUTES.outsource.nl, label: "Uitbesteden" },
+    { href: PUBLIC_ROUTES.ai.nl, label: "AI-koppeling", badge: "Nieuw" },
     { href: PUBLIC_ROUTES.prices.nl, label: "Prijzen" },
     { href: PUBLIC_ROUTES.blog.nl, label: "Blog" },
     { href: PUBLIC_ROUTES.googleUpdates.nl, label: "Google-updates" },
     { href: PUBLIC_ROUTES.about.nl, label: "Over ons" },
     { href: PUBLIC_ROUTES.contact.nl, label: "Contact" },
   ],
+  aiWidget: {
+    title: "Publito AI-koppeling",
+    badge: "Nieuw",
+    sub: "in Claude, Cursor en meer",
+    prompt: "Zoek sterke sites voor een bloglink, liefst verschillende niches.",
+    tool: "Publito · sites zoeken",
+    answer: "Ik vond sterke sites in verschillende niches, met DR, verkeer en jouw prijs. Zal ik ze naast elkaar zetten?",
+    cta: "Linkbuilding met je AI-assistent",
+    link: "Bekijk hoe het werkt",
+    href: PUBLIC_ROUTES.ai.nl,
+    minimize: "Inklappen",
+    open: "AI-koppeling openen",
+  },
   login: "Inloggen",
   toPlatform: "Gratis account",
   homeAria: "Publito — naar de homepage",
@@ -128,11 +156,25 @@ const en: PublicDict = {
   nav: [
     { href: EN_REGISTER, label: "Marketplace" },
     { href: PUBLIC_ROUTES.outsource.en, label: "Outsourcing" },
+    { href: PUBLIC_ROUTES.ai.en, label: "AI connection", badge: "New" },
     { href: PUBLIC_ROUTES.prices.en, label: "Pricing" },
     { href: PUBLIC_ROUTES.googleUpdates.en, label: "Google updates" },
     { href: PUBLIC_ROUTES.about.en, label: "About us" },
     { href: PUBLIC_ROUTES.contact.en, label: "Contact" },
   ],
+  aiWidget: {
+    title: "Publito AI connection",
+    badge: "New",
+    sub: "in Claude, Cursor and more",
+    prompt: "Find strong sites for a blog link, different niches please.",
+    tool: "Publito · search sites",
+    answer: "I found strong sites in different niches, with DR, traffic and your price. Shall I put them side by side?",
+    cta: "Link building with your AI assistant",
+    link: "See how it works",
+    href: PUBLIC_ROUTES.ai.en,
+    minimize: "Collapse",
+    open: "Open AI connection",
+  },
   login: "Log in",
   toPlatform: "Free account",
   homeAria: "Publito — go to the homepage",

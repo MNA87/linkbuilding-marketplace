@@ -16,25 +16,31 @@ export default function PublicNav({ locale = "nl" }: { locale?: Locale }) {
           {/* Het logobestand heeft veel witruimte; iets groter zetten houdt het wordmark leesbaar. */}
           <Image src={logo} alt="Publito" priority unoptimized className="h-[56px] w-auto mix-blend-multiply" />
         </Link>
-        <nav className="hidden items-center gap-5 text-[14.5px] font-medium text-[#374151] lg:flex" aria-label={t.mainMenu}>
-          {t.nav.map((l) => (
-            <Link key={l.href + l.label} href={l.href} className="hover:text-pub-ink">
+        <nav className="hidden items-center gap-5 text-[14.5px] font-medium text-[#374151] xl:flex" aria-label={t.mainMenu}>
+          {/* "Marktplaats" gaat naar registreren, net als de knop rechts: op desktop alleen de knop. */}
+          {t.nav.filter((l) => l.href !== t.registerHref).map((l) => (
+            <Link key={l.href + l.label} href={l.href} className="inline-flex items-center gap-1.5 whitespace-nowrap hover:text-pub-ink">
               {l.label}
+              {l.badge && (
+                <span className="rounded-full bg-pub-mint px-1.5 py-px text-[10.5px] font-bold uppercase tracking-[.04em] text-pub-greenDark">
+                  {l.badge}
+                </span>
+              )}
             </Link>
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-2.5">
-          <div className="hidden lg:block">
+          <div className="hidden xl:block">
             <LanguageSwitcher locale={locale} label={t.language} />
           </div>
-          <ButtonLink href={t.loginHref} variant="outline" className="hidden !px-4 !py-2.5 text-sm lg:inline-flex">
+          <ButtonLink href={t.loginHref} variant="outline" className="hidden !px-4 !py-2.5 text-sm xl:inline-flex">
             {t.login}
           </ButtonLink>
-          <ButtonLink href={t.registerHref} className="hidden !px-4 !py-2.5 text-sm lg:inline-flex">
+          <ButtonLink href={t.registerHref} className="hidden !px-4 !py-2.5 text-sm xl:inline-flex">
             {t.toPlatform}
           </ButtonLink>
           {/* Op mobiel staat de registreerknop direct naast het menu, niet alleen erin. */}
-          <ButtonLink href={t.registerHref} className="!px-3.5 !py-2 text-sm lg:hidden">
+          <ButtonLink href={t.registerHref} className="!px-3.5 !py-2 text-sm xl:hidden">
             {t.toPlatform}
           </ButtonLink>
           <MobileMenu

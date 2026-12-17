@@ -18,7 +18,7 @@ export default function MobileMenu({
   labels,
 }: {
   locale: Locale;
-  links: { href: string; label: string }[];
+  links: { href: string; label: string; badge?: string }[];
   loginHref: string;
   registerHref: string;
   labels: { login: string; toPlatform: string; open: string; close: string; menu: string; language: string };
@@ -39,7 +39,7 @@ export default function MobileMenu({
   }, [open]);
 
   return (
-    <div className="lg:hidden">
+    <div className="xl:hidden">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
@@ -58,9 +58,12 @@ export default function MobileMenu({
               <Link
                 key={l.href + l.label}
                 href={l.href}
-                className={`block border-b border-pub-line py-4 text-[18px] font-semibold ${pathname === l.href ? "text-pub-green" : "text-pub-ink"}`}
+                className={`flex items-center gap-2 border-b border-pub-line py-4 text-[18px] font-semibold ${pathname === l.href ? "text-pub-green" : "text-pub-ink"}`}
               >
                 {l.label}
+                {l.badge && (
+                  <span className="rounded-full bg-pub-mint px-2 py-0.5 text-[11px] font-bold uppercase tracking-[.04em] text-pub-greenDark">{l.badge}</span>
+                )}
               </Link>
             ))}
             <div className="py-4">

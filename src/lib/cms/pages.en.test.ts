@@ -55,9 +55,9 @@ describe("English defaults", () => {
     expect(englishHref("/")).toBe("/en");
     expect(englishHref("/register")).toBe("/register?lang=en");
     expect(englishHref("/blog")).toBe("/blog");
-    const hero = EN_PAGES.home.blocks.hero as unknown as { button1: { href: string }; sampleButton: { href: string } };
+    const hero = EN_PAGES.home.blocks.hero as unknown as { button1: { href: string }; demoButton: { href: string } };
     expect(hero.button1.href).toBe("/register?lang=en");
-    expect(hero.sampleButton.href).toBe("/register?lang=en");
+    expect(hero.demoButton.href).toBe("/en/ai-connection");
     const proof = EN_PAGES.home.blocks.proof as unknown as { button: { href: string } };
     expect(proof.button.href).toBe("/en/google-updates");
   });

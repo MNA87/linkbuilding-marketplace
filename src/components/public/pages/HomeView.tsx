@@ -21,7 +21,7 @@ import stapBevestigen from "@/app/(public)/_assets/stap-bevestigen.png";
 import stapBevestigenTablet from "@/app/(public)/_assets/stap-bevestigen-tablet.png";
 import stapBevestigenMobiel from "@/app/(public)/_assets/stap-bevestigen-mobiel.png";
 import UpdateNowBar from "@/components/public/UpdateNowBar";
-import MarketplaceSample from "@/components/public/MarketplaceSample";
+import AiDemo from "@/components/public/AiDemo";
 import { getMarketplaceSample } from "@/lib/marketplaceSample";
 
 // Per stap een schermafbeelding voor desktop, tablet en telefoon; de pagina
@@ -113,14 +113,27 @@ export default async function HomeView({
                   </dl>
                 </div>
                 {sample.length >= 2 ? (
-                  // Echte sites uit de marktplaats (zonder domeinnaam); valt terug op de schermafbeeldingen.
-                  <MarketplaceSample
-                    sites={sample}
-                    locale={locale}
-                    title={asStr(b.hero.sampleTitle)}
-                    note={asStr(b.hero.sampleNote)}
-                    button={{ label: asLink(b.hero.sampleButton).label, href: safeHref(asLink(b.hero.sampleButton).href) }}
-                  />
+                  // Geanimeerde AI-demo met echte sites (zonder domeinnaam en prijs); valt terug op de schermafbeeldingen.
+                  <div className="min-w-0">
+                    <AiDemo
+                      // Prijs niet meesturen: de homepage toont geen linkprijzen, ook niet in de broncode.
+                      sites={sample.map((x) => ({ ...x, price: 0 }))}
+                      locale={locale}
+                      prompt={asStr(b.hero.demoPrompt)}
+                      tool={asStr(b.hero.demoTool)}
+                      answer={asStr(b.hero.demoAnswer)}
+                      outro={asStr(b.hero.demoOutro)}
+                      showPrice={false}
+                    />
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-3 px-1">
+                      <p className="text-[13.5px] text-pub-soft">{asStr(b.hero.demoNote)}</p>
+                      {asLink(b.hero.demoButton).label && (
+                        <ButtonLink href={safeHref(asLink(b.hero.demoButton).href)} variant="outline" className="!px-4 !py-2 text-sm">
+                          {asLink(b.hero.demoButton).label} →
+                        </ButtonLink>
+                      )}
+                    </div>
+                  </div>
                 ) : (
                 <div className="relative">
                   {/* Desktop: de volledige marktplaats. */}

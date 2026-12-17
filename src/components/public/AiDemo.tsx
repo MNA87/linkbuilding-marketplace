@@ -12,6 +12,7 @@ const L = {
     excl: "excl. btw",
     hidden: "Domein zichtbaar na koppelen",
     replay: "Opnieuw afspelen",
+    blog: "Bloglink",
     found: (n: number) => `${n} sites gevonden`,
   },
   en: {
@@ -21,6 +22,7 @@ const L = {
     excl: "excl. VAT",
     hidden: "Domain visible once connected",
     replay: "Play again",
+    blog: "Blog link",
     found: (n: number) => `${n} sites found`,
   },
 } as const;
@@ -45,6 +47,7 @@ export default function AiDemo({
   tool,
   answer,
   outro,
+  showPrice = true,
 }: {
   sites: SampleSite[];
   locale: Locale;
@@ -52,6 +55,8 @@ export default function AiDemo({
   tool: string;
   answer: string;
   outro: string;
+  /** Uit = geen bedragen (de homepage toont geen linkprijzen). */
+  showPrice?: boolean;
 }) {
   const t = L[locale];
   const tag = locale === "en" ? "en-GB" : "nl-NL";
@@ -93,7 +98,7 @@ export default function AiDemo({
   const searching = step === 1;
 
   return (
-    <div className="overflow-hidden rounded-3xl border border-[#d9e0dc] bg-white shadow-[0_24px_48px_-30px_rgba(43,42,38,.35)]">
+    <div data-ai-demo className="overflow-hidden rounded-3xl border border-[#d9e0dc] bg-white shadow-[0_24px_48px_-30px_rgba(43,42,38,.35)]">
       <div className="flex items-center justify-between gap-3 border-b border-pub-line bg-pub-mist px-4 py-2.5">
         <div className="flex items-center gap-1.5" aria-hidden>
           <span className="h-2.5 w-2.5 rounded-full bg-[#d9dcda]" />
@@ -168,10 +173,14 @@ export default function AiDemo({
                     )}
                   </div>
                 </div>
-                <div className="shrink-0 text-right">
-                  <div className="font-display text-[19px] leading-none tracking-[-.02em] text-pub-ink">€ {money(s.price)}</div>
-                  <div className="mt-1 text-[10.5px] text-pub-soft">{t.excl}</div>
-                </div>
+                {showPrice ? (
+                  <div className="shrink-0 text-right">
+                    <div className="font-display text-[19px] leading-none tracking-[-.02em] text-pub-ink">€ {money(s.price)}</div>
+                    <div className="mt-1 text-[10.5px] text-pub-soft">{t.excl}</div>
+                  </div>
+                ) : (
+                  <span className="shrink-0 rounded-full bg-pub-mint px-2.5 py-1 text-[11.5px] font-semibold text-pub-greenDark">{t.blog}</span>
+                )}
               </div>
             </li>
           ))}

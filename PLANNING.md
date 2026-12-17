@@ -143,6 +143,13 @@ wat jij kiest. Afgeronde punten mogen hieruit (of naar "Gedaan").
   /ai-koppeling en /en/ai-connection (CMS) met geanimeerde chat-demo op
   echte sites uit de marktplaats (domein vervaagd); link in de footer.
   Getest met de officiële MCP-client-SDK.
+  Zelfde dag bijgesteld: geen linkprijzen meer op de homepage; de hero toont
+  nu de AI-demo (niche, DR, verkeer, zonder bedrag, ook niet in de broncode).
+  Zwevend venster rechtsonder (`AiWidget`, alleen desktop, in te klappen,
+  teksten in `publicDict.ts`) dat verdwijnt zolang de grote demo in beeld
+  is. Menu-item "AI-koppeling · Nieuw"; desktopmenu vanaf 1280 px, daaronder
+  het hamburgermenu; "Marktplaats" staat alleen nog in het mobiele menu en
+  de footer (de knop "Gratis account" gaat naar dezelfde plek).
 
 - **Eerlijke teksten publieke site (17 dec).** Geen beloftes meer die niet
   kloppen: geen "500+ sites" of aantal sites, artikel niet "inbegrepen"
