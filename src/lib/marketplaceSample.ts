@@ -4,8 +4,9 @@ import { prisma } from "@/lib/prisma";
  * Drie echte sites uit de marktplaats voor de homepage, zonder domeinnaam
  * (die blijft achter de inlog: publiek tonen welke sites links verkopen is
  * een risico voor die sites). Zelfde filter als de marktplaats: actieve site
- * met een beschikbare, permanente bloglink. Liefst verschillende niches,
- * sterkste DR eerst. Leeg bij een databasefout of als er niets te koop is.
+ * met een beschikbare, permanente bloglink. Alleen sites met echte bezoekers
+ * (minstens MIN_TRAFFIC per maand), meeste bezoekers eerst, liefst
+ * verschillende niches. Leeg bij een databasefout of als er niets te koop is.
  */
 export type SampleSite = {
   niche: string;
@@ -45,23 +46,32 @@ export async function getMarketplaceSample(limit = 3): Promise<SampleSite[]> {
         dr: s.metrics[0]?.domainRating ?? null,
         traffic: s.metrics[0]?.organicTraffic ?? null,
         price: Number(s.websiteProducts[0].supplierPrice),
-      }))
-      .sort((a, b) => (b.dr ?? -1) - (a.dr ?? -1) || (b.traffic ?? -1) - (a.traffic ?? -1));
-    // Eerst één per niche, daarna aanvullen.
-    const picked: SampleSite[] = [];
-    const seen = new Set<string>();
-    for (const r of rows) {
-      if (picked.length < limit && !seen.has(r.niche)) {
-        picked.push(r);
-        seen.add(r.niche);
-      }
-    }
-    for (const r of rows) {
-      if (picked.length < limit && !picked.includes(r)) picked.push(r);
-    }
-    return picked;
+      }));
+    return pickSample(rows, limit);
   } catch (err) {
     console.error("Homepage: voorbeeldsites lezen mislukt", err);
     return [];
   }
+}
+
+/** Ondergrens voor de voorbeeldsites: een hoge DR met nauwelijks bezoekers oogt als een linknetwerk. */
+export const MIN_TRAFFIC = 500;
+
+/** Meeste bezoekers eerst (bij gelijkspel hoogste DR), eerst één per niche, daarna aanvullen. */
+export function pickSample(rows: SampleSite[], limit = 3, minTraffic = MIN_TRAFFIC): SampleSite[] {
+  const sorted = rows
+    .filter((r) => (r.traffic ?? 0) >= minTraffic)
+    .sort((a, b) => (b.traffic ?? 0) - (a.traffic ?? 0) || (b.dr ?? -1) - (a.dr ?? -1));
+  const picked: SampleSite[] = [];
+  const seen = new Set<string>();
+  for (const r of sorted) {
+    if (picked.length < limit && !seen.has(r.niche)) {
+      picked.push(r);
+      seen.add(r.niche);
+    }
+  }
+  for (const r of sorted) {
+    if (picked.length < limit && !picked.includes(r)) picked.push(r);
+  }
+  return picked;
 }

@@ -31,7 +31,7 @@ export default async function AiView({
           const b2 = asLink(b.hero.button2);
           return (
             <Section tone="mist">
-              <div className={`grid items-center gap-10 ${sample.length ? "lg:grid-cols-[1fr_1.05fr]" : ""}`}>
+              <div className={`grid items-center gap-10 ${sample.length >= 2 ? "lg:grid-cols-[1fr_1.05fr]" : ""}`}>
                 <div className="min-w-0">
                   <Chips items={asList(b.hero.chips)} />
                   <h1 className="mt-6 font-display text-[40px] leading-[1.04] tracking-[-.035em] text-pub-ink sm:text-[54px]">
@@ -47,7 +47,7 @@ export default async function AiView({
                     )}
                   </div>
                 </div>
-                {sample.length > 0 && (
+                {sample.length >= 2 && (
                   <div className="min-w-0">
                     <AiDemo
                       sites={sample}

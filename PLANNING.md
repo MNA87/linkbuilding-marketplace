@@ -150,6 +150,9 @@ wat jij kiest. Afgeronde punten mogen hieruit (of naar "Gedaan").
   is. Menu-item "AI-koppeling · Nieuw"; desktopmenu vanaf 1280 px, daaronder
   het hamburgermenu; "Marktplaats" staat alleen nog in het mobiele menu en
   de footer (de knop "Gratis account" gaat naar dezelfde plek).
+  Voorbeeldsites (home + /ai-koppeling) gekozen op meeste bezoekers, minimaal
+  500 p/m (`pickSample`); minder dan 2 zulke sites = geen demo (home valt
+  terug op de schermafbeeldingen).
 
 - **Eerlijke teksten publieke site (17 dec).** Geen beloftes meer die niet
   kloppen: geen "500+ sites" of aantal sites, artikel niet "inbegrepen"
