@@ -845,7 +845,7 @@ We verkopen geen persoonsgegevens. We schakelen deze dienstverleners in, die geg
 - Enormail (Nederland): de verzendlijst voor de Google-update-mail en de nieuwsbrief. Alleen adressen die hun aanmelding hebben bevestigd gaan naar Enormail; afmelden werkt in beide richtingen.
 - Sentry: het opsporen van technische fouten.
 - Een dienst voor bezoekstatistiek zonder cookies (zie Cookies).
-- OpenAI: hulp bij het schrijven en vertalen van teksten. We sturen daar geen gegevens heen om jou als persoon te herkennen.
+- Een AI-dienst: hulp bij het schrijven en vertalen van teksten. We sturen daar geen gegevens heen om jou als persoon te herkennen.
 - Een beveiligde opslagdienst voor reservekopieën van de database.
 
 Wil je weten welke partijen dit precies zijn? Vraag het ons via de contactpagina, dan sturen we je de lijst.

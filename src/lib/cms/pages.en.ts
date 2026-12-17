@@ -534,7 +534,7 @@ We don't sell personal data. We use these service providers, which only process 
 - Enormail (the Netherlands): the mailing list for the Google update email and the newsletter. Only addresses that confirmed their sign-up are sent to Enormail; unsubscribing works both ways.
 - Sentry: finding technical errors.
 - A service for cookie-free visitor statistics (see Cookies).
-- OpenAI: help with writing and translating texts. We don't send it any data to identify you as a person.
+- An AI service: help with writing and translating texts. We don't send it any data to identify you as a person.
 - A secure storage service for database backups.
 
 Want to know exactly which parties these are? Ask us via the contact page and we'll send you the list.
