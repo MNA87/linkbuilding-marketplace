@@ -149,6 +149,15 @@ export async function refreshWebsiteMetricsAction(websiteId: string): Promise<{ 
   return refreshWebsiteMetrics(websiteId);
 }
 
+// "Toon in demo": de site (zonder domeinnaam en prijs) in de AI-demo op de
+// homepage en /ai-koppeling. Zie src/lib/marketplaceSample.ts.
+export async function setShowInDemoAction(websiteId: string, on: boolean): Promise<{ ok: boolean; message: string }> {
+  const session = await getServerSession(authOptions);
+  if (!session || session.user.role !== "admin") return { ok: false, message: "Niet toegestaan." };
+  await prisma.website.update({ where: { id: String(websiteId) }, data: { showInDemo: Boolean(on) } });
+  return { ok: true, message: on ? "Staat in de demo." : "Niet meer in de demo." };
+}
+
 // ---------------------------------------------------------------------------
 // The site's tabs "Gegevens" and "Prijzen", and "Nieuwe website" which does
 // both at once. Checks are in src/lib/validations/websiteAdmin.ts.

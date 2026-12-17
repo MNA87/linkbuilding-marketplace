@@ -390,6 +390,10 @@ model Website {
   // plugin version first; the others only once it's released. What the
   // site runs, as it last reported it.
   pluginTestSite Boolean   @default(false)
+  // Homepage + /ai-koppeling: toon deze site (zonder domeinnaam en prijs) in
+  // de AI-demo. Staat er minstens één aan, dan alleen de aangevinkte (max 3);
+  // anders kiest src/lib/marketplaceSample.ts zelf op bezoekers.
+  showInDemo Boolean @default(false)
   wpPluginVersion String?
   wpPluginSeenAt  DateTime?
 

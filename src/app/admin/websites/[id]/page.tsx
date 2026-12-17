@@ -6,6 +6,7 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { PRODUCT_TYPES } from "@/lib/websiteProducts";
 import StatusActions from "./StatusActions";
+import ShowInDemoToggle from "./ShowInDemoToggle";
 import DeleteWebsiteButton from "./DeleteWebsiteButton";
 import WordpressConnectionSection from "./WordpressConnectionSection";
 import WpCategoriesSection from "./WpCategoriesSection";
@@ -100,6 +101,11 @@ export default async function AdminWebsiteDetailPage({
               <ExternalLink size={13} />
             </a>
           </p>
+          <ShowInDemoToggle
+            websiteId={website.id}
+            initial={website.showInDemo}
+            hint={demoHint(website.status, offered.some((wp) => !wp.periodic && wp.product.type === "BLOG_POST"))}
+          />
         </div>
         <StatusActions websiteId={website.id} currentStatus={website.status} />
       </div>
@@ -206,4 +212,11 @@ async function PricesPanel({ website }: { website: Site }) {
     };
   });
   return <PricesTab websiteId={website.id} initial={columns} topics={topics} />;
+}
+
+// Waarom een aangevinkte site (nog) niet in de demo verschijnt.
+function demoHint(status: string, hasBlogLink: boolean): string | null {
+  if (status !== "ACTIVE") return "Verschijnt pas als de site actief is.";
+  if (!hasBlogLink) return "Verschijnt pas met een beschikbare, permanente bloglink.";
+  return null;
 }

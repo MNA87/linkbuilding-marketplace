@@ -59,6 +59,7 @@ export default async function AdminWebsitesPage({
       id: w.id,
       domain: w.domain,
       status: w.status,
+      demo: w.showInDemo,
       niches: [w.category.name, ...w.niches.map((n) => n.name).filter((n) => n !== w.category.name)],
       dr: w.metrics[0]?.domainRating ?? null,
       offered,
@@ -184,6 +185,11 @@ export default async function AdminWebsitesPage({
                     <Link href={`/admin/websites/${r.id}`} className="font-medium text-ink hover:underline">
                       {r.domain}
                     </Link>
+                    {r.demo && (
+                      <span className="ml-2 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700" title="Staat in de AI-demo op de homepage">
+                        Demo
+                      </span>
+                    )}
                     {r.missing.length > 0 && (
                       <div className="mt-0.5 text-[11px] font-medium text-amber-700">● mist {r.missing.join(", ")}</div>
                     )}

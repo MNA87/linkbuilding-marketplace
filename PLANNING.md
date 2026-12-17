@@ -154,6 +154,9 @@ wat jij kiest. Afgeronde punten mogen hieruit (of naar "Gedaan").
   500 p/m (`pickSample`); demo vanaf 1 zo'n site, zonder = geen demo (home
   valt terug op de schermafbeeldingen). Demo compacter (past boven de vouw
   vanaf 1280×720) en start pas als hij in beeld komt.
+  Vinkje "Toon in demo op de homepage" per site (Admin → Websites → site;
+  label "Demo" in de lijst, `Website.showInDemo`): staat er minstens één aan,
+  dan toont de demo alleen de aangevinkte (max 3), zonder ondergrens.
 
 - **Eerlijke teksten publieke site (17 dec).** Geen beloftes meer die niet
   kloppen: geen "500+ sites" of aantal sites, artikel niet "inbegrepen"

@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { pickSample, type SampleSite } from "./marketplaceSample";
 
-const site = (niche: string, dr: number | null, traffic: number | null): SampleSite => ({
+const site = (niche: string, dr: number | null, traffic: number | null, chosen = false): SampleSite => ({
   niche,
   countryCode: "NL",
   tld: "nl",
   dr,
   traffic,
   price: 100,
+  chosen,
 });
 
 describe("pickSample", () => {
@@ -28,5 +29,15 @@ describe("pickSample", () => {
   it("kiest bij gelijk verkeer de hoogste DR", () => {
     const out = pickSample([site("A", 20, 1000), site("B", 60, 1000)], 1);
     expect(out[0].niche).toBe("B");
+  });
+
+  it("toont alleen aangevinkte sites als er een is aangevinkt, ook onder de ondergrens", () => {
+    const out = pickSample([site("A", 30, 9000), site("B", 70, 37, true), site("C", 40, 800, true)]);
+    expect(out.map((s) => s.niche)).toEqual(["C", "B"]);
+  });
+
+  it("toont maximaal drie aangevinkte sites", () => {
+    const out = pickSample([site("A", 1, 100, true), site("B", 1, 200, true), site("C", 1, 300, true), site("D", 1, 400, true)]);
+    expect(out.map((s) => s.niche)).toEqual(["D", "C", "B"]);
   });
 });
