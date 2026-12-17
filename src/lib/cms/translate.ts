@@ -65,7 +65,7 @@ function setAt(root: Record<string, unknown>, path: Path, value: string) {
 const SYSTEM = [
   "You translate website copy from Dutch to natural, professional English for Publito, a B2B link building marketplace.",
   "Rules: keep the meaning and tone (clear, concrete, no hype); keep it about as long as the original;",
-  "keep tokens in curly braces exactly as they are, e.g. {sites}, {plaatsingen}, {prijsBlog}, {prijsHomepage}, {email}, {landen}, {uren};",
+  "keep tokens in curly braces exactly as they are, e.g. {sites}, {plaatsingen}, {prijsSchrijven}, {prijsBlog}, {prijsHomepage}, {email}, {landen}, {uren};",
   "keep brand and product names (Publito, Google, ChatGPT), amounts with € and abbreviations like DR, NL, BE unchanged;",
   "keep line breaks; use British English spelling; translate SEO titles and descriptions into English search phrasing.",
   "Reply only with a JSON object that has exactly the same keys as the input, each value the English translation.",

@@ -58,7 +58,7 @@ const nl: PublicDict = {
     { href: PUBLIC_ROUTES.contact.nl, label: "Contact" },
   ],
   login: "Inloggen",
-  toPlatform: "Naar platform",
+  toPlatform: "Registreren",
   homeAria: "Publito — naar de homepage",
   mainMenu: "Hoofdmenu",
   menuOpen: "Menu openen",
@@ -68,7 +68,7 @@ const nl: PublicDict = {
   footer: {
     bandText: "Bouw aan autoriteit",
     bandAccent: "die blijft.",
-    tagline: "Backlinks op gecontroleerde sites met echte bezoekers. Direct bij de bron.",
+    tagline: "Backlinks op gecontroleerde sites met echte bezoekers. Cijfers en prijs vooraf.",
     cols: [
       {
         title: "Platform",
@@ -133,7 +133,7 @@ const en: PublicDict = {
     { href: PUBLIC_ROUTES.contact.en, label: "Contact" },
   ],
   login: "Log in",
-  toPlatform: "Go to platform",
+  toPlatform: "Sign up",
   homeAria: "Publito — go to the homepage",
   mainMenu: "Main menu",
   menuOpen: "Open menu",
@@ -143,7 +143,7 @@ const en: PublicDict = {
   footer: {
     bandText: "Build authority",
     bandAccent: "that lasts.",
-    tagline: "Backlinks on vetted sites with real visitors. Straight from the source.",
+    tagline: "Backlinks on vetted sites with real visitors. Metrics and price up front.",
     cols: [
       {
         title: "Platform",

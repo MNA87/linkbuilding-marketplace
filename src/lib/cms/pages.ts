@@ -3,7 +3,9 @@ import type { BlockDef, BlockData, FieldDef, PageDef } from "./types";
 // De pagina's van de publieke site met hun blokken, velden en standaardteksten.
 // Dit is de bron van de teksten: het CMS bewaart alleen afwijkingen hiervan.
 // Teksten mogen tokens bevatten die uit Site-instellingen komen:
-//   {sites} {plaatsingen} {prijsBlog} {prijsHomepage} {email} {landen} {uren}
+//   {sites} {plaatsingen} {prijsSchrijven} {prijsBlog} {prijsHomepage} {email} {landen} {uren}
+//   ({sites}, {plaatsingen} en {prijsSchrijven} komen live uit de database:
+//   sites in de marktplaats, geplaatste links, prijs voor laten schrijven.)
 
 const text = (key: string, label: string, help?: string): FieldDef => ({ key, label, type: "text", help });
 const area = (key: string, label: string, help?: string): FieldDef => ({ key, label, type: "textarea", help });
@@ -43,12 +45,10 @@ export const settingsPage = definePage({
     cijfers: block(
       "Cijfers",
       [
-        text("siteCount", "Aantal sites", "Token {sites}. Bijvoorbeeld 500+."),
-        text("placementCount", "Aantal plaatsingen", "Token {plaatsingen}."),
-        text("priceBlogFrom", "Bloglink vanaf (€, excl. btw)", "Token {prijsBlog}. Alleen het getal."),
-        text("priceHomepageFrom", "Homepagelink vanaf (€ per jaar)", "Token {prijsHomepage}. Alleen het getal."),
+        text("priceBlogFrom", "Bloglink vanaf (reserve, €)", "Token {prijsBlog}. Komt normaal live uit de marktplaats (laagste prijs van een permanente bloglink); dit getal geldt alleen als daar niets beschikbaar is."),
+        text("priceHomepageFrom", "Homepagelink vanaf (reserve, € per jaar)", "Token {prijsHomepage}. Komt normaal live uit de marktplaats (laagste jaarprijs van een homepagelink); dit getal geldt alleen als daar niets beschikbaar is."),
       ],
-      { siteCount: "500+", placementCount: "20.000+", priceBlogFrom: "35", priceHomepageFrom: "67" }
+      { priceBlogFrom: "35", priceHomepageFrom: "67" }
     ),
     contact: block(
       "Contactgegevens",
@@ -86,7 +86,7 @@ export const settingsPage = definePage({
             title: "Bloglink",
             price: "{prijsBlog}",
             unit: "vanaf · permanent",
-            points: ["Redactioneel artikel met jouw link", "Tekst + afbeelding inbegrepen", "Blijft permanent online"],
+            points: ["Artikel met jouw link", "Eigen tekst of laten schrijven", "Blijft permanent online"],
             cta: { label: "Bekijk bloglinks", href: "/register" },
             featured: true,
           },
@@ -115,9 +115,9 @@ export const homePage = definePage({
   canUnpublish: false,
   isPage: true,
   seo: {
-    title: "Publito — Backlinks direct bij de bron",
+    title: "Publito — Backlinks op gecontroleerde sites",
     description:
-      "Backlinks op gecontroleerde sites met echte bezoekers. Direct bij de bron, transparante cijfers en het artikel inbegrepen.",
+      "Backlinks op gecontroleerde sites met echte bezoekers. Per site vooraf de cijfers en de prijs, geen abonnement.",
     keyword: "backlinks kopen",
   },
   blocks: {
@@ -133,17 +133,17 @@ export const homePage = definePage({
         items("stats", "Cijfers onder de knoppen", "Cijfer", [text("value", "Waarde"), text("label", "Omschrijving")]),
       ],
       {
-        chips: ["{sites} sites", "NL · BE", "Content inbegrepen"],
+        chips: ["Echte sites", "Vaste prijs", "NL · BE"],
         title1: "Google vindt je.",
         title2: "AI noemt je.",
         intro:
-          "Backlinks op gecontroleerde sites met echte bezoekers — zodat zoekmachines én AI‑assistenten jouw merk kennen. Artikel inbegrepen, direct bij de bron.",
-        button1: { label: "Bekijk {sites} sites", href: "/register" },
+          "Backlinks op gecontroleerde sites met echte bezoekers — zodat zoekmachines én AI‑assistenten jouw merk kennen. Per site zie je vooraf de cijfers en de prijs.",
+        button1: { label: "Registreren", href: "/register" },
         button2: { label: "Gratis linkbuilding‑analyse", href: "/contact" },
         stats: [
-          { value: "{sites}", label: "sites" },
-          { value: "{plaatsingen}", label: "plaatsingen" },
-          { value: "€ {prijsBlog}", label: "vanaf · incl. content" },
+          { value: "€ {prijsBlog}", label: "bloglink vanaf" },
+          { value: "€ 0", label: "abonnement" },
+          { value: "€ {prijsSchrijven}", label: "artikel laten schrijven" },
         ],
       }
     ),
@@ -158,18 +158,18 @@ export const homePage = definePage({
         title: "Zo maken we linkbuilding simpel.",
         items: [
           {
-            title: "Kies uit {sites} sites",
+            title: "Kies je sites",
             text: "Filter op niche, DR, verkeer en prijs. Alles vooraf zichtbaar, geen verrassingen achteraf.",
             highlight: false,
           },
           {
-            title: "Bestel op rekening",
-            text: "Voor bureaus: één verzamelfactuur per maand, geen betaling op het moment zelf.",
+            title: "Makkelijk betalen",
+            text: "Reken direct online af. Bureaus en vaste klanten kunnen na afspraak op rekening bestellen, met één factuur per maand.",
             highlight: true,
           },
           {
-            title: "Artikel inbegrepen",
-            text: "Lever zelf aan of laat ons een redactioneel artikel schrijven, met afbeelding.",
+            title: "Artikel naar keuze",
+            text: "Lever zelf je tekst aan, of laat ons een redactioneel artikel met afbeelding schrijven voor € {prijsSchrijven}.",
             highlight: false,
           },
           { title: "Snel geplaatst", text: "Status per plaatsing in je dashboard, van bestelling tot live.", highlight: false },
@@ -194,7 +194,7 @@ export const homePage = definePage({
         items: [
           { label: "01 — Selecteren", title: "Kies je sites", text: "Niche, DR, verkeer en prijs per site." },
           { label: "02 — Invullen", title: "Lever je inhoud", text: "Eigen tekst, Google Doc, of wij schrijven." },
-          { label: "03 — Bevestigen", title: "Bevestig en volg", text: "Op rekening of direct. Live‑status per link." },
+          { label: "03 — Bevestigen", title: "Bevestig en volg", text: "Direct betalen, of na afspraak op rekening. Live‑status per link." },
         ],
       }
     ),
@@ -210,23 +210,23 @@ export const homePage = definePage({
         tags("badPoints", "Andere kant · punten"),
       ],
       {
-        eyebrow: "Geen reseller",
-        title: "Waarom je beter direct bij de bron bestelt.",
+        eyebrow: "Geen verrassingen",
+        title: "Waarom je beter weet waar je link komt te staan.",
         goodLabel: "Publito",
-        goodTitle: "Direct bij de website",
+        goodTitle: "Elke site vooraf bekend",
         goodPoints: [
           "Gecontroleerde sites met eigen bezoekers",
           "DR, verkeer en niche vooraf zichtbaar",
-          "Uniek artikel, geschreven voor die publisher",
-          "Prijs per site, geen marge van een tussenpersoon",
+          "Een artikel dat bij de site past",
+          "Vaste prijs per site, vóór je bestelt",
         ],
-        badLabel: "Reseller / linkfarm",
-        badTitle: "Via een tussenlaag",
+        badLabel: "Linkpakket / linkfarm",
+        badTitle: "Een pakket zonder inzicht",
         badPoints: [
           "Onbekend waar je link komt te staan",
           "Opgeblazen metrics, nauwelijks bezoekers",
           "Gespinde of gekopieerde content",
-          "Marge op marge, zonder inzicht",
+          "Eén pakketprijs, zonder uitsplitsing",
         ],
       }
     ),
@@ -236,17 +236,17 @@ export const homePage = definePage({
       {
         eyebrow: "Prijzen",
         title: "Eerlijke prijzen, per plaatsing.",
-        intro: "Geen abonnement, geen setupkosten. Het artikel zit erbij.",
+        intro: "Geen abonnement, geen setupkosten. Je ziet per site wat een plaatsing kost.",
       }
     ),
     faq: faqBlock("FAQ", "Veelgestelde vragen", [
       {
         q: "Moet ik zelf de content schrijven?",
-        a: "Nee. Wij schrijven standaard een redactioneel artikel met afbeelding, zonder extra kosten. Zelf aanleveren (tekst of Google Doc) kan ook.",
+        a: "Dat mag, maar het hoeft niet. Lever je eigen tekst of Google Doc aan, of laat ons een redactioneel artikel met afbeelding schrijven voor € {prijsSchrijven} per plaatsing (excl. btw).",
       },
       {
         q: "Zijn dit echte sites met bezoekers?",
-        a: "Ja. Elke site in de marktplaats is gecontroleerd op echt verkeer, een eigen redactie en een natuurlijk linkprofiel. Sites die niet (meer) voldoen, halen we eruit.",
+        a: "Ja. Elke site in de marktplaats is gecontroleerd op echt verkeer en een natuurlijk linkprofiel. Sites die niet (meer) voldoen, halen we eruit.",
       },
       {
         q: "Hoe snel staat mijn link live?",
@@ -254,7 +254,7 @@ export const homePage = definePage({
       },
       {
         q: "Kan ik op rekening bestellen?",
-        a: "Ja. Bureaus en vaste klanten kunnen op rekening bestellen en ontvangen één verzamelfactuur per maand. Direct betalen kan natuurlijk ook.",
+        a: "Na afspraak wel. Standaard reken je direct online af. Bureaus en vaste klanten kunnen na afspraak op rekening bestellen en krijgen dan één verzamelfactuur per maand. Neem contact op voor de mogelijkheden.",
       },
       {
         q: "Wat is het verschil tussen een bloglink en een homepagelink?",
@@ -275,7 +275,7 @@ export const pricesPage = definePage({
   seo: {
     title: "Prijzen voor backlinks, per plaatsing · Publito",
     description:
-      "Transparante prijzen per plaatsing. Bloglinks vanaf € 35 (permanent), homepagelinks vanaf € 67 per jaar. Artikel inbegrepen, geen abonnement.",
+      "Transparante prijzen per plaatsing. Bloglinks vanaf € 35 (permanent), homepagelinks vanaf € 67 per jaar. Geen abonnement.",
     keyword: "backlinks prijzen",
   },
   blocks: {
@@ -283,27 +283,27 @@ export const pricesPage = definePage({
       eyebrow: "Prijzen",
       title: "Betaal per plaatsing. Niets meer.",
       intro:
-        "Geen abonnement, geen setupkosten, geen verborgen marge. Je ziet per site wat een link kost en het artikel zit erbij.",
+        "Geen abonnement en geen setupkosten. Je ziet per site wat een link kost, vóór je bestelt. Het artikel lever je zelf aan of laat je schrijven.",
     }),
     cards: block("Prijskaarten", [], {}),
     included: block(
       "Wat je altijd krijgt",
       [...heading, items("items", "Kaarten", "Kaart", [text("title", "Titel"), area("text", "Tekst")])],
       {
-        eyebrow: "Inbegrepen",
+        eyebrow: "Bij elke plaatsing",
         title: "Wat je altijd krijgt.",
         items: [
-          { title: "Redactioneel artikel", text: "Uniek geschreven voor de publisher, inclusief afbeelding. Of lever je eigen tekst aan." },
+          { title: "Jouw tekst of de onze", text: "Lever zelf een tekst aan, of laat ons een redactioneel artikel met afbeelding schrijven (€ {prijsSchrijven} extra)." },
           { title: "Plaatsing en controle", text: "Wij regelen de plaatsing en controleren of de link correct en dofollow live staat." },
           { title: "Dashboard en rapportage", text: "Elke link met status, URL en datum op één plek. Exporteer wanneer je wilt." },
-          { title: "Op rekening voor bureaus", text: "Eén verzamelfactuur per maand, zodat je niet per bestelling hoeft af te rekenen." },
+          { title: "Makkelijk betalen", text: "Reken direct online af. Bureaus kunnen na afspraak op rekening bestellen, met één verzamelfactuur per maand." },
         ],
       }
     ),
     faq: faqBlock("FAQ", "Vragen over prijzen", [
       {
         q: "Waarom verschillen de prijzen per site?",
-        a: "Elke publisher bepaalt zijn eigen prijs, op basis van autoriteit, verkeer en niche. In de marktplaats zie je per site precies wat een plaatsing kost — vóór je bestelt.",
+        a: "Elke site heeft een eigen prijs, op basis van autoriteit, verkeer en niche. In de marktplaats zie je per site precies wat een plaatsing kost, vóór je bestelt.",
       },
       {
         q: "Zijn er abonnements- of setupkosten?",
@@ -438,14 +438,14 @@ export const aboutPage = definePage({
   seo: {
     title: "Over Publito: linkbuilding zonder tussenlaag",
     description:
-      "Publito is een linkbuilding marktplaats uit Nederland. Gecontroleerde sites, eerlijke prijzen en direct contact met de bron — zonder tussenlaag.",
+      "Publito is een linkbuilding marktplaats uit Nederland. Gecontroleerde sites, een vaste prijs per site en alle cijfers vooraf.",
     keyword: "linkbuilding marktplaats",
   },
   blocks: {
     intro: block("Introductie", [...heading, area("text", "Tekst", "Een lege regel begint een nieuwe alinea.")], {
       eyebrow: "Over Publito",
-      title: "Linkbuilding zonder tussenlaag.",
-      text: "Publito is ontstaan uit frustratie over de linkbuildingmarkt: onduidelijke prijzen, gekopieerde content en links op sites die niemand bezoekt. Wij wilden een plek waar je direct bij de publisher bestelt, vooraf ziet wat je krijgt en een artikel krijgt dat écht bij de site past.\n\nVandaag plaatsen we links op {sites} gecontroleerde sites in {landen}, voor ondernemers, marketingteams en bureaus. Zelf kiezen in de marktplaats of alles uitbesteden: de prijs per link is hetzelfde.",
+      title: "Linkbuilding waarbij je weet wat je krijgt.",
+      text: "Publito is ontstaan uit frustratie over de linkbuildingmarkt: onduidelijke prijzen, gekopieerde content en links op sites die niemand bezoekt. Wij wilden een plek waar je vooraf ziet waar je link komt te staan en wat hij kost, met een artikel dat écht bij de site past.\n\nVandaag plaatsen we links op gecontroleerde sites in {landen}, voor ondernemers, marketingteams en bureaus. Zelf kiezen in de marktplaats of alles uitbesteden: de prijs per link is hetzelfde.",
     }),
     values: block(
       "Waar we voor staan",
@@ -455,12 +455,12 @@ export const aboutPage = definePage({
         title: "Vier afspraken die we niet loslaten.",
         items: [
           {
-            title: "Direct bij de bron",
-            text: "We zijn geen reseller. Elke site in de marktplaats is aangesloten door de publisher zelf, met een eigen prijs. Zo weet je precies waar je link komt te staan.",
+            title: "Je weet waar je link staat",
+            text: "Bij elke site zie je vooraf de naam, de cijfers en de prijs. Geen pakketten waarbij je pas achteraf ontdekt waar je link terechtkwam.",
           },
           {
             title: "Gecontroleerd aanbod",
-            text: "Sites komen pas in de marktplaats na controle op echt verkeer, een eigen redactie en een natuurlijk linkprofiel. Wie niet (meer) voldoet, gaat eruit.",
+            text: "Sites komen pas in de marktplaats na controle op echt verkeer en een natuurlijk linkprofiel. Wie niet (meer) voldoet, gaat eruit.",
           },
           {
             title: "Transparante cijfers",
@@ -468,7 +468,7 @@ export const aboutPage = definePage({
           },
           {
             title: "Content die past",
-            text: "Een link werkt alleen in een artikel dat bij de site past. Daarom schrijven we per plaatsing een uniek, redactioneel artikel. Of je levert zelf aan.",
+            text: "Een link werkt het best in een artikel dat bij de site past. Lever zelf een tekst aan, of laat ons een redactioneel artikel schrijven dat bij die site past.",
           },
         ],
       }

@@ -47,8 +47,8 @@ export async function generateMetadata(): Promise<Metadata> {
       template: "%s · Publito",
     },
     description: en
-      ? "Backlinks on vetted sites with real visitors. Straight from the source, transparent metrics and the article included."
-      : "Backlinks op gecontroleerde sites met echte bezoekers. Direct bij de bron, transparante cijfers en het artikel inbegrepen.",
+      ? "Backlinks on vetted sites with real visitors. Metrics and price per site up front, no subscription."
+      : "Backlinks op gecontroleerde sites met echte bezoekers. Per site vooraf de cijfers en de prijs, geen abonnement.",
   };
 }
 

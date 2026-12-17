@@ -70,7 +70,7 @@ export function Chips({ items }: { items: string[] }) {
       {items.map((t) => (
         <span
           key={t}
-          className="rounded-full border border-[#e0e3e1] bg-pub-mist px-3 py-1.5 text-xs font-bold uppercase tracking-[.04em] text-pub-ink"
+          className="whitespace-nowrap rounded-full border border-[#e0e3e1] bg-pub-mist px-3 py-1.5 text-xs font-bold uppercase tracking-[.04em] text-pub-ink"
         >
           {t}
         </span>

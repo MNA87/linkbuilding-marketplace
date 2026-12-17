@@ -33,6 +33,10 @@ export default function PublicNav({ locale = "nl" }: { locale?: Locale }) {
           <ButtonLink href={t.registerHref} className="hidden !px-4 !py-2.5 text-sm lg:inline-flex">
             {t.toPlatform}
           </ButtonLink>
+          {/* Op mobiel staat de registreerknop direct naast het menu, niet alleen erin. */}
+          <ButtonLink href={t.registerHref} className="!px-3.5 !py-2 text-sm lg:hidden">
+            {t.toPlatform}
+          </ButtonLink>
           <MobileMenu
             locale={locale}
             links={t.nav}

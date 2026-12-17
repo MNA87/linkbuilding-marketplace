@@ -26,8 +26,48 @@ const asDoc = (v: unknown): PageDoc | null => (v && typeof v === "object" && !Ar
 
 export type SiteSettings = Resolved<(typeof settingsPage)["blocks"]>["blocks"];
 
-// Engelse notatie van grote getallen: "20.000+" wordt "20,000+".
-const englishNumber = (v: string) => (/^\d{1,3}(\.\d{3})+\+?$/.test(v.trim()) ? v.trim().replace(/\./g, ",") : v);
+/**
+ * Cijfers die altijd moeten kloppen, live uit de database: het aantal sites
+ * dat nu in de marktplaats te bestellen is, het aantal geplaatste links, wat
+ * het schrijven van een artikel kost en de laagste standaardprijs van een
+ * bloglink (permanent) en een homepagelink (per jaar). Null als de database
+ * niet bereikbaar is (dan blijven de tokens leeg in plaats van een verzonnen
+ * getal); een lege prijs valt terug op Site-instellingen → Cijfers.
+ */
+async function liveNumbers(
+  locale: Locale
+): Promise<{ sites: string; plaatsingen: string; prijsSchrijven: string; prijsBlog: string; prijsHomepage: string } | null> {
+  try {
+    // Zelfde filter als de marktplaats: actieve site, beschikbaar product.
+    const lowest = (type: "BLOG_POST" | "HOMEPAGE_LINK", periodic: boolean) =>
+      prisma.websiteProduct.aggregate({
+        _min: { supplierPrice: true },
+        where: { isAvailable: true, periodic, product: { type }, website: { status: "ACTIVE" } },
+      });
+    const [sites, placements, settings, blog, homepage] = await Promise.all([
+      prisma.website.count({
+        where: { status: "ACTIVE", websiteProducts: { some: { isAvailable: true, product: { type: { in: ["BLOG_POST", "HOMEPAGE_LINK"] } } } } },
+      }),
+      prisma.placement.count({ where: { publishedAt: { not: null } } }),
+      prisma.siteSettings.findUnique({ where: { id: 1 }, select: { writingPrice: true } }),
+      lowest("BLOG_POST", false),
+      lowest("HOMEPAGE_LINK", true),
+    ]);
+    const tag = locale === "en" ? "en-GB" : "nl-NL";
+    const money = (n: number) => n.toLocaleString(tag, { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 });
+    const price = (v: Prisma.Decimal | null) => (v == null ? "" : money(Number(v)));
+    return {
+      sites: sites.toLocaleString(tag),
+      plaatsingen: placements.toLocaleString(tag),
+      prijsSchrijven: money(Number(settings?.writingPrice ?? 25)),
+      prijsBlog: price(blog._min.supplierPrice),
+      prijsHomepage: price(homepage._min.supplierPrice),
+    };
+  } catch (err) {
+    console.error("CMS: live cijfers lezen mislukt", err);
+    return null;
+  }
+}
 
 /**
  * Site-instellingen (cijfers, contact, prijskaarten) zoals ze live staan.
@@ -41,16 +81,18 @@ export async function getSiteSettings(locale: Locale = "nl"): Promise<{ settings
     const enRow = await readRow(settingsPageEn.slug);
     const en = resolvePage(settingsPageEn as unknown as PageDef<(typeof settingsPageEn)["blocks"]>, asDoc(enRow?.content)).blocks;
     settings = {
-      cijfers: { ...settings.cijfers, placementCount: englishNumber(settings.cijfers.placementCount) },
+      cijfers: settings.cijfers,
       contact: { contactEmail: settings.contact.contactEmail, hours: en.contact.hours, countries: en.contact.countries },
       prijskaarten: en.prijskaarten,
     };
   }
+  const live = await liveNumbers(locale);
   const tokens = {
-    sites: settings.cijfers.siteCount,
-    plaatsingen: settings.cijfers.placementCount,
-    prijsBlog: settings.cijfers.priceBlogFrom,
-    prijsHomepage: settings.cijfers.priceHomepageFrom,
+    sites: live?.sites ?? "",
+    plaatsingen: live?.plaatsingen ?? "",
+    prijsSchrijven: live?.prijsSchrijven ?? "",
+    prijsBlog: live?.prijsBlog || settings.cijfers.priceBlogFrom,
+    prijsHomepage: live?.prijsHomepage || settings.cijfers.priceHomepageFrom,
     email: settings.contact.contactEmail,
     landen: settings.contact.countries,
     uren: settings.contact.hours,

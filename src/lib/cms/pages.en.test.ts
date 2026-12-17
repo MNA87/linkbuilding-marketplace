@@ -32,7 +32,7 @@ describe("English defaults", () => {
         collectTexts(block.fields, enBlock.defaults as Record<string, unknown>, [], b as never);
         a.forEach((x) => nlTexts.push(x.text));
         b.forEach((x) => enTexts.push(x.text));
-        const same = enTexts.filter((t, i) => t === nlTexts[i] && /[a-z]{4,}/.test(t) && !/^(Publito|Blog|FAQ|Contact|Website|sites|\{sites\} sites|€ \{prijsBlog\}|\{.*\})$/.test(t));
+        const same = enTexts.filter((t, i) => t === nlTexts[i] && /[a-z]{4,}/.test(t) && !/^(Publito|Blog|FAQ|Contact|Website|sites|\{sites\} sites|€ \{\w+\}|\{.*\})$/.test(t));
         expect(same).toEqual([]);
       }
       expect(en.seo.title).not.toBe(nl.seo.title);

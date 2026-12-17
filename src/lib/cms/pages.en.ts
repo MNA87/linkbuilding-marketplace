@@ -16,24 +16,24 @@ const faq = (eyebrow: string, title: string, items: { q: string; a: string }[]):
 export const EN_PAGES: Record<CmsSlug, EnPage> = {
   home: {
     seo: {
-      title: "Publito — Backlinks straight from the source",
+      title: "Publito — Backlinks on vetted sites",
       description:
-        "Backlinks on vetted sites with real visitors. Straight from the source, transparent metrics and the article included.",
+        "Backlinks on vetted sites with real visitors. Metrics and price per site up front, no subscription.",
       keyword: "buy backlinks",
     },
     blocks: {
       hero: {
-        chips: ["{sites} sites", "NL · BE", "Content included"],
+        chips: ["Real sites", "Fixed price", "NL · BE"],
         title1: "Google finds you.",
         title2: "AI mentions you.",
         intro:
-          "Backlinks on vetted sites with real visitors, so search engines and AI assistants know your brand. Article included, straight from the source.",
-        button1: { label: "View {sites} sites", href: "/register?lang=en" },
+          "Backlinks on vetted sites with real visitors, so search engines and AI assistants know your brand. You see the metrics and price of every site up front.",
+        button1: { label: "Sign up", href: "/register?lang=en" },
         button2: { label: "Free link building analysis", href: "/en/contact" },
         stats: [
-          { value: "{sites}", label: "sites" },
-          { value: "{plaatsingen}", label: "placements" },
-          { value: "€ {prijsBlog}", label: "from · incl. content" },
+          { value: "€ {prijsBlog}", label: "blog link from" },
+          { value: "€ 0", label: "subscription" },
+          { value: "€ {prijsSchrijven}", label: "article written for you" },
         ],
       },
       usps: {
@@ -41,18 +41,18 @@ export const EN_PAGES: Record<CmsSlug, EnPage> = {
         title: "How we make link building simple.",
         items: [
           {
-            title: "Choose from {sites} sites",
+            title: "Choose your sites",
             text: "Filter by niche, DR, traffic and price. Everything visible up front, no surprises afterwards.",
             highlight: false,
           },
           {
-            title: "Order on account",
-            text: "For agencies: one consolidated invoice per month, no payment at the moment of ordering.",
+            title: "Easy payment",
+            text: "Pay online straight away. Agencies and regular customers can order on account by arrangement, with one invoice per month.",
             highlight: true,
           },
           {
-            title: "Article included",
-            text: "Supply your own text or let us write an editorial article, with an image.",
+            title: "Article your way",
+            text: "Supply your own text, or let us write an editorial article with an image for € {prijsSchrijven}.",
             highlight: false,
           },
           { title: "Placed quickly", text: "Status per placement in your dashboard, from order to live.", highlight: false },
@@ -64,42 +64,42 @@ export const EN_PAGES: Record<CmsSlug, EnPage> = {
         items: [
           { label: "01 — Select", title: "Choose your sites", text: "Niche, DR, traffic and price per site." },
           { label: "02 — Fill in", title: "Supply your content", text: "Your own text, a Google Doc, or we write it." },
-          { label: "03 — Confirm", title: "Confirm and follow", text: "On account or pay now. Live status per link." },
+          { label: "03 — Confirm", title: "Confirm and follow", text: "Pay now, or on account by arrangement. Live status per link." },
         ],
       },
       compare: {
-        eyebrow: "Not a reseller",
-        title: "Why ordering straight from the source is better.",
+        eyebrow: "No surprises",
+        title: "Why you should know where your link will appear.",
         goodLabel: "Publito",
-        goodTitle: "Directly with the website",
+        goodTitle: "Every site known up front",
         goodPoints: [
           "Vetted sites with their own visitors",
           "DR, traffic and niche visible up front",
-          "Unique article, written for that publisher",
-          "Price per site, no middleman margin",
+          "An article that fits the site",
+          "A fixed price per site, before you order",
         ],
-        badLabel: "Reseller / link farm",
-        badTitle: "Through a middle layer",
+        badLabel: "Link package / link farm",
+        badTitle: "A package without insight",
         badPoints: [
           "No idea where your link will end up",
           "Inflated metrics, hardly any visitors",
           "Spun or copied content",
-          "Margin on margin, without insight",
+          "One package price, no breakdown",
         ],
       },
       prices: {
         eyebrow: "Pricing",
         title: "Fair prices, per placement.",
-        intro: "No subscription, no setup fees. The article is included.",
+        intro: "No subscription, no setup fees. You see per site what a placement costs.",
       },
       faq: faq("FAQ", "Frequently asked questions", [
         {
           q: "Do I have to write the content myself?",
-          a: "No. By default we write an editorial article with an image, at no extra cost. Supplying your own text or a Google Doc is possible too.",
+          a: "You can, but you don't have to. Supply your own text or a Google Doc, or let us write an editorial article with an image for € {prijsSchrijven} per placement (excl. VAT).",
         },
         {
           q: "Are these real sites with visitors?",
-          a: "Yes. Every site in the marketplace is checked for real traffic, its own editorial team and a natural link profile. Sites that don't (or no longer) qualify are removed.",
+          a: "Yes. Every site in the marketplace is checked for real traffic and a natural link profile. Sites that don't (or no longer) qualify are removed.",
         },
         {
           q: "How quickly will my link be live?",
@@ -107,7 +107,7 @@ export const EN_PAGES: Record<CmsSlug, EnPage> = {
         },
         {
           q: "Can I order on account?",
-          a: "Yes. Agencies and regular customers can order on account and receive one consolidated invoice per month. Paying straight away is of course possible too.",
+          a: "By arrangement, yes. By default you pay online straight away. Agencies and regular customers can order on account by arrangement and then receive one consolidated invoice per month. Get in touch to discuss the options.",
         },
         {
           q: "What is the difference between a blog link and a homepage link?",
@@ -121,7 +121,7 @@ export const EN_PAGES: Record<CmsSlug, EnPage> = {
     seo: {
       title: "Backlink pricing, per placement · Publito",
       description:
-        "Transparent prices per placement. Blog links from € 35 (permanent), homepage links from € 67 per year. Article included, no subscription.",
+        "Transparent prices per placement. Blog links from € 35 (permanent), homepage links from € 67 per year. No subscription.",
       keyword: "backlink prices",
     },
     blocks: {
@@ -129,23 +129,23 @@ export const EN_PAGES: Record<CmsSlug, EnPage> = {
         eyebrow: "Pricing",
         title: "Pay per placement. Nothing more.",
         intro:
-          "No subscription, no setup fees, no hidden margin. You see per site what a link costs, and the article is included.",
+          "No subscription and no setup fees. You see per site what a link costs, before you order. Supply the article yourself or have it written.",
       },
       cards: {},
       included: {
-        eyebrow: "Included",
+        eyebrow: "With every placement",
         title: "What you always get.",
         items: [
-          { title: "Editorial article", text: "Written uniquely for the publisher, including an image. Or supply your own text." },
+          { title: "Your text or ours", text: "Supply your own text, or let us write an editorial article with an image (€ {prijsSchrijven} extra)." },
           { title: "Placement and check", text: "We arrange the placement and check that the link is live, correct and dofollow." },
           { title: "Dashboard and reporting", text: "Every link with status, URL and date in one place. Export whenever you like." },
-          { title: "On account for agencies", text: "One consolidated invoice per month, so you don't have to pay per order." },
+          { title: "Easy payment", text: "Pay online straight away. Agencies can order on account by arrangement, with one consolidated invoice per month." },
         ],
       },
       faq: faq("FAQ", "Questions about pricing", [
         {
           q: "Why do prices differ per site?",
-          a: "Every publisher sets their own price, based on authority, traffic and niche. In the marketplace you see exactly what a placement costs per site, before you order.",
+          a: "Every site has its own price, based on authority, traffic and niche. In the marketplace you see exactly what a placement costs per site, before you order.",
         },
         {
           q: "Are there subscription or setup fees?",
@@ -246,26 +246,26 @@ export const EN_PAGES: Record<CmsSlug, EnPage> = {
     seo: {
       title: "About Publito: link building without a middle layer",
       description:
-        "Publito is a link building marketplace from the Netherlands. Vetted sites, fair prices and direct contact with the source, without a middle layer.",
+        "Publito is a link building marketplace from the Netherlands. Vetted sites, a fixed price per site and all metrics up front.",
       keyword: "link building marketplace",
     },
     blocks: {
       intro: {
         eyebrow: "About Publito",
-        title: "Link building without a middle layer.",
-        text: "Publito grew out of frustration with the link building market: unclear prices, copied content and links on sites nobody visits. We wanted a place where you order directly from the publisher, see up front what you get and receive an article that genuinely fits the site.\n\nToday we place links on {sites} vetted sites in {landen}, for business owners, marketing teams and agencies. Choose yourself in the marketplace or outsource everything: the price per link is the same.",
+        title: "Link building where you know what you get.",
+        text: "Publito grew out of frustration with the link building market: unclear prices, copied content and links on sites nobody visits. We wanted a place where you see up front where your link will appear and what it costs, with an article that genuinely fits the site.\n\nToday we place links on vetted sites in {landen}, for business owners, marketing teams and agencies. Choose yourself in the marketplace or outsource everything: the price per link is the same.",
       },
       values: {
         eyebrow: "What we stand for",
         title: "Four promises we stick to.",
         items: [
           {
-            title: "Straight from the source",
-            text: "We are not a reseller. Every site in the marketplace is connected by the publisher themselves, with their own price. So you know exactly where your link will appear.",
+            title: "You know where your link is",
+            text: "For every site you see the name, the metrics and the price up front. No packages where you only find out afterwards where your link ended up.",
           },
           {
             title: "Vetted offer",
-            text: "Sites only enter the marketplace after a check for real traffic, their own editorial team and a natural link profile. Sites that don't (or no longer) qualify are removed.",
+            text: "Sites only enter the marketplace after a check for real traffic and a natural link profile. Sites that don't (or no longer) qualify are removed.",
           },
           {
             title: "Transparent metrics",
@@ -273,7 +273,7 @@ export const EN_PAGES: Record<CmsSlug, EnPage> = {
           },
           {
             title: "Content that fits",
-            text: "A link only works in an article that fits the site. That's why we write a unique, editorial article for every placement. Or you supply your own.",
+            text: "A link works best in an article that fits the site. Supply your own text, or let us write an editorial article that fits that site.",
           },
         ],
       },
@@ -625,7 +625,7 @@ export const settingsPageEn = {
             title: "Blog link",
             price: "{prijsBlog}",
             unit: "from · permanent",
-            points: ["Editorial article with your link", "Text + image included", "Stays online permanently"],
+            points: ["Article with your link", "Your own text or we write it", "Stays online permanently"],
             cta: { label: "View blog links", href: "/register?lang=en" },
             featured: true,
           },

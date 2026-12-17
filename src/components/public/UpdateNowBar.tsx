@@ -40,14 +40,21 @@ export default async function UpdateNowBar({ locale }: { locale: Locale }) {
   const active = state.tone === "active";
   const label = asStr(active ? st.activeLabel : st.announcedLabel);
 
+  const linkText = `${asStr(st.barLink)} →`;
+
+  // De hele balk is één link. Telefoon: label boven, de tekst eronder met de
+  // linktekst er direct achter. Breder: alles op één regel, link rechts.
   return (
     <div
       role="status"
       className={`border-b ${active ? "border-[#f5c99b] bg-[#fff7ed]" : "border-[#fcd34d] bg-[#fffbeb]"}`}
     >
-      <div className="mx-auto flex max-w-[1160px] flex-wrap items-center gap-x-3 gap-y-1.5 px-5 py-2.5 sm:px-7">
+      <Link
+        href={href}
+        className="group mx-auto flex max-w-[1160px] flex-col gap-1.5 px-5 py-3 sm:flex-row sm:items-center sm:gap-3 sm:py-2.5 sm:px-7"
+      >
         <span
-          className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[12px] font-bold uppercase tracking-[.04em] ${
+          className={`inline-flex shrink-0 items-center gap-1.5 self-start rounded-full px-2.5 py-0.5 text-[12px] font-bold uppercase tracking-[.04em] sm:self-auto ${
             active ? "bg-[#c2410c] text-white" : "bg-[#fef3c7] text-[#92400e]"
           }`}
         >
@@ -57,17 +64,16 @@ export default async function UpdateNowBar({ locale }: { locale: Locale }) {
           />
           {label}
         </span>
-        {/* Smal scherm: label en link boven, de tekst eronder over de volle breedte. */}
-        <p className="order-last w-full text-[14px] leading-snug text-pub-ink sm:order-none sm:w-auto sm:min-w-0 sm:flex-1">
-          {text}
+        <p className="min-w-0 text-[14px] leading-snug text-pub-ink sm:flex-1">
+          {text}{" "}
+          <span className="whitespace-nowrap font-semibold text-pub-greenDark underline decoration-1 underline-offset-2 sm:hidden">
+            {linkText}
+          </span>
         </p>
-        <Link
-          href={href}
-          className="ml-auto shrink-0 text-[14px] font-semibold text-pub-greenDark hover:underline sm:ml-0"
-        >
-          {asStr(st.barLink)} →
-        </Link>
-      </div>
+        <span className="hidden shrink-0 text-[14px] font-semibold text-pub-greenDark group-hover:underline sm:inline">
+          {linkText}
+        </span>
+      </Link>
     </div>
   );
 }

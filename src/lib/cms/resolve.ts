@@ -106,7 +106,13 @@ export const isEmptyDoc = (doc: PageDoc | null | undefined) => !doc || Object.ke
 
 /** Vervang {tokens} in alle teksten, bv. "{sites}" → "500+". */
 export function fillTokens<T>(value: T, tokens: Record<string, string>): T {
-  const fill = (s: string) => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in tokens ? tokens[k] : m));
+  // "{dagen} dagen" met 1 dag wordt "1 dag" (en "1 days" → "1 day").
+  const one = tokens.dagen === "1";
+  const fill = (s: string) =>
+    (one ? s.replace(/\{dagen\} (dagen|days)\b/g, (_m, w: string) => `{dagen} ${w === "days" ? "day" : "dag"}`) : s).replace(
+      /\{(\w+)\}/g,
+      (m, k: string) => (k in tokens ? tokens[k] : m),
+    );
   const walk = (v: unknown): unknown => {
     if (typeof v === "string") return fill(v);
     if (Array.isArray(v)) return v.map(walk);

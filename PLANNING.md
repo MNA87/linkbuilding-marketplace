@@ -127,6 +127,21 @@ wat jij kiest. Afgeronde punten mogen hieruit (of naar "Gedaan").
 
 ## Gedaan (recent)
 
+- **Eerlijke teksten publieke site (17 dec).** Geen beloftes meer die niet
+  kloppen: geen "500+ sites" of aantal sites, artikel niet "inbegrepen"
+  (zelf aanleveren of laten schrijven voor € {prijsSchrijven}), op rekening
+  alleen "na afspraak", "bij de bron" weg. Labels homepage: "Echte sites ·
+  Vaste prijs · NL · BE"; cijfers: bloglink vanaf, € 0 abonnement, artikel
+  laten schrijven. Tokens {sites}, {plaatsingen}, {prijsSchrijven},
+  {prijsBlog} en {prijsHomepage} komen live uit de database
+  (`src/lib/cms/content.ts`, `liveNumbers`); de vanaf-prijzen in Admin →
+  Site-instellingen → Cijfers zijn alleen nog reserve. Knop "Registreren"
+  in de kop (ook op mobiel, naast het menu). Balk "Nu bezig" op mobiel
+  netter (hele balk klikbaar, "1 dag" i.p.v. "1 dagen"). Nog open:
+  Uitbesteden-pagina ("artikelen inbegrepen"), knop "Gratis
+  linkbuilding-analyse", "binnen enkele werkdagen" en de
+  terugbetaal-/vervangbelofte nalopen; bestaan er homepagelinks in de
+  marktplaats (anders toont de prijskaart de reserve van € 67)?
 - **Bezoekstatistiek zonder cookies (17 dec).** De publieke site stuurt
   seintjes naar `/api/m` (`src/components/public/SiteStats.tsx`,
   `src/lib/statClient.ts`); de server controleert ze (`src/lib/stat.ts`) en

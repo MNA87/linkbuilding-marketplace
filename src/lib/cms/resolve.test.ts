@@ -91,3 +91,11 @@ describe("safeHref en seoScore", () => {
     expect(seoScore({ title: "", description: "", keyword: "" })).toBe("bad");
   });
 });
+
+describe("fillTokens: 1 dag", () => {
+  it("schrijft 1 dag en 1 day, meer dagen blijft meervoud", () => {
+    expect(fillTokens("sinds {datum} ({dagen} dagen)", { datum: "16 december", dagen: "1" })).toBe("sinds 16 december (1 dag)");
+    expect(fillTokens("since {datum} ({dagen} days)", { datum: "16 December", dagen: "1" })).toBe("since 16 December (1 day)");
+    expect(fillTokens("({dagen} dagen)", { dagen: "21" })).toBe("(21 dagen)");
+  });
+});
