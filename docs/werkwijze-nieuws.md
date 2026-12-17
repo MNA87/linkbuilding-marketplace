@@ -28,6 +28,31 @@ Volgorde per bron:
 Open een treffer altijd zelf voordat je hem meldt; meld elke ronde welke bron
 niet lukte.
 
+## Een bericht openen (eigenaar 17 dec 2026)
+
+De ingebouwde ophaaltool van Claude slaat sommige domeinen over, ook als de
+site zelf bezoekers toelaat. Open daarom elke treffer (ook Google
+Nieuws-links, na doorverwijzing) eerst met:
+
+    python3 scripts/web/open.py <url>
+
+Het script stelt zich eerlijk voor (`PublitoBronCheck/1.0`), volgt robots.txt
+(ook de regels voor `Claude-User`) en stopt bij een botcontrole (403/429),
+een toestemmingsmuur of een lege pagina. Lukt het niet: zoek op de exacte
+titel en open de oorspronkelijke bron; daarna eventueel de gekoppelde browser
+van de eigenaar. Vermeld in de melding als een artikel niet volledig gelezen
+is. Volledige volgorde: `CLAUDE.md`, "Bronnen en nieuwslinks openen".
+
+Test 17 dec 2026:
+
+| Bron | Resultaat |
+| --- | --- |
+| ACM (`acm.nl/nl/nieuws`) | opent |
+| Reclame Code Commissie (`reclamecode.nl/nieuws`) | opent |
+| Emerce | lege pagina (botcontrole): via titel zoeken |
+| Frankwatching, Search Engine Land | 403: via titel zoeken |
+| NU.nl | robots.txt weert AI-bezoekers: alleen RSS-samenvatting |
+
 ## Bronnen en adressen (getest 9 december 2026)
 
 | Bron | Via | Adres / zoekopdracht |

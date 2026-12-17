@@ -88,6 +88,19 @@ Lees dit voor je begint. Deze afspraken gelden bovenop de rest.
   Data ophalen: `python3 scripts/nieuws.py` (eigen feed, anders sitemap of
   Google Nieuws RSS; nooit een botcontrole omzeilen); adressen en testdatum
   in `docs/werkwijze-nieuws.md`.
+  **Bronnen en nieuwslinks openen (eigenaar 17 dec):** per link of bron
+  1. eerst rechtstreeks: `python3 scripts/web/open.py <url>` (eerlijke
+     User-Agent, volgt robots.txt, ook de regels voor Claude-User);
+  2. lukt dat niet (403, botcontrole, robots.txt, toestemmingsmuur, lege
+     pagina): zoeken op de exacte titel (WebSearch met "…") en de
+     oorspronkelijke bron openen (ACM, AP, Belastingdienst, Google e.d.);
+     van NU.nl staat een samenvatting in hun eigen RSS;
+  3. nog te weinig en is een browser van de eigenaar gekoppeld (Claude in
+     Chrome/desktop-app): daar openen, niet-noodzakelijke cookies weigeren,
+     zichtbare tekst lezen. Nooit vanuit de container met een headless
+     browser langs een AI-verbod, botcontrole of toestemmingsmuur;
+  4. altijd een korte Nederlandse samenvatting met de belangrijkste feiten,
+     en zeggen als het oorspronkelijke artikel niet volledig gelezen is.
   Rondes en doel (afspraak 17 dec 2026, alle sites; vervangt de drie
   rondes van 11 dec): doordeweeks 08:41 en 16:41, in het weekend één ronde
   om 10:41 (Amsterdam), elk over alles sinds de vorige ronde (`--uren`:
