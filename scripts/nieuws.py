@@ -4,7 +4,9 @@
 Werkwijze (zie docs/werkwijze-nieuws.md):
   1. de eigen RSS/Atom-feed van de bron (vaste adressen hieronder, of
      gevonden via <link type="application/rss+xml"> op de nieuwspagina);
-  2. lukt dat niet: Google Nieuws RSS per site (site:<domein> when:Nd).
+  2. geen feed: de nieuwspagina zelf (links naar berichten; elk bericht
+     openen voor titel en datum), of de sitemap;
+  3. lukt dat niet: Google Nieuws RSS per site (site:<domein> when:Nd).
 Nooit een botcontrole omzeilen: eerlijke User-Agent, geen vermomde browser.
 
 Gebruik:
@@ -40,16 +42,28 @@ ALGEMEEN = re.compile(
     re.I,
 )
 
+# Uitspraken van de Reclame Code Commissie: alleen wat Publito raakt (titel = categorie,
+# dus op titel + samenvatting).
+RCC = re.compile(
+    r"influencer|gesponsor|sponsor|advertorial|herkenba|social media|sociale media|instagram|tiktok|"
+    r"youtube|online|website|webshop|zoekmachine|google|affiliate|review|blog|vlog|native",
+    re.I,
+)
+
 # naam, nieuwspagina (voor feed-ontdekking), vaste feedadressen, Google-Nieuws-zoekopdracht, filter
 BRONNEN: list[dict] = [
-    # Getest 9 dec 2026. ACM: geen eigen feed (404) → Google Nieuws.
-    {"naam": "ACM", "pagina": None, "feeds": [], "google": "site:acm.nl"},
+    # Getest 9 dec 2026. ACM: geen eigen feed (404). Sinds 17 dec de nieuwspagina
+    # zelf (berichten onder /nl/publicaties/); Google Nieuws als terugval.
+    {"naam": "ACM", "pagina": None, "feeds": [], "lijst": {"url": "https://www.acm.nl/nl/nieuws", "link": r"/nl/publicaties/[^\"#?]+"}, "google": "site:acm.nl"},
     {"naam": "Autoriteit Persoonsgegevens", "pagina": None, "feeds": ["https://www.autoriteitpersoonsgegevens.nl/rss.xml"], "google": "site:autoriteitpersoonsgegevens.nl"},
     {"naam": "Belastingdienst (btw)", "pagina": None, "feeds": [], "google": "site:belastingdienst.nl btw"},
     # Staatscourant: geen bruikbare feed of Google-Nieuws-treffers; nieuwe regels
     # komen via ACM/Belastingdienst/AP in beeld. Niet automatisch.
-    # RCC: eigen feed reageert niet (time-out), site: geeft niets → op naam zoeken.
-    {"naam": "Reclame Code Commissie", "pagina": None, "feeds": [], "google": '"Reclame Code Commissie" OR reclamecode'},
+    # RCC (17 dec): nieuws via de nieuwspagina zelf; uitspraken via hun eigen
+    # feed, gefilterd op wat Publito raakt (herkenbaarheid, influencers, online).
+    # Google Nieuws op naam als terugval.
+    {"naam": "Reclame Code Commissie (nieuws)", "pagina": None, "feeds": [], "lijst": {"url": "https://www.reclamecode.nl/nieuws-agenda/nieuws/", "link": r"/nieuws-agenda/nieuws/[^\"#?]+/"}, "google": '"Reclame Code Commissie" OR reclamecode'},
+    {"naam": "Reclame Code Commissie (uitspraken)", "pagina": None, "feeds": ["https://www.reclamecode.nl/uitspraken/resultaten/feed"], "google": None, "trefwoorden": "RCC"},
     {"naam": "DDMA", "pagina": None, "feeds": ["https://ddma.nl/feed/"], "google": "site:ddma.nl"},
     {"naam": "Dutch Digital Agencies", "pagina": None, "feeds": [], "google": "site:dutchdigitalagencies.com"},
     {"naam": "Google Search Central blog", "pagina": None, "feeds": ["https://developers.google.com/static/search/blog/feed.xml"], "google": None},
@@ -131,8 +145,11 @@ def parse_feed(xml_text: str) -> list[dict]:
         if tag not in ("item", "entry"):
             continue
         titel = link = datum = None
+        tekst = ""
         for c in el:
             ct = strip(c.tag)
+            if ct in ("description", "summary") and c.text:
+                tekst = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", c.text))).strip()
             if ct == "title":
                 titel = (c.text or "").strip()
             elif ct == "link":
@@ -140,7 +157,7 @@ def parse_feed(xml_text: str) -> list[dict]:
             elif ct in ("pubDate", "published", "updated", "date") and not datum:
                 datum = parse_date(c.text)
         if titel:
-            items.append({"titel": html.unescape(titel), "link": link, "datum": datum})
+            items.append({"titel": html.unescape(titel), "link": link, "datum": datum, "tekst": tekst})
     return items
 
 
@@ -191,6 +208,53 @@ def sitemap_items(url: str, pad: str | None = None, diepte: int = 0) -> list[dic
     return items
 
 
+MAANDEN = "januari februari maart april mei juni juli augustus september oktober november december".split()
+
+
+def pagina_datum(h: str) -> datetime | None:
+    """Publicatiedatum van een berichtpagina (ISO in metadata, of NL-notatie)."""
+    for pat in (r'"datePublished"\s*:\s*"(\d{4}-\d{2}-\d{2}[^"]*)"', r'article:published_time"[^>]+content="([^"]+)"',
+                r'<time[^>]+datetime="(\d{4}-\d{2}-\d{2}[^"]*)"'):
+        m = re.search(pat, h)
+        if m and (d := parse_date(m.group(1) if "T" in m.group(1) else m.group(1)[:10] + "T12:00:00+01:00")):
+            return d
+    nl = timezone(timedelta(hours=1))
+    # ACM: "datePublished": "di, 08/12/2026 - 13:55"
+    m = re.search(r'"datePublished"\s*:\s*"[^"]*?(\d{2})/(\d{2})/(\d{4})(?: - (\d{2}):(\d{2}))?', h)
+    if m:
+        return datetime(int(m[3]), int(m[2]), int(m[1]), int(m[4] or 12), int(m[5] or 0), tzinfo=nl)
+    # Eerste datum in de tekst: 27-09-2026 of 27 september 2026 (dan 12:00, want geen tijd bekend).
+    body = re.sub(r"<(script|style|head)[^>]*>.*?</\1>", " ", h, flags=re.S)
+    m = re.search(r"\b(\d{1,2})-(\d{1,2})-(20\d{2})\b", body)
+    if m:
+        return datetime(int(m[3]), int(m[2]), int(m[1]), 12, tzinfo=nl)
+    m = re.search(r"\b(\d{1,2}) (" + "|".join(MAANDEN) + r") (20\d{2})\b", body)
+    if m:
+        return datetime(int(m[3]), MAANDEN.index(m[2]) + 1, int(m[1]), 12, tzinfo=nl)
+    return None
+
+
+def lijst_items(lijst: dict, maximaal: int = 10) -> list[dict]:
+    """Berichten van een nieuwspagina zonder feed: de nieuwste links openen voor titel en datum."""
+    url = lijst["url"]
+    links: list[str] = []
+    for m in re.finditer(r'href="(' + lijst["link"] + r')"', fetch(url, "text/html")):
+        link = urllib.parse.urljoin(url, html.unescape(m.group(1)))
+        if link not in links and link.rstrip("/") != url.rstrip("/"):
+            links.append(link)
+    items = []
+    for link in links[:maximaal]:
+        try:
+            h = fetch(link, "text/html")
+        except Exception:
+            continue
+        t = (re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]*)"', h)
+             or re.search(r"<h1[^>]*>(.*?)</h1>", h, re.S) or re.search(r"<title>(.*?)</title>", h, re.S))
+        titel = html.unescape(re.sub(r"<[^>]+>|\s+\|.*$", "", t.group(1) if t else link)).strip()
+        items.append({"titel": re.sub(r"\s+", " ", titel), "link": link, "datum": pagina_datum(h), "tekst": ""})
+    return items
+
+
 def google_news(query: str, dagen: int, editie: str = "nl") -> str:
     q = urllib.parse.quote_plus(f"{query} when:{max(1, dagen)}d")
     land = "hl=en-US&gl=US&ceid=US:en" if editie == "en" else "hl=nl&gl=NL&ceid=NL:nl"
@@ -211,6 +275,14 @@ def bron_items(bron: dict, dagen: int) -> tuple[str | None, list[dict], str]:
             fouten.append(f"{url}: leeg")
         except Exception as e:  # netwerk, 403, geen XML
             fouten.append(f"{url}: {type(e).__name__} {str(e)[:60]}")
+    if bron.get("lijst"):
+        try:
+            items = lijst_items(bron["lijst"])
+            if any(i["datum"] for i in items):
+                return bron["lijst"]["url"], items, ""
+            fouten.append(f"{bron['lijst']['url']}: geen berichten met datum")
+        except Exception as e:
+            fouten.append(f"{bron['lijst']['url']}: {type(e).__name__} {str(e)[:60]}")
     if bron.get("sitemap"):
         try:
             items = sitemap_items(bron["sitemap"], bron.get("pad"))
@@ -245,6 +317,8 @@ def main() -> int:
         url, items, fout = bron_items(bron, args.dagen)
         if bron.get("filter"):
             items = [i for i in items if ALGEMEEN.search(i["titel"])]
+        if bron.get("trefwoorden") == "RCC":
+            items = [i for i in items if RCC.search(i["titel"] + " " + i.get("tekst", ""))]
         recent = [i for i in items if i["datum"] and i["datum"] >= sinds]
         if args.test:
             nieuwste = max((i["datum"] for i in items if i["datum"]), default=None)
@@ -269,6 +343,8 @@ def main() -> int:
             for i in sorted(recent, key=lambda i: i["datum"], reverse=True):
                 wanneer = f"{i['datum']:%Y-%m-%d}" if uit_sitemap else f"{i['datum']:%Y-%m-%d %H:%M}"
                 print(f"- {wanneer} {i['titel']}\n  {i['link']}")
+                if bron.get("trefwoorden") and i.get("tekst"):
+                    print(f"  {i['tekst'][:200]}")
     if mislukt and not args.test:
         print("\nNiet gelukt: " + "; ".join(mislukt))
     return 0

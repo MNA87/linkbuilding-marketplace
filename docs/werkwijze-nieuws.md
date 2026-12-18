@@ -19,10 +19,13 @@ Script: `python3 scripts/nieuws.py` (alleen standaardbibliotheek).
 Volgorde per bron:
 
 1. **Eigen RSS/Atom-feed** van de bron (vast adres, zie hieronder).
-2. **Google Nieuws RSS** als de bron geen feed heeft of automatische bezoekers
+2. **De nieuwspagina zelf** als er geen feed is (sinds 17 dec 2026 bij ACM
+   en de Reclame Code Commissie): het script pakt de nieuwste links (max. 10)
+   en opent elk bericht voor titel en datum.
+3. **Google Nieuws RSS** als de bron geen feed heeft of automatische bezoekers
    weigert: `https://news.google.com/rss/search?hl=nl&gl=NL&ceid=NL:nl&q=site%3A<domein>+when%3A<n>d`
    (Engelstalige bronnen in de Engelse editie: `hl=en-US&gl=US&ceid=US:en`).
-3. Nooit een botcontrole omzeilen: eerlijke User-Agent
+4. Nooit een botcontrole omzeilen: eerlijke User-Agent
    (`PublitoNieuwscheck/1.0`), geen vermomde browser.
 
 Open een treffer altijd zelf voordat je hem meldt; meld elke ronde welke bron
@@ -47,8 +50,8 @@ Test 17 dec 2026:
 
 | Bron | Resultaat |
 | --- | --- |
-| ACM (`acm.nl/nl/nieuws`) | opent |
-| Reclame Code Commissie (`reclamecode.nl/nieuws`) | opent |
+| ACM (`acm.nl/nl/nieuws`) | opent (staat nu ook rechtstreeks in `scripts/nieuws.py`) |
+| Reclame Code Commissie (`reclamecode.nl/nieuws`) | opent (idem, plus de feed met uitspraken) |
 | Emerce | lege pagina (botcontrole): via titel zoeken |
 | Frankwatching, Search Engine Land | 403: via titel zoeken |
 | NU.nl | robots.txt weert AI-bezoekers: alleen RSS-samenvatting |
@@ -57,10 +60,11 @@ Test 17 dec 2026:
 
 | Bron | Via | Adres / zoekopdracht |
 | --- | --- | --- |
-| ACM | Google Nieuws | `site:acm.nl` (eigen feed: 404) |
+| ACM | nieuwspagina (17 dec) | https://www.acm.nl/nl/nieuws (berichten onder `/nl/publicaties/`; eigen feed: 404; terugval `site:acm.nl`) |
 | Autoriteit Persoonsgegevens | eigen feed | https://www.autoriteitpersoonsgegevens.nl/rss.xml |
 | Belastingdienst | Google Nieuws | `site:belastingdienst.nl btw` |
-| Reclame Code Commissie | Google Nieuws | `"Reclame Code Commissie" OR reclamecode` (eigen feed: time-out) |
+| Reclame Code Commissie (nieuws) | nieuwspagina (17 dec) | https://www.reclamecode.nl/nieuws-agenda/nieuws/ (terugval Google Nieuws `"Reclame Code Commissie" OR reclamecode`) |
+| Reclame Code Commissie (uitspraken) | eigen feed (17 dec) | https://www.reclamecode.nl/uitspraken/resultaten/feed, gefilterd op influencers, gesponsord, herkenbaarheid, online e.d. (`RCC` in het script); de titel is de categorie, de samenvatting staat eronder |
 | DDMA | eigen feed / Google Nieuws | https://ddma.nl/feed/ · `site:ddma.nl` |
 | Dutch Digital Agencies | Google Nieuws | `site:dutchdigitalagencies.com` (eigen feed: 404) |
 | Google Search Central blog | eigen feed | https://developers.google.com/static/search/blog/feed.xml |

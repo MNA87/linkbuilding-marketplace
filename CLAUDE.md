@@ -85,8 +85,8 @@ Lees dit voor je begint. Deze afspraken gelden bovenop de rest.
     Popi, WhitePress, Prensarank, Linkbuilding.amsterdam, Rankingmasters,
     Roxtar, Growing Lemon, Ploko, Linkbuildingmasters: wat ze posten, en
     kan Publito iets beters maken (nooit hun tekst overnemen).
-  Data ophalen: `python3 scripts/nieuws.py` (eigen feed, anders sitemap of
-  Google Nieuws RSS; nooit een botcontrole omzeilen); adressen en testdatum
+  Data ophalen: `python3 scripts/nieuws.py` (eigen feed, anders de
+  nieuwspagina zelf, sitemap of Google Nieuws RSS; nooit een botcontrole omzeilen); adressen en testdatum
   in `docs/werkwijze-nieuws.md`.
   **Bronnen en nieuwslinks openen (eigenaar 17 dec):** per link of bron
   1. eerst rechtstreeks: `python3 scripts/web/open.py <url>` (eerlijke

@@ -131,6 +131,12 @@ wat jij kiest. Afgeronde punten mogen hieruit (of naar "Gedaan").
 
 ## Gedaan (recent)
 
+- **Nieuwsbronnen rechtstreeks openen (17 dec).** `scripts/web/open.py`
+  opent een bericht eerlijk (robots.txt, geen omzeiling); volgorde per bron
+  in CLAUDE.md. `scripts/nieuws.py` leest ACM en de Reclame Code Commissie
+  nu van hun eigen nieuwspagina (i.p.v. Google Nieuws) en volgt RCC-uitspraken
+  via hun feed, gefilterd op wat Publito raakt.
+
 - **AI-koppeling (MCP), fase 1 (17 dec).** Klanten koppelen Publito aan
   Claude Code, Claude Desktop (via mcp-remote) of Cursor met een eigen
   sleutel (Dashboard → AI-koppeling; max 5, intrekbaar, alleen de hash in de
